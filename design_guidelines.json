@@ -1,0 +1,464 @@
+{
+  "project_name": "RyneInvite",
+  "locale_context": {
+    "country": "Indonesia",
+    "primary_language": "Bahasa Indonesia (id-ID)",
+    "secondary_language": "English (en-US toggle optional)",
+    "currency": "IDR (Rp)",
+    "timezone": "Asia/Jakarta (WIB)",
+    "date_format": "DD MMMM YYYY (e.g. 24 Desember 2026)",
+    "number_format": "150.000 (Indonesian dot separator for thousands)",
+    "payment_methods": ["QRIS Instant (GoPay, OVO, Dana, BCA, Mandiri)", "Virtual Account BCA/Mandiri/BRI/BNI", "Manual Transfer Verification"]
+  },
+  "design_directions": {
+    "public_marketing": {
+      "name": "Premium Editorial Minimalism",
+      "emotional_tone": "Warm luxury, timeless prestige, bespoke craft, effortless elegance",
+      "vibe": "High-end stationery maison meets modern Indonesian bespoke wedding & gala studio",
+      "layout_philosophy": "Generous negative space, asymmetric editorial typography, tactile ivory & sand textures, framed canvas invitation cards"
+    },
+    "customer_app": {
+      "name": "Functional Modern Minimalism",
+      "emotional_tone": "Frictionless, serene, productive, empowering",
+      "vibe": "Sleek creator studio dashboard with clear hierarchy, high legibility, and refined status pills",
+      "layout_philosophy": "Cardless or single-stroke bordered modules, tactile charcoal & olive accents, responsive sidebar and bottom navigation"
+    },
+    "invitation_editor": {
+      "name": "Professional Creative Workspace",
+      "emotional_tone": "Precise, responsive, tactile, focused",
+      "vibe": "Figma/Linear grade three-panel design suite tailored for multimedia Indonesian digital invitations",
+      "layout_philosophy": "Left navigation tree (sections, music, stories, guestbook), Center responsive canvas (live mobile/tablet/desktop interactive viewport with gesture simulation), Right schema-driven inspector panel"
+    },
+    "superadmin": {
+      "name": "Data-driven Enterprise Minimalism",
+      "emotional_tone": "Authoritative, dense, highly actionable, secure",
+      "vibe": "Financial command center with Profit Guard metrics, ledger reconciliation, fraud telemetry, and system health status",
+      "layout_philosophy": "Compact high-density bento grid, monospace financial figures, crisp 1px borders, accessible color-blind chart palettes"
+    }
+  },
+  "typography": {
+    "font_family_heading": "'Playfair Display Variable', Georgia, serif",
+    "font_family_body": "'DM Sans Variable', -apple-system, BlinkMacSystemFont, sans-serif",
+    "font_family_mono": "'JetBrains Mono Variable', monospace",
+    "font_imports": [
+      "@import \"@fontsource-variable/playfair-display\";",
+      "@import \"@fontsource-variable/dm-sans\";",
+      "@import \"@fontsource-variable/jetbrains-mono\";"
+    ],
+    "scale_px": {
+      "display": 56,
+      "h1": 44,
+      "h2": 32,
+      "h3": 24,
+      "body": 16,
+      "caption": 14
+    },
+    "rules": {
+      "editorial_hero": "text-4xl sm:text-5xl lg:text-6xl font-serif font-normal tracking-tight leading-[1.1]",
+      "section_title": "text-2xl sm:text-3xl lg:text-4xl font-serif font-medium tracking-tight text-[#20241F]",
+      "dashboard_headings": "text-xl sm:text-2xl font-sans font-semibold tracking-tight text-[#20241F] dark:text-[#F8F6F0]",
+      "card_titles": "text-base sm:text-lg font-sans font-semibold text-[#20241F] dark:text-[#F8F6F0]",
+      "body_text": "text-base font-sans font-normal leading-relaxed text-[#20241F]/85 dark:text-[#F8F6F0]/85",
+      "caption_labels": "text-xs sm:text-sm font-sans font-medium uppercase tracking-[0.15em] text-[#68765A] dark:text-[#D8C5A9]",
+      "financial_mono": "font-mono font-medium tracking-tight text-[#20241F] dark:text-[#F8F6F0]"
+    }
+  },
+  "colors": {
+    "brand_palette": {
+      "charcoal": "#20241F",
+      "ivory": "#F8F6F0",
+      "olive": "#68765A",
+      "olive_light": "#E9EFE4",
+      "olive_dark": "#4C5741",
+      "sand": "#D8C5A9",
+      "sand_light": "#F2EBE1",
+      "white": "#FFFFFF",
+      "charcoal_muted": "#4B5349",
+      "border_light": "#E4DEC8",
+      "border_dark": "#2E342D"
+    },
+    "surfaces": [
+      {
+        "name": "page_light",
+        "kind": "solid",
+        "bg": "#F8F6F0",
+        "on_bg": "#20241F",
+        "on_bg_muted": "#4B5349",
+        "roles": {
+          "link": "#4C5741",
+          "error": "#B42318",
+          "success": "#2E6B4F",
+          "warning": "#B54708",
+          "info": "#175CD3"
+        }
+      },
+      {
+        "name": "panel_light",
+        "kind": "solid",
+        "bg": "#FFFFFF",
+        "on_bg": "#20241F",
+        "on_bg_muted": "#525B4F",
+        "roles": {
+          "link": "#4C5741",
+          "error": "#B42318",
+          "success": "#2E6B4F"
+        }
+      },
+      {
+        "name": "panel_sand",
+        "kind": "solid",
+        "bg": "#F2EBE1",
+        "on_bg": "#20241F",
+        "on_bg_muted": "#525B4F"
+      },
+      {
+        "name": "page_dark",
+        "kind": "solid",
+        "bg": "#181B17",
+        "on_bg": "#F8F6F0",
+        "on_bg_muted": "#C2BDB2",
+        "roles": {
+          "link": "#D8C5A9",
+          "error": "#FDA29B",
+          "success": "#75E0A7",
+          "warning": "#FEDF89",
+          "info": "#84CAFF"
+        }
+      },
+      {
+        "name": "panel_dark",
+        "kind": "solid",
+        "bg": "#20241F",
+        "on_bg": "#F8F6F0",
+        "on_bg_muted": "#B5AFA4",
+        "roles": {
+          "link": "#D8C5A9",
+          "error": "#FDA29B",
+          "success": "#75E0A7"
+        }
+      },
+      {
+        "name": "inverse_charcoal",
+        "kind": "solid",
+        "bg": "#20241F",
+        "on_bg": "#F8F6F0",
+        "on_bg_muted": "#D8C5A9",
+        "roles": {
+          "link": "#F8F6F0",
+          "error": "#FDA29B",
+          "success": "#75E0A7"
+        }
+      },
+      {
+        "name": "editorial_hero_banner",
+        "kind": "image",
+        "contrast_against": "#181B17",
+        "guarantee": "scrim: linear-gradient(180deg, rgba(32,36,31,0.72) 0%, rgba(32,36,31,0.88) 100%)",
+        "on_bg": "#FFFFFF",
+        "on_bg_muted": "#F2EBE1",
+        "roles": {
+          "link": "#D8C5A9",
+          "error": "#FDA29B",
+          "success": "#75E0A7"
+        }
+      },
+      {
+        "name": "glass_header",
+        "kind": "glass",
+        "contrast_against": "#20241F",
+        "guarantee": "backdrop-blur-xl bg-[#F8F6F0]/85 border-b border-[#20241F]/10 dark:bg-[#181B17]/85 dark:border-[#F8F6F0]/10",
+        "on_bg": "#20241F",
+        "on_bg_muted": "#4B5349"
+      }
+    ],
+    "accent": "#68765A",
+    "on_accent": "#FFFFFF",
+    "accent_hover": "#556249",
+    "secondary_accent": "#D8C5A9",
+    "on_secondary_accent": "#20241F"
+  },
+  "entry_surfaces": {
+    "/": "split editorial hero — ivory canvas with bespoke typography & value proposition left, layered interactive invitation mobile frame with live audio & RSVP preview right",
+    "/templates": "curated editorial catalog — filter bar atop an asymmetric grid of wedding, corporate, birthday, and aqiqah invitation cards with hover zoom preview",
+    "/pricing": "three-tier comparison table — Basic Rp100.000 / Premium Rp150.000 (featured sand pill) / Exclusive Rp250.000 with detailed feature breakdown",
+    "/login": "branded split auth — left charcoal panel with testimonial & Indonesian craftsmanship quote, right ivory form with Google SSO and 6-digit email OTP (demo: 123456)",
+    "/register": "branded split register — left charcoal panel with instant invitation creator perk summary, right ivory form with Google SSO and phone/email registration",
+    "/app": "customer dashboard — quick action hero ('Buat Undangan Baru'), summary stats (active invitations, RSVPs, views, earnings), and invitation cards list with lifecycle status badges",
+    "/app/create": "8-step creation wizard — category picker -> template selection -> event basic details -> schedule & map -> love story/gallery -> music & bank account -> package checkout",
+    "/app/editor": "three-panel desktop studio — left section tree (Cover, Mempelai, Acara, Kisah, Galeri, RSVP, Amplop Digital), center live interactive phone canvas with audio player, right live schema inspector",
+    "/app/invitations/:id/guests": "guest management suite — personalized WhatsApp link generator (e.g. ?to=Bapak+Budi), bulk import, RSVP attendance tracker, and real-time guestbook moderation",
+    "/app/referral": "referral & commission hub — unique shareable code, tiered payout progress, bank withdrawal request modal (BCA/Mandiri/GoPay), and commission ledger",
+    "/admin": "enterprise command center — Profit Guard dashboard, revenue metric cards (GMV, net margin, pending withdrawals), user table, template approval pipeline, and system health status"
+  },
+  "layout_and_navigation": {
+    "header": {
+      "height": "h-20",
+      "style": "sticky top-0 z-50 backdrop-blur-xl bg-[#F8F6F0]/90 dark:bg-[#181B17]/90 border-b border-[#20241F]/10 dark:border-[#F8F6F0]/10 px-6 sm:px-12 flex items-center justify-between",
+      "logo": "RyneInvite with serif logotype ('Ryne' in Playfair Display, 'Invite' in DM Sans bold uppercase with subtle olive leaf dot)",
+      "desktop_nav_links": [
+        {"label": "Koleksi Template", "href": "/templates", "data_testid": "nav-link-templates"},
+        {"label": "Fitur & Keunggulan", "href": "/#fitur", "data_testid": "nav-link-features"},
+        {"label": "Paket Harga", "href": "/pricing", "data_testid": "nav-link-pricing"},
+        {"label": "Refer & Earn", "href": "/#referral", "data_testid": "nav-link-referral"},
+        {"label": "Bantuan", "href": "/#faq", "data_testid": "nav-link-faq"}
+      ],
+      "actions": [
+        {"label": "Masuk", "href": "/login", "variant": "ghost", "data_testid": "nav-btn-login"},
+        {"label": "Buat Undangan", "href": "/register", "variant": "primary", "data_testid": "nav-btn-create"}
+      ]
+    },
+    "app_shell": {
+      "sidebar_width": "w-64",
+      "sidebar_style": "fixed inset-y-0 left-0 z-40 bg-[#FFFFFF] dark:bg-[#20241F] border-r border-[#20241F]/10 dark:border-[#F8F6F0]/10 flex flex-col justify-between py-6 px-4",
+      "sidebar_items": [
+        {"label": "Ringkasan", "href": "/app", "icon": "LayoutDashboard", "data_testid": "sidebar-link-dashboard"},
+        {"label": "Undangan Saya", "href": "/app/invitations", "icon": "Mail", "data_testid": "sidebar-link-invitations"},
+        {"label": "Buku Tamu & RSVP", "href": "/app/rsvps", "icon": "Users", "data_testid": "sidebar-link-rsvps"},
+        {"label": "Dompet & Komisi", "href": "/app/referral", "icon": "Wallet", "data_testid": "sidebar-link-wallet"},
+        {"label": "Katalog Tema", "href": "/templates", "icon": "Sparkles", "data_testid": "sidebar-link-catalog"},
+        {"label": "Pengaturan Akun", "href": "/app/settings", "icon": "Settings", "data_testid": "sidebar-link-settings"}
+      ],
+      "mobile_bottom_nav": [
+        {"label": "Beranda", "href": "/app", "icon": "LayoutDashboard"},
+        {"label": "Undangan", "href": "/app/invitations", "icon": "Mail"},
+        {"label": "+ Buat", "href": "/app/create", "icon": "PlusCircle", "is_highlight": true},
+        {"label": "RSVP", "href": "/app/rsvps", "icon": "Users"},
+        {"label": "Akun", "href": "/app/settings", "icon": "User"}
+      ]
+    },
+    "editor_workspace": {
+      "toolbar_height": "h-14",
+      "toolbar_elements": [
+        "Back to Dashboard link",
+        "Invitation Title (inline editable)",
+        "Auto-save indicator (Tersimpan otomatis / Menyimpan...)",
+        "Undo / Redo buttons",
+        "Device Viewport Toggle: Mobile (375px), Tablet (768px), Desktop (Full)",
+        "Pratinjau / Live Preview Button (opens full modal)",
+        "Publikasikan / Bagikan Button (Primary CTA)"
+      ],
+      "left_panel": {
+        "width": "w-80",
+        "title": "Struktur Undangan",
+        "sections": [
+          {"id": "theme", "title": "Tema & Palet Warna", "icon": "Palette"},
+          {"id": "cover", "title": "Sampul & Nama Tamu", "icon": "Image"},
+          {"id": "couple", "title": "Profil Mempelai / Tokoh", "icon": "Heart"},
+          {"id": "event", "title": "Waktu & Lokasi Acara", "icon": "Calendar"},
+          {"id": "story", "title": "Kisah Cinta / Timeline", "icon": "BookOpen"},
+          {"id": "gallery", "title": "Galeri Foto & Video", "icon": "Camera"},
+          {"id": "rsvp", "title": "RSVP & Kuota Tamu", "icon": "CheckSquare"},
+          {"id": "gift", "title": "Amplop Digital & Kado", "icon": "CreditCard"},
+          {"id": "music", "title": "Musik Latar & Autoplay", "icon": "Music"},
+          {"id": "custom_domain", "title": "Tautan & Domain Kustom", "icon": "Globe"}
+        ]
+      },
+      "center_canvas": {
+        "style": "flex-1 bg-[#20241F]/5 dark:bg-[#181B17]/50 flex items-center justify-center p-6 overflow-hidden relative",
+        "phone_mockup": "w-[380px] h-[780px] max-h-[85vh] bg-[#FFFFFF] rounded-[40px] shadow-2xl border-[10px] border-[#20241F] relative overflow-hidden flex flex-col"
+      },
+      "right_panel": {
+        "width": "w-96",
+        "title": "Pengaturan Komponen",
+        "style": "bg-[#FFFFFF] dark:bg-[#20241F] border-l border-[#20241F]/10 dark:border-[#F8F6F0]/10 p-6 overflow-y-auto"
+      }
+    },
+    "superadmin_shell": {
+      "sidebar_items": [
+        {"label": "Overview & Profit Guard", "href": "/admin", "icon": "ShieldCheck"},
+        {"label": "Manajemen Pengguna", "href": "/admin/users", "icon": "Users"},
+        {"label": "Template & Kategori", "href": "/admin/templates", "icon": "Layers"},
+        {"label": "Paket & Harga", "href": "/admin/packages", "icon": "Tag"},
+        {"label": "Pesanan & Pembayaran", "href": "/admin/orders", "icon": "Receipt"},
+        {"label": "Referral & Penarikan", "href": "/admin/withdrawals", "icon": "Coins"},
+        {"label": "Kupon & Promosi", "href": "/admin/promotions", "icon": "Percent"},
+        {"label": "Audit Log & Keamanan", "href": "/admin/audit", "icon": "Activity"},
+        {"label": "Kesehatan Sistem", "href": "/admin/health", "icon": "Server"}
+      ]
+    }
+  },
+  "image_urls": {
+    "marketing_heroes": [
+      {
+        "category": "hero_invitation_flatlay",
+        "description": "Luxury silk ribbon invitation suite with gold seal and refined stationery",
+        "url": "https://images.unsplash.com/photo-1732649124686-3bab54f79aa3?crop=entropy&cs=srgb&fm=jpg&ixid=M3w3NDk1ODB8MHwxfHNlYXJjaHw0fHx3ZWRkaW5nJTIwaW52aXRhdGlvbiUyMGVsZWdhbnR8ZW58MHx8fHwxNzk4MzAzMDIxfDA&ixlib=rb-4.1.0&q=85"
+      },
+      {
+        "category": "indonesian_traditional_elegance",
+        "description": "Happy Indonesian couple in refined ivory wedding attire with traditional jasmine garlands",
+        "url": "https://images.unsplash.com/photo-1650377509454-1bbd8392e122?crop=entropy&cs=srgb&fm=jpg&ixid=M3w3NTY2Nzd8MHwxfHNlYXJjaHwxfHxpbmRvbmVzaWFuJTIwd2VkZGluZyUyMGNvdXBsZXxlbnwwfHx8fDE3OTgzMDMwMjF8MA&ixlib=rb-4.1.0&q=85"
+      }
+    ],
+    "template_thumbnails": [
+      {
+        "category": "template_jawa_klasik",
+        "title": "Batik Keraton & Royal Gold",
+        "tag": "Jawa Modern",
+        "tier": "Exclusive",
+        "url": "https://images.unsplash.com/photo-1667353931393-7cf46f3d0649?crop=entropy&cs=srgb&fm=jpg&ixid=M3w3NTY2Nzd8MHwxfHNlYXJjaHw0fHxpbmRvbmVzaWFuJTIwd2VkZGluZyUyMGNvdXBsZXxlbnwwfHx8fDE3OTgzMDMwMjF8MA&ixlib=rb-4.1.0&q=85"
+      },
+      {
+        "category": "template_minimalist_botanical",
+        "title": "Sage Botanical & Ivory Crest",
+        "tag": "Modern Editorial",
+        "tier": "Premium",
+        "url": "https://images.unsplash.com/photo-1721176487015-5408ae0e9bc2?crop=entropy&cs=srgb&fm=jpg&ixid=M3w3NDk1ODB8MHwxfHNlYXJjaHwxfHx3ZWRkaW5nJTIwaW52aXRhdGlvbiUyMGVsZWdhbnR8ZW58MHx8fHwxNzk4MzAzMDIxfDA&ixlib=rb-4.1.0&q=85"
+      },
+      {
+        "category": "template_sunda_siger",
+        "title": "Sunda Siger Mahkota Putih",
+        "tag": "Sunda Romantis",
+        "tier": "Exclusive",
+        "url": "https://images.unsplash.com/photo-1541700513212-79f419c0221d?crop=entropy&cs=srgb&fm=jpg&ixid=M3w3NTY2Nzd8MHwxfHNlYXJjaHwyfHxpbmRvbmVzaWFuJTIwd2VkZGluZyUyMGNvdXBsZXxlbnwwfHx8fDE3OTgzMDMwMjF8MA&ixlib=rb-4.1.0&q=85"
+      },
+      {
+        "category": "template_modern_monochrome",
+        "title": "Noir Serif & Champagne Silk",
+        "tag": "Minimalist Chic",
+        "tier": "Basic",
+        "url": "https://images.unsplash.com/photo-1632610992723-82d7c212f6d7?crop=entropy&cs=srgb&fm=jpg&ixid=M3w3NDk1ODB8MHwxfHNlYXJjaHwyfHx3ZWRkaW5nJTIwaW52aXRhdGlvbiUyMGVsZWdhbnR8ZW58MHx8fHwxNzk4MzAzMDIxfDA&ixlib=rb-4.1.0&q=85"
+      }
+    ],
+    "testimonial_and_couples": [
+      {
+        "name": "Rian & Clarissa",
+        "event": "Pernikahan di Plataran Dharmawangsa, Jakarta",
+        "avatar": "https://images.unsplash.com/photo-1650377509454-1bbd8392e122?crop=entropy&cs=srgb&fm=jpg&ixid=M3w3NTY2Nzd8MHwxfHNlYXJjaHwxfHxpbmRvbmVzaWFuJTIwd2VkZGluZyUyMGNvdXBsZXxlbnwwfHx8fDE3OTgzMDMwMjF8MA&ixlib=rb-4.1.0&q=85"
+      },
+      {
+        "name": "Dimas & Anisa",
+        "event": "Resepsi Gedung Sasana Kriya, Jakarta",
+        "avatar": "https://images.unsplash.com/photo-1667353931393-7cf46f3d0649?crop=entropy&cs=srgb&fm=jpg&ixid=M3w3NTY2Nzd8MHwxfHNlYXJjaHw0fHxpbmRvbmVzaWFuJTIwd2VkZGluZyUyMGNvdXBsZXxlbnwwfHx8fDE3OTgzMDMwMjF8MA&ixlib=rb-4.1.0&q=85"
+      }
+    ]
+  },
+  "interactive_flows_and_features": {
+    "creation_wizard_steps": [
+      {"step": 1, "title": "Pilih Kategori", "description": "Pernikahan, Tunangan/Lamaran, Ulang Tahun, Aqiqah & Syukuran, Acara Perusahaan"},
+      {"step": 2, "title": "Pilih Desain Tema", "description": "Pilih template kurasi sesuai gaya dan paket (Basic, Premium, Exclusive)"},
+      {"step": 3, "title": "Informasi Utama", "description": "Judul acara, nama mempelai / penyelenggara, salam pembuka, kutipan doa"},
+      {"step": 4, "title": "Waktu & Lokasi", "description": "Akad/Pemberkatan, Resepsi, tautan Google Maps, tombol 'Simpan ke Kalender'"},
+      {"step": 5, "title": "Galeri & Kisah", "description": "Upload foto kenangan, video YouTube/Vimeo, love story timeline"},
+      {"step": 6, "title": "RSVP & Amplop Digital", "description": "Batas tamu per undangan, rekening BCA/Mandiri/GoPay, alamat kirim kado fisik"},
+      {"step": 7, "title": "Musik Latar & Penutup", "description": "Pilihan musik instrumental berlisensi atau upload MP3, pesan penutup"},
+      {"step": 8, "title": "Konfirmasi & Checkout", "description": "Pilih paket, klaim kode kupon diskon, bayar via QRIS instan demo"}
+    ],
+    "guest_and_rsvp_management": {
+      "features": [
+        "Generator tautan personal otomatis (contoh: ryneinvite.com/d/budi-ayu?to=Bapak+Joko+Tingkir)",
+        "One-click kirim WhatsApp dengan template teks sopan khas Indonesia",
+        "Pelacak status RSVP: Hadir, Ragu-ragu, Tidak Hadir, Jumlah Tamu Dewasa/Anak",
+        "Moderasi ucapan & doa buku tamu (Approve, Pin to Top, Sembunyikan)",
+        "Ekspor daftar hadir ke Excel/CSV untuk penerima tamu meja registrasi"
+      ]
+    },
+    "pricing_tiers": [
+      {
+        "id": "basic",
+        "name": "Paket Basic",
+        "price_idr": 100000,
+        "price_formatted": "Rp 100.000",
+        "period": "Aktif 3 Bulan",
+        "badge": "Praktis & Terjangkau",
+        "features": [
+          "Masa aktif 3 bulan",
+          "Kirim hingga 150 nama tamu",
+          "Galeri foto (maks. 5 foto)",
+          "Buku tamu & RSVP standar",
+          "Google Maps & Simpan Kalender",
+          "Pilihan musik dasar"
+        ]
+      },
+      {
+        "id": "premium",
+        "name": "Paket Premium",
+        "price_idr": 150000,
+        "price_formatted": "Rp 150.000",
+        "period": "Aktif 12 Bulan",
+        "is_popular": true,
+        "badge": "Pilihan Terfavorit",
+        "features": [
+          "Masa aktif 12 bulan (1 tahun)",
+          "Tamu tanpa batas (Unlimited Guest Links)",
+          "Galeri foto hingga 20 foto + Video embed",
+          "Amplop digital & QRIS Bank otomatis",
+          "Kisah cinta / Love Story timeline interaktif",
+          "Generator pesan WhatsApp massal otomatis",
+          "Kustom musik latar latar pilihan"
+        ]
+      },
+      {
+        "id": "exclusive",
+        "name": "Paket Exclusive",
+        "price_idr": 250000,
+        "price_formatted": "Rp 250.000",
+        "period": "Aktif Selamanya (Lifetime)",
+        "badge": "Maksimal & Tanpa Batas",
+        "features": [
+          "Masa aktif selamanya (Lifetime Archive)",
+          "Domain kustom / Subdomain eksklusif",
+          "Hapus watermark RyneInvite",
+          "Buku tamu digital dengan QR Code Check-in",
+          "Prioritas dukungan WhatsApp 24/7",
+          "Laporan analitik pengunjung lengkap (WIB realtime)"
+        ]
+      }
+    ],
+    "referral_and_affiliate": {
+      "commission_rate": "25% dari setiap pembelian paket undangan berbayar",
+      "payout_threshold_idr": 50000,
+      "payout_methods": ["Transfer Bank BCA", "Transfer Bank Mandiri", "GoPay / OVO Instant"],
+      "features": ["Tautan referral kustom", "Pelacak klik & konversi waktu nyata", "Permintaan tarik dana instan"]
+    }
+  },
+  "component_hierarchy_and_paths": {
+    "public_routes": {
+      "home": "/app/frontend/src/pages/Home.tsx",
+      "templates_catalog": "/app/frontend/src/pages/Templates.tsx",
+      "template_detail": "/app/frontend/src/pages/TemplateDetail.tsx",
+      "pricing": "/app/frontend/src/pages/Pricing.tsx",
+      "login": "/app/frontend/src/pages/Login.tsx",
+      "register": "/app/frontend/src/pages/Register.tsx",
+      "public_invitation_view": "/app/frontend/src/pages/PublicInvitation.tsx"
+    },
+    "app_routes": {
+      "dashboard_home": "/app/frontend/src/pages/app/Dashboard.tsx",
+      "wizard_create": "/app/frontend/src/pages/app/CreateWizard.tsx",
+      "invitation_editor": "/app/frontend/src/pages/app/Editor.tsx",
+      "invitation_overview": "/app/frontend/src/pages/app/InvitationOverview.tsx",
+      "guest_management": "/app/frontend/src/pages/app/GuestManager.tsx",
+      "checkout": "/app/frontend/src/pages/app/Checkout.tsx",
+      "referral_wallet": "/app/frontend/src/pages/app/ReferralWallet.tsx",
+      "account_settings": "/app/frontend/src/pages/app/Settings.tsx"
+    },
+    "admin_routes": {
+      "admin_overview": "/app/frontend/src/pages/admin/AdminOverview.tsx",
+      "admin_users": "/app/frontend/src/pages/admin/AdminUsers.tsx",
+      "admin_templates": "/app/frontend/src/pages/admin/AdminTemplates.tsx",
+      "admin_orders": "/app/frontend/src/pages/admin/AdminOrders.tsx",
+      "admin_withdrawals": "/app/frontend/src/pages/admin/AdminWithdrawals.tsx",
+      "admin_finance": "/app/frontend/src/pages/admin/AdminFinance.tsx",
+      "admin_health": "/app/frontend/src/pages/admin/AdminHealth.tsx"
+    },
+    "reusable_components": {
+      "layout_header": "/app/frontend/src/components/layout/Header.tsx",
+      "layout_footer": "/app/frontend/src/components/layout/Footer.tsx",
+      "app_sidebar": "/app/frontend/src/components/layout/AppSidebar.tsx",
+      "admin_sidebar": "/app/frontend/src/components/layout/AdminSidebar.tsx",
+      "invitation_preview_phone": "/app/frontend/src/components/invitation/PhoneMockupPreview.tsx",
+      "guest_whatsapp_dialog": "/app/frontend/src/components/guests/WhatsAppLinkDialog.tsx",
+      "qris_modal": "/app/frontend/src/components/checkout/QRISPaymentModal.tsx"
+    }
+  },
+  "instructions_to_main_agent": [
+    "1. PALETTE STRICT ADHERENCE: Use Charcoal (#20241F), Ivory (#F8F6F0), Olive (#68765A), Sand (#D8C5A9), and White (#FFFFFF). Never use generic tech purple/indigo gradients.",
+    "2. TYPOGRAPHY: Import and apply Playfair Display Variable for all prominent editorial titles and headings; use DM Sans Variable for all dashboard widgets, controls, forms, and data tables; use JetBrains Mono for monetary and transaction IDs.",
+    "3. INDONESIAN LOCALE: All UI labels, demo data, and notifications must default to standard Indonesian (e.g. 'Buat Undangan', 'Buku Tamu', 'Amplop Digital', 'Konfirmasi Kehadiran', 'Tarik Saldo', 'Rp 150.000'). Timezone formatted in WIB.",
+    "4. AUTH DEMO: Support both email/OTP with mock code '123456' and Google One-Click Login. Provide pre-seeded toggle or credentials for customer role and superadmin role.",
+    "5. THREE-PANEL EDITOR: Build the editor with Left Navigation Tree, Center Responsive Phone Viewport (with interactive music player toggle and smooth scrolling), and Right Live Schema Inspector with instant preview updates.",
+    "6. DATA TESTIDS: All interactive buttons, inputs, links, and cards must have descriptive data-testid attributes (e.g. data-testid='create-invitation-btn', data-testid='guest-rsvp-submit').",
+    "7. THEME SUPPORT: Provide light and dark mode toggles for Customer Dashboard and Superadmin. Keep the public marketing site and live invitation preview in their tailored editorial palettes.",
+    "8. RESPONSIVE DESIGN: Use full multi-column layouts on desktop (>1024px), responsive drawers/sheets and sticky bottom navigation on mobile devices."
+  ]
+}

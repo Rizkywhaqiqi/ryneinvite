@@ -1,0 +1,58 @@
+// Public catalog services: categories, templates, packages, public content.
+import type { Category, PackagePlan, Template } from "@/types";
+import { CATEGORIES, PACKAGES } from "@/config/site";
+import { db, persist, nextId } from "./mock/store";
+import { processList } from "./mock/engine";
+import { MockApiError, ok } from "./api/base";
+import type { ListQuery, Paginated } from "@/types";
+
+export const categoryService = {
+  list(): Promise<Category[]> {
+    return ok(CATEGORIES.filter((c) => c.status === "active").sort((a, b) => a.order - b.order));
+  },
+  bySlug(slug: string): Promise<Category> {
+    const c = CATEGORIES.find((x) => x.slug === slug);
+    if (!c) throw new MockApiError(404, "Kategori tidak ditemukan.");
+    return ok(c);
+  },
+};
+
+export const templateService = {
+  list(q: ListQuery & { categorySlug?: string } = {}): Promise<Paginated<Template>> {
+    let items = db.templates.filter((t) => t.status === "published");
+    if (q.categorySlug) {
+      const cat = CATEGORIES.find((c) => c.slug === q.categorySlug);
+      items = cat ? items.filter((t) => t.categoryIds.includes(cat.id)) : [];
+    }
+    if (q.filters?.style && q.filters.style !== "all") items = items.filter((t) => t.style === q.filters!.style);
+    if (q.filters?.color && q.filters.color !== "all") {
+      items = items.filter((t) => t.palette.some((p) => p.toLowerCase() === q.filters!.color!.toLowerCase()));
+    }
+    if (q.filters?.tier && q.filters.tier !== "all") items = items.filter((t) => t.tier === q.filters!.tier);
+    if (q.filters?.featured === "true") items = items.filter((t) => t.featured);
+    if (q.filters?.new === "true") items = items.filter((t) => t.isNew);
+    if (q.sort === "newest") items = [...items].sort((a, b) => b.createdAt.localeCompare(a.createdAt));
+    if (q.sort === "oldest") items = [...items].sort((a, b) => a.createdAt.localeCompare(b.createdAt));
+    return ok(processList(items, { ...q, search: q.search }, ["name", "style"]));
+  },
+  bySlug(slug: string): Promise<Template> {
+    const t = db.templates.find((x) => x.slug === slug && x.status === "published");
+    if (!t) throw new MockApiError(404, "Template tidak ditemukan.");
+    return ok(t);
+  },
+};
+
+// Public packages: regular price only. referralPrice never leaves the admin scope.
+export const packageService = {
+  listPublic(): Promise<PackagePlan[]> {
+    return ok(PACKAGES.filter((p) => p.status === "active").sort((a, b) => a.order - b.order));
+  },
+};
+
+export const contentService = {
+  blocks(): Promise<{ [key: string]: string }> {
+    const out: { [key: string]: string } = {};
+    for (const b of db.content) out[b.key] = b.body;
+    return ok(out);
+  },
+};

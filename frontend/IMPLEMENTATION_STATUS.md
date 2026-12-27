@@ -1,0 +1,62 @@
+# RyneInvite — Implementation Status
+
+Legend: ✅ implemented (UI + mock logic) · 🟡 MOCKED (simulated, not real) · 🔸 reduced depth · ⏳ deferred · 🔒 production-dependent
+
+Scope chosen by the owner: **all modules, with less depth per module**, pure frontend fixtures.
+
+## Foundation
+- ✅ Typed domain model, central config, mock store/engine, swappable service adapters
+- ✅ Route-level code splitting (every page `React.lazy`), TanStack Query (dedupe, staleTime, no focus refetch, no retry on 4xx/429)
+- ✅ Design system: Playfair Display / DM Sans / JetBrains Mono, ivory–charcoal–olive–sand tokens, light/dark (workspace)
+- ✅ Bahasa Indonesia copy, IDR + WIB formatting, demo-mode banners on workspace & checkout
+
+## Public
+- ✅ Home, template catalog (search, category, style, colour, sort, pagination), template detail, live preview, categories
+- ✅ Pricing (regular price only), features, how it works, refer & earn, FAQ, help, contact, about
+- 🔸 Terms / privacy / refund policy — Bahasa Indonesia **drafts with draft notices**; need legal review
+- ✅ Public invitation `/u/:slug?to=&g=` — cover with guest name, sections, countdown, map link, music toggle, RSVP, guestbook
+
+## Auth
+- 🟡 Email OTP (any email, code `123456`), Google button (mock), verify-email, callback, logout confirm
+- 🔒 Better Auth, Google OAuth, transactional OTP email, httpOnly sessions
+
+## Customer workspace `/app`
+- ✅ Dashboard, invitation list/detail, create wizard (category → template → details → venue → preview → package)
+- ✅ Schema-driven editor: 17 sections, live preview (mobile/tablet/desktop), undo/redo, save state, section order & visibility
+- 🔸 Autosave conflict handling (version field only), media is URL + local preview (🟡 no upload)
+- ✅ Publish / unpublish with confirmation and paid-order gate; slug availability check
+- ✅ Guests (add/edit/delete/search, personal links), RSVP list + stats, guestbook moderation, analytics (demo numbers)
+- 🔸 Guest import (feature-flagged off; UI placeholder)
+- ✅ Orders, referral (code/link copy, history), wallet, bank accounts, withdrawal request with validation
+- ✅ Settings (profile, security sessions, bank), help/support ticket form (🟡 not sent)
+
+## Checkout / payment
+- ✅ Quote with referral & coupon codes (`RYNE-SITI`, `WEDDING10`), server-style recompute on order creation
+- 🟡 QRIS placeholder + countdown + "simulate paid / failed / expired"; result pages
+- 🔒 DOKU QRIS generation, signature-verified webhook, reconciliation
+
+## Superadmin `/admin`
+- ✅ Overview (KPIs, chart, recent activity), users (detail, suspend/activate, commission rate change with reason)
+- ✅ Invitations, templates (list/edit/new), categories, packages (edit limits/prices), orders, payments
+- ✅ Referrals, commissions, withdrawals (status pipeline with confirmation)
+- ✅ Marketing: promotions, coupons (create/edit), campaigns
+- ✅ Finance + **Profit Guard** simulator (warns below margin floor)
+- 🔸 Analytics, content, support, audit log, settings, feature flags (toggle), integrations, security, system health — reduced depth, demo data
+- 🔒 All admin enforcement, audit persistence, real metrics
+
+## Package-first flow & tiered templates (phase 1 of plan)
+- ✅ Minimum-tier label on every template (catalog card, detail, preview, wizard, editor, admin)
+- ✅ Wizard order: Paket → Jenis acara → Template (available + locked with "Naik ke …") → Info dasar → Lokasi → Pratinjau → Checkout
+- ✅ Catalog tier filter; "Gunakan template ini" preselects template + minimum package, starting at Info dasar (query preserved through login)
+- ✅ Checkout without package picker; "Ganti paket" dialog (free up/down before payment, downgrade blocked when template is above tier)
+- 🟡 Paid upgrade = regular-price difference via mock QRIS; unlocks templates/features immediately; period anchored to first payment
+- ✅ Editor: "Ganti template" panel with locked templates, lock marks on Kisah / Amplop digital / video, photo limit notice
+- ✅ Admin: minimum-package field + column + filter on templates; orders show/filter Pesanan baru vs Upgrade
+- ⏳ Phase 2: detailed package comparison page, upgrade-only coupons, "naik paket" reminder near expiry
+- ⏳ Phase 3: renewals & custom packages, upgrade conversion reports, backend-enforced pricing/access
+
+## Known limitations
+- Data persists in localStorage per browser; nothing is shared between users/devices.
+- Analytics and finance figures are illustrative fixtures.
+- No real emails, WhatsApp sends, uploads or payments occur anywhere.
+- Automated test suite not included in this phase (verified via typecheck, production build and browser walkthrough).

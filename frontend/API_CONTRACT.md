@@ -1,0 +1,87 @@
+# RyneInvite — API Contract (draft, for the Rust + Cloudflare backend)
+
+Status: **DRAFT**. Derived from the frontend mock adapters in `src/services/*.ts`; types live in
+`src/types/index.ts`. All paths are relative to `/api/v1`. JSON, UTF-8, timestamps ISO-8601 UTC, money in
+**integer Rupiah** (IDR, no decimals). Display timezone is Asia/Jakarta (WIB) — formatting is client-side only.
+
+## Conventions
+
+- **Auth:** Better Auth session cookie (httpOnly, Secure, SameSite=Lax). No bearer tokens in JS.
+- **Lists:** `?page=1&pageSize=12&q=&sort=newest|oldest|<field>&dir=asc|desc` + resource filters →
+  `{ items: T[], total, page, pageSize, totalPages }` (`Paginated<T>`).
+- **Errors:** `{ error: { code, message, fields?: Record<string,string> } }` with HTTP 400/401/403/404/409/422/429/500.
+  Frontend `ApiError` mirrors `code`/`status`. On 429 the client does not retry (see `lib/queryClient.ts`).
+- **Idempotency:** `POST /orders`, `POST /withdrawals`, admin financial actions accept `Idempotency-Key`.
+- **Audit:** every admin mutation that changes money, roles, commission or status requires a `reason` and writes an audit log.
+
+## Auth — `authService`
+| Method | Path | Body → Response |
+|---|---|---|
+| POST | `/auth/otp/request` | `{ email }` → `{ sent: true, expiresIn }` (sends email) |
+| POST | `/auth/otp/verify` | `{ email, code }` → `Session` |
+| GET | `/auth/google` → `/auth/callback` | OAuth redirect flow (Google) |
+| GET | `/auth/me` | → `Session \| 401` |
+| POST | `/auth/logout` | → 204 |
+
+## Catalog (public) — `categoryService`, `templateService`, `packageService`, `contentService`
+| GET | `/categories` · `/categories/:slug` |
+| GET | `/templates?category=&style=&color=&tier=basic\|premium\|exclusive&q=&sort=` → `Paginated<Template>` (each has `tier` = minimum package) · `/templates/:slug` |
+| GET | `/packages` → `Package[]` (regular prices only — referral prices are NEVER public) |
+| GET | `/content/faq` · `/content/pages/:slug` |
+
+## Invitations (customer) — `invitationService`
+| GET | `/invitations` → `Paginated<Invitation>` · `/invitations/:id` |
+| POST | `/invitations` `{ title, templateId, categorySlug, content }` → `Invitation` (status `draft`) |
+| PATCH | `/invitations/:id` `{ content?, title?, slug? }` (autosave; `If-Match` version → 409 on conflict) |
+| POST | `/invitations/:id/publish` → requires a paid, unexpired order (server-checked) |
+| POST | `/invitations/:id/unpublish` · DELETE `/invitations/:id` |
+| GET | `/invitations/slug-available?slug=` → `{ available }` |
+| GET | `/public/invitations/:slug?g=<guestToken>` → public payload (no owner data) |
+| GET | `/invitations/:id/analytics` |
+
+## Guests / RSVP / Guestbook — `guestService`, `rsvpService`, `guestbookService`
+| GET/POST | `/invitations/:id/guests` · PATCH/DELETE `/guests/:gid` |
+| GET | `/invitations/:id/rsvps` · POST `/public/invitations/:slug/rsvp` `{ guestToken?, name, status, pax, note }` |
+| GET | `/invitations/:id/guestbook` · POST `/public/invitations/:slug/guestbook` · PATCH `/guestbook/:eid` `{ hidden }` |
+Public POSTs are rate-limited and spam-checked server-side.
+
+## Checkout & Payment (DOKU QRIS) — `checkoutService`
+| POST | `/checkout/quote` `{ invitationId, packageId, referralCode?, couponCode? }` → `Quote` (display only) |
+| POST | `/orders` same body → `Order` (`kind: "new"`; server recomputes price; quote is not trusted; 422 if the template tier is above the package; cancels earlier pending orders) |
+| PATCH | `/invitations/:id/setup` `{ packageCode?, templateId? }` → `Invitation` — unpaid only; free up/down change; 422 if template tier > package |
+| POST | `/invitations/:id/upgrade/quote` `{ toPackageCode }` → `UpgradeQuote { fromPackageCode, toPackageCode, amount, newExpiresAt }` — paid only, higher tier only, amount = regular-price difference |
+| POST | `/invitations/:id/upgrade` `{ toPackageCode }` → `Order` (`kind: "upgrade"`, `fromPackageCode`, no referral/coupon) |
+| GET | `/orders` · `/orders/:id` |
+| POST | `/orders/:id/payment` → `{ qrisString, expiresAt }` (DOKU) |
+| GET | `/orders/:id/payment/status` → `pending\|paid\|expired\|failed` (poll) |
+| POST | `/webhooks/doku` | **server-only**, signature-verified. The ONLY source of `paid`. |
+Mock: "Simulasikan pembayaran berhasil/gagal/kedaluwarsa" buttons stand in for the webhook.
+
+## Referral / Wallet / Withdrawals — `referralService`, `walletService`, `bankService`, `withdrawalService`
+| GET | `/referral` → code, link, rate, stats · `/referral/history` |
+| GET | `/wallet` → `{ available, pending, withdrawn }` · `/wallet/ledger` |
+| GET/POST/DELETE | `/bank-accounts` |
+| GET | `/withdrawals` · POST `/withdrawals` `{ amount, bankAccountId }` (min amount + balance checked server-side) |
+Commission becomes `available` only after the hold period; self-referral is rejected server-side.
+
+## Settings — `settingsService`
+| GET/PATCH | `/me/profile` · GET `/me/sessions` · POST `/me/sessions/revoke-others` |
+| GET | `/feature-flags` (public subset) |
+
+## Admin — `adminService` (role `superadmin`, all under `/admin`)
+Overview & analytics `GET /admin/overview?range=`, `/admin/analytics`.
+Users `GET /admin/users`, `GET /admin/users/:id`, `POST /admin/users/:id/suspend|activate {reason}`,
+`PATCH /admin/users/:id/commission {rate, reason}`.
+Catalog `CRUD /admin/templates` (incl. `tier` minimum package), `/admin/categories`, `/admin/packages`.
+Commerce `GET /admin/orders?kind=new|upgrade`, `/admin/payments`, `POST /admin/orders/:id/refund {reason}`.
+Referral `GET /admin/referrals`, `/admin/commissions`, `PATCH /admin/withdrawals/:id {status, reason}`
+(`pending → approved → processing → paid | rejected`).
+Marketing `CRUD /admin/promotions`, `/admin/coupons`, `/admin/campaigns`.
+Finance `GET /admin/finance`, `POST /admin/finance/profit-guard/simulate` (cost model is server-side).
+System `GET /admin/audit-logs`, `/admin/support`, `CRUD /admin/content`, `GET/PATCH /admin/feature-flags/:key`,
+`GET /admin/integrations`, `/admin/security`, `/admin/system-health`.
+
+## Package access rules (server-enforced in production)
+- Package P may use template T iff rank(P) ≥ rank(T.tier); basic < premium < exclusive.
+- Entitlements gate editor sections: `video`, `story`, `gift`, plus `photoLimit`.
+- Upgrade paid → `invitation.packageCode` = new tier immediately; `expiresAt` = `firstPaidAt` + new package months.
