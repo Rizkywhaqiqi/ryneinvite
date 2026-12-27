@@ -55,6 +55,57 @@ Mulai dengan satu master representatif per tingkat sebagai target awal, tambah m
 - Harga renewal, batas orang per pass, retensi draft, grace period, refund, kapasitas musik, referral dan detail migrasi paket lama belum final. Jangan hardcode keputusan terbuka sebagai kebijakan final.
 - Harga publik jelas, bahasa Indonesia sederhana, nama/tagline paket tetap Inggris. Tidak menjanjikan performa, HPP atau kapasitas yang belum diuji.
 
+## Master product specification — konsolidasi pembahasan sebelumnya
+
+### Produk, harga dan komunikasi
+| Paket | Tagline | Harga reguler | Galeri | QR tamu |
+|---|---|---:|---:|---:|
+| Ryne Essential | Simply beautiful. | Rp49.000 | 6 | Tidak tersedia |
+| Ryne Alive | Bring your moments to life. | Rp79.000 | 8* | 100 |
+| Ryne Story | Every moment tells a story. | Rp129.000 | 12* | 250* |
+| Ryne Beyond | More than an invitation. | Rp199.000 | 16* | 500* |
+| Ryne Infinity | An unforgettable experience. | Rp249.000 | 20 | 1000* |
+
+*Usulan belum final. Harga reguler, rentang galeri 6–20, Alive mulai 100 QR dan add-on Rp15.000/100 QR adalah keputusan produk. Satu platform, satu akun/editor/backend; kategori acara terpisah dari gaya visual dan tipe interaksi. Fokus awal pernikahan, khitanan, ulang tahun; kandidat berikutnya aqiqah, lamaran, anniversary, wisuda, perusahaan, keagamaan, umum. Tidak perlu sub-brand atau aplikasi native.
+- Semua paket: 180 hari sejak publikasi pertama, RSVP, buku tamu, personalisasi nama, link personal/kelompok, akses berulang tanpa biaya per view, Ryne Memories. Batas teknis anti-abuse tetap berlaku. Tidak menjual penghapusan watermark atau biaya per share; usulan hapus add-on galeri dan penjualan satuan lama, migrasi perlu keputusan.
+- UI clean premium, interaktif, responsif, tanpa emoticon dekoratif; nama/tagline Inggris, penjelasan harga, tombol, FAQ, notifikasi bahasa Indonesia sederhana. Harga publik reguler, jangan tampilkan harga referral. Jelaskan perbedaan RSVP, kuota QR, jumlah orang hadir dan kunjungan.
+- Revenue: paket, upgrade, add-on QR, renewal. Kandidat lanjutan custom domain, kolaborasi, marketplace, layanan desain; bukan syarat MVP.
+
+### Customer journey dan siklus hidup
+- Explore → Create → Customize → Preview → Pay → Publish → Share → Celebrate → Preserve. Katalog/preview tanpa login; login untuk simpan draft. Wizard paket dulu tetap dapat digunakan; dari katalog preselect template dan paket minimum. Editor schema-driven sesuai kategori, autosave debounce, undo/redo, preview mobile/tablet/desktop, media compression.
+- Status draft, paid-unpublished, published, expired, archived, deleted; pembayaran dan status publikasi terpisah. Jam aktif dimulai pada publikasi pertama, edit/unpublish/upgrade tidak reset. Renewal menambah masa aktif sesuai aturan yang akan ditetapkan. Usulan 3 draft gratis, pengingat H-30/H-7/H-1, grace 30 hari; belum final. Retensi paid-unpublished juga perlu ditentukan.
+- Sebelum bayar ganti paket bebas dengan validasi template; sesudah bayar upgrade selisih harga reguler (contoh Essential ke Alive Rp30.000), pertahankan URL, data tamu, masa aktif dan konten yang kompatibel. Preview sebelum ganti template. Downgrade/refund belum final; jangan menghapus data ketika fitur berubah.
+- Undangan publik: informasi acara, countdown, peta, galeri, musik opsional, RSVP, buku tamu dan moderasi, cerita sesuai kategori, amplop digital hanya informasi rekening pemilik acara (bukan perantara dana), video/livestream eksternal. Tamu tanpa login, skip interaksi, reduced motion, fallback informasi inti.
+
+### Guest management dan QR
+- Link publik, personal dan kelompok menggunakan renderer yang sama; personalisasi nama bukan kuota QR. Hindari data sensitif di URL/log; token acak aman untuk akses pass. Tidak membuat halaman/server per tamu. RSVP semua paket; proteksi spam, batas teknis dan pagination.
+- Daftar tamu CRUD, import/export Excel, RSVP dan statistik, moderasi. QR hanya Alive ke atas. Add-on 100 pass Rp15.000, kelipatan tanpa diskon volume saat ini; Essential upgrade dahulu. Aktif setelah pembayaran terverifikasi, tidak reset masa aktif, pass lama tetap valid.
+- Satu pass unik untuk individu/pasangan/keluarga; pemilik menentukan kapasitas orang, batas maksimum belum final. Kuota berdasarkan pass diterbitkan, bukan jumlah scan/orang/view. Group RSVP dapat menerbitkan pass jika berhak dan kuota tersedia. Saat kuota habis undangan tetap dapat dibuka dan pass existing tetap berlaku.
+- Scanner browser HP/tablet, pencarian dan check-in manual, petugas dengan akses terbatas tanpa password owner, statistik kehadiran. Validasi atomik multi-device, cegah over-admission dan replay; dukung partial check-in keluarga sebagai rancangan yang perlu diuji. Owner mengelola koreksi/ekspor. Excel fallback jika internet buruk, bukan klaim offline sync.
+- Dashboard/FAQ menjelaskan kuota terpakai/tersisa, jumlah orang RSVP dan hadir aktual. Unduh/simpan pass sebagai usulan UX.
+
+### Media dan Ryne Memories
+- Galeri opsional, foto cover/profil terpisah dengan batas tersendiri; usulan max upload asli 10 MB, resize 1600px, target rata-rata WebP 200 KB, lazy-load, validasi backend; angka perlu benchmark. Tidak simpan original tanpa kebutuhan. Bersihkan media pengganti yang tidak direferensikan. Musik dan total storage perlu keputusan. Tidak host video sendiri pada MVP.
+- Semua paket mendapat Ryne Memories: arsip ZIP HTML offline, foto tersimpan, workbook RSVP/buku tamu, data kehadiran untuk paket QR. Gunakan modul existing dan uji offline untuk motion/2D/3D sebelum menjanjikan kesetaraan penuh. Arsip tidak boleh memuat data privat tamu ke halaman publik. Retensi media terbatas, notifikasi sebelum penghapusan, renewal/download selama grace jika disetujui; retensi transaksi mengikuti kewajiban hukum terpisah.
+
+### Infrastruktur, pembayaran dan keamanan
+- Pertahankan React/TS/Vite dan service adapters. Kandidat Cloudflare Workers + D1 + R2/CDN, evaluasi Rust vs TS berdasarkan benchmark, database berdasarkan kebutuhan dan batas layanan; Better Auth/Google OAuth kandidat, OTP/email biaya perlu verifikasi. Jangan deploy layanan baru tanpa keputusan teknis.
+- Public snapshot/cache CDN tanpa query DB per view jika memungkinkan; pisahkan API auth/editor/payment/RSVP/QR/admin. Cache key tidak membocorkan data privat; invalidasi saat edit/publish/expire. Upload langsung R2 dengan URL sementara berotorisasi dan validasi sebelum digunakan. Tidak ada Worker/database per undangan, server-side rendering 3D per frame, polling per detik, WebSocket untuk semua tamu, Redis/Kubernetes/microservices tanpa kebutuhan.
+- DOKU QRIS: invoice backend, harga/entitlement server authoritative, webhook signature verification, idempotency, rekonsiliasi, status pending/failed/expired/retry, jangan percaya status client. Status merchant dan tarif aktual perlu verifikasi.
+- Tenant isolation, RBAC customer/superadmin/staff, session aman, CSRF/XSS/IDOR protection, sanitasi komentar, rate limit/bot protection, audit log, token QR aman, privacy/terms/refund/licensing, secret management, backup/restore, migrasi dan rollback. Jangan log data sensitif. Tes negatif lintas tenant dan concurrency QR/payment.
+- Skalabilitas berdasarkan trafik aktual: CDN/cache hit, CPU/request, storage/ops, DB reads/writes, indeks, pagination, quota dan billing alerts. Evaluasi partisi database saat batas nyata mendekat. Free tier untuk tahap awal jika sesuai; upgrade berdasarkan kebutuhan, bukan jumlah pelanggan semata. Uji bertahap hingga skenario 10.000 concurrent opens (static vs dynamic dipisah), bukan jaminan kapasitas. Monitor dari awal, jangan otomatis mematikan undangan pelanggan lunas karena alert biaya.
+
+### Superadmin, HPP dan operasi
+- Pertahankan dashboard/admin existing; hubungkan data nyata: pelanggan, undangan, template, paket/harga/kuota, transaksi, rekonsiliasi DOKU, refund bila kebijakan final, moderasi, audit, support, feature flags, backup/recovery. Pengaturan produk berversi agar hak pelanggan existing terjaga.
+- Profit Guard: model pendapatan per paket, upgrade, add-on, renewal; HPP gateway, Workers CPU/request, R2 storage/ops, DB, email, backup, support, biaya desain/lisensi, CAC, pajak dan overhead dipisah. Bedakan omzet, margin kontribusi dan laba bersih. Simulasi terdahulu bukan tagihan aktual; verifikasi tarif resmi, kurs, pajak dan workload sebelum menetapkan angka. Tidak menjanjikan margin 80% atau biaya Cloudflare tertentu. Usulan cadangan 5% omzet untuk infrastruktur belum disetujui.
+- Monitoring aktif invitations, request, CPU, cache hit, storage, database, biaya aktual dan forecast; usulan alert 50/75/90/100% kuota/budget, kalibrasi berdasarkan layanan. Tidak perlu full accounting/payroll/CRM pada MVP.
+
+### Dokumentasi dan release gates
+- Konsolidasikan PRODUCT_SPEC, BUSINESS_RULES, ARCHITECTURE, CUSTOMER_FLOW, SECURITY, COST_MODEL, DEVELOPMENT_ROADMAP, ACCEPTANCE_CRITERIA, DECISION_LOG; gunakan struktur docs/template-system di atas, update README, memory/SPEC.md, API_CONTRACT dan IMPLEMENTATION_STATUS saat implementasi agar tidak bertentangan. Dokumen roadmap ini menjadi acuan sementara, bukan klaim file tersebut sudah dibuat.
+- Gap audit kode existing, test typecheck/lint/build/E2E desktop/mobile, unit/contract/integration tests, payment sandbox, concurrency, security, performance budget, restore drill, staging, CI/CD dan rollback sebelum production. Pertahankan desain existing yang baik; tidak redesign total atau rewrite tanpa alasan.
+- Keputusan terbuka: kuota QR/galeri menengah, renewal, batas orang/pass, draft/paid-unpublished/grace retention, musik/storage, refund, referral, migrasi paket lama, pilihan runtime/database/auth, tarif DOKU/Cloudflare aktual, budget performa 2D/3D dan jumlah master/koleksi awal. Jangan menganggap usulan sebagai persetujuan.
+
+
 ---
 
 ## Lampiran historis — roadmap tiga paket sebelumnya
