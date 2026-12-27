@@ -1,3 +1,4 @@
+import {AdminShop} from "@/features/shop/AdminShop";
 import { useState, type ReactNode } from "react";
 import { Link, useParams, useNavigate } from "react-router-dom";
 import { useMutation, useQuery, useQueryClient, keepPreviousData } from "@tanstack/react-query";
@@ -244,7 +245,7 @@ export function AdminPackages() {
   const qc = useQueryClient();
   const q = useQuery({ queryKey: ["admin-packages"], queryFn: () => adminService.packages() });
   const [edit, setEdit] = useState<PackagePlan | null>(null);
-  const save = useMutation({ mutationFn: () => adminService.savePackage(edit!.code, edit!), onSuccess: () => { setEdit(null); qc.invalidateQueries({ queryKey: ["admin-packages"] }); toast.success("Paket diperbarui — pesanan historis tidak berubah"); } });
+  const save = useMutation({ mutationFn: () => adminService.savePackage(edit!.code, edit!), onSuccess: () => { setEdit(null); qc.invalidateQueries(); toast.success("Paket diperbarui — pesanan historis tidak berubah"); } });
   return (
     <>
       <PageHeader title="Paket & harga" description="Konfigurasi terbatas: harga referral tidak pernah tampil di publik." />
@@ -254,6 +255,7 @@ export function AdminPackages() {
         { h: "Foto", c: (p) => p.photoLimit, hide: true }, { h: "Status", c: (p) => <StatusBadge status={p.status === "active" ? "active" : "hidden"} /> },
         { h: "", c: (p) => <Button size="xs" variant="outline" onClick={() => setEdit({ ...p })} data-testid={`admin-package-edit-${p.code}`}>Edit</Button> },
       ]} />
+      {save.error&&<p role="alert">{save.error.message}</p>}<AdminShop/>
       <Dialog open={!!edit} onOpenChange={(o) => !o && setEdit(null)}>
         <DialogContent data-testid="admin-package-dialog">
           <DialogHeader><DialogTitle>Edit paket {edit?.name}</DialogTitle></DialogHeader>

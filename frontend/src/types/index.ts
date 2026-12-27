@@ -160,6 +160,13 @@ export type InvitationStatus =
   | "archived";
 
 export interface Invitation {
+ single?:boolean
+ basePaid?:number
+ terms?:PackagePlan
+ extras?:import("@/features/shop/rules").Extra[]
+ liveContent?:InvitationContent
+ revised?:boolean
+
   id: string;
   ownerId: string;
   ownerName: string;
@@ -230,6 +237,13 @@ export type OrderStatus =
 export type OrderKind = "new" | "upgrade";
 
 export interface Order {
+ single?:boolean
+ terms?:PackagePlan
+ extras?:import("@/features/shop/rules").Extra[]
+ extraCost?:number
+ addonOnly?:boolean
+ templateId?:string
+
   id: string;
   number: string;
   kind: OrderKind;

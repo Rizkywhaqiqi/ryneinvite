@@ -45,7 +45,10 @@ function Media({
           type="file"
           accept={audio ? "audio/*" : "image/*"}
           onChange={(e) => {
-            setFile(e.target.files?.[0]);
+            const input=e.target.files?.[0];if(input&&!audio){
+ if(input.size>12000000){alert("Foto maksimal 12 MB");return}
+ void createImageBitmap(input).then(async bitmap=>{const scale=Math.min(1,1600/Math.max(bitmap.width,bitmap.height));const canvas=document.createElement("canvas");canvas.width=Math.max(1,Math.round(bitmap.width*scale));canvas.height=Math.max(1,Math.round(bitmap.height*scale));canvas.getContext("2d")!.drawImage(bitmap,0,0,canvas.width,canvas.height);bitmap.close();canvas.toBlob(b=>{if(b)setFile(new File([b],"foto.webp",{type:b.type}))},"image/webp",0.82)}).catch(()=>alert("Foto tidak dapat dibaca"))
+ }else setFile(input);
             e.target.value = "";
           }}
         />
@@ -60,7 +63,7 @@ function Media({
             alt="Pratinjau foto"
           />
         ))}
-      {file && (
+      {file&&!audio&&<a className="block underline" href={preview} download="foto.webp">Unduh foto terkompresi · {Math.ceil(file.size/1024)} KB</a>}{file && (
         <Button
           type="button"
           size="sm"

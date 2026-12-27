@@ -1,3 +1,4 @@
+import { planFor,limit } from "@/features/shop/rules";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { Link, useNavigate, useParams } from "react-router-dom";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
@@ -56,8 +57,8 @@ function EditorWorkspace({ invId, initial, title: initialTitle, slug, packageCod
   const latest = useRef(content);
   latest.current = content;
   const pkgCode = effectivePackage(packageCode);
-  const plan = packageByCode(pkgCode);
-  const photoLimit = plan.photoLimit;
+  const item=useInvitation(invId).data;const plan = item?planFor(item):packageByCode(pkgCode);
+  const photoLimit = item?limit(item):plan.photoLimit;
   const [pkgDialog, setPkgDialog] = useState<{ target?: TierCode } | null>(null);
   const isLocked = (ent?: string) => !!ent && !plan.entitlements[ent];
   const tpls = useQuery({ queryKey: ["templates", "all"], queryFn: () => templateService.list({ pageSize: 200 }) });
@@ -126,7 +127,7 @@ function EditorWorkspace({ invId, initial, title: initialTitle, slug, packageCod
 
   const rename = useMutation({ mutationFn: () => invitationService.rename(invId, title.trim() || initialTitle), onSuccess: () => qc.invalidateQueries({ queryKey: ["invitations"] }) });
 
-  const goPublish = async () => { await save(); nav(paid ? `/app/invitations/${invId}/publish` : `/checkout?invitation=${invId}`); };
+  const goPublish = async () => { await save(); if(inflight.current||JSON.stringify(latest.current)!==lastSaved.current){toast.error("Tunggu hingga draf berhasil disimpan.");return} nav(paid ? `/app/invitations/${invId}/publish` : `/checkout?invitation=${invId}`); };
 
   const section = EDITOR_SCHEMA.find((s) => s.id === active);
   const sharing = active === "sharing";
@@ -188,7 +189,7 @@ function EditorWorkspace({ invId, initial, title: initialTitle, slug, packageCod
           <p className="text-xs text-muted-foreground">Tautan personal per tamu dibuat dari menu Tamu. Domain kustom tersedia untuk paket Exclusive (segera).</p>
         </div>
       ) : templatePanel ? (
-        <div className="space-y-4" data-testid="editor-template-panel">
+        <div className="space-y-4" data-testid="editor-template-panel">{item?.single&&<Button onClick={()=>setPkgDialog({})}>Beralih ke paket untuk ganti desain</Button>}
           <p className="text-xs text-muted-foreground">Template untuk jenis acara ini. Isi undangan tetap — hanya tampilan yang berganti.</p>
           {tpls.isLoading && <Loader2 className="h-4 w-4 animate-spin" />}
           <div className="grid grid-cols-2 gap-3">
@@ -197,7 +198,7 @@ function EditorWorkspace({ invId, initial, title: initialTitle, slug, packageCod
               const locked = !current && !canUseTemplate(pkgCode, t);
               return (
                 <div key={t.id} data-testid={`editor-template-${t.slug}`} className={cn("border p-1.5", current ? "border-olive" : "border-border")}>
-                  <button type="button" disabled={current || changeTemplate.isPending} onClick={() => (locked ? setPkgDialog({ target: t.tier }) : changeTemplate.mutate(t))}
+                  <button type="button" disabled={current || changeTemplate.isPending||!!item?.single} onClick={() => (locked ? setPkgDialog({ target: t.tier }) : changeTemplate.mutate(t))}
                     data-testid={locked ? `editor-template-locked-${t.slug}` : `editor-template-pick-${t.slug}`} className="block w-full text-left disabled:cursor-default">
                     <div className="relative">
                       <img src={`${t.thumbnail}&w=240`} alt="" className={cn("aspect-[4/3] w-full object-cover", locked && "brightness-[0.82] saturate-[0.7]")} loading="lazy" />
@@ -245,7 +246,7 @@ function EditorWorkspace({ invId, initial, title: initialTitle, slug, packageCod
           <Input value={title} onChange={(e) => setTitle(e.target.value)} onBlur={() => title !== initialTitle && rename.mutate()} aria-label="Nama undangan" className="h-8 max-w-[11rem] border-transparent bg-transparent font-medium shadow-none hover:border-border sm:max-w-xs" data-testid="editor-title-input" />
           {isDesktop && SaveIndicator}
           <button type="button" onClick={() => setPkgDialog({})} className="hidden items-center gap-1.5 text-xs text-muted-foreground hover:text-foreground sm:flex" data-testid="editor-package-btn" title={paid ? "Naik paket" : "Ganti paket"}>
-            <TierBadge tier={pkgCode} testId="editor-package-tier" />{pkgCode !== "exclusive" && <span className="underline underline-offset-2">{paid ? "Naik paket" : "Ganti"}</span>}
+            {item?.single?"Satuan":<TierBadge tier={pkgCode} testId="editor-package-tier" />}{pkgCode !== "exclusive" && <span className="underline underline-offset-2">{paid ? "Naik paket" : "Ganti"}</span>}
           </button>
           <div className="ml-auto flex items-center gap-1">
             <Button size="icon-sm" variant="ghost" onClick={undo} disabled={!past.length} aria-label="Urungkan" data-testid="editor-undo"><Undo2 className="h-4 w-4" /></Button>

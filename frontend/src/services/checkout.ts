@@ -1,18 +1,19 @@
 // Checkout + payment services. ALL amounts, discounts, and payment states in
 // production must be validated by the backend — the frontend is never authoritative.
 // QRIS here is a clearly-labeled demonstration placeholder, never a real payment QR.
+import {planFor,credit,months,cost,keys,included,draftExpired,offer,type Extra} from "@/features/shop/rules";
 import type { Order, Payment, QuoteResult, UpgradeQuote } from "@/types";
 import { PACKAGES } from "@/config/site";
 import { db, persist, nextId } from "./mock/store";
 import { MockApiError, ok } from "./api/base";
-import { TIER_LABEL, canUseTemplate, packageByCode, tierRank, upgradeDiff, type TierCode } from "@/features/packages/tiers";
+import { TIER_LABEL, canUseTemplate, packageByCode, tierRank, type TierCode } from "@/features/packages/tiers";
 
-const MONTH_MS = 30 * 24 * 3600 * 1000;
+
 const orderNumber = () => `RYN-${new Date().getFullYear()}-${String(db.orders.length + 1).padStart(4, "0")}`;
 
 const PAYMENT_WINDOW_MINUTES = 30;
 
-type QuoteInput = { packageCode: string; referralCode?: string; couponCode?: string; userId?: string };
+type QuoteInput = { invitationId?:string; extras?:Extra[]; packageCode: string; referralCode?: string; couponCode?: string; userId?: string };
 
 export const checkoutService = {
   quote(input: QuoteInput): Promise<QuoteResult> {
@@ -20,7 +21,7 @@ export const checkoutService = {
   },
   createOrder(input: {
     userId: string; userName: string; invitationId: string; invitationTitle: string;
-    packageCode: string; referralCode?: string; couponCode?: string;
+    extras?:Extra[]; packageCode: string; referralCode?: string; couponCode?: string;
   }): Promise<Order> {
     return ok(createOrderSync(input));
   },
@@ -32,10 +33,10 @@ export const checkoutService = {
     const q = computeUpgrade(input.invitationId, input.toPackageCode);
     const inv = db.invitations.find((i) => i.id === input.invitationId)!;
     // Replace any still-pending upgrade for this invitation (one open upgrade at a time).
-    for (const o of db.orders) if (o.invitationId === inv.id && o.kind === "upgrade" && o.status === "pending") o.status = "cancelled";
+    for (const o of db.orders) if (o.invitationId === inv.id && o.status === "pending") o.status = "cancelled";
     const to = packageByCode(q.toPackageCode);
     const order: Order = {
-      id: nextId("ord"), number: orderNumber(), kind: "upgrade", fromPackageCode: q.fromPackageCode,
+      terms:structuredClone(to),id: nextId("ord"), number: orderNumber(), kind: "upgrade", fromPackageCode: q.fromPackageCode,
       userId: input.userId, userName: input.userName, invitationId: inv.id, invitationTitle: inv.title,
       packageCode: to.code, packageName: `${TIER_LABEL[q.fromPackageCode]} → ${to.name}`,
       amount: q.amount, referralDiscount: 0, couponDiscount: 0, total: q.amount,
@@ -52,13 +53,14 @@ function computeUpgrade(invitationId: string, toPackageCode: TierCode): UpgradeQ
   const inv = db.invitations.find((i) => i.id === invitationId);
   if (!inv) throw new MockApiError(404, "Undangan tidak ditemukan.");
   if (!inv.paid || !inv.packageCode) throw new MockApiError(409, "Undangan belum dibayar — paket dapat diganti langsung tanpa biaya.");
-  if (tierRank(toPackageCode) <= tierRank(inv.packageCode)) throw new MockApiError(422, "Setelah lunas, paket hanya dapat dinaikkan.");
+  if (tierRank(toPackageCode) < tierRank(inv.packageCode)||(!inv.single&&toPackageCode===inv.packageCode)||packageByCode(toPackageCode).price<=credit(inv)) throw new MockApiError(422, "Setelah lunas, paket hanya dapat dinaikkan.");
   const to = packageByCode(toPackageCode);
+  if(to.status!=="active"||offer({id:inv.templateId,tier:inv.packageCode}).mode==="single")throw Error("Upgrade tidak tersedia untuk desain ini.")
   const anchor = inv.firstPaidAt ?? inv.publishedAt;
   return {
     invitationId: inv.id, fromPackageCode: inv.packageCode, toPackageCode,
-    amount: upgradeDiff(inv.packageCode, toPackageCode),
-    newExpiresAt: anchor ? new Date(new Date(anchor).getTime() + to.activePeriodMonths * MONTH_MS).toISOString() : null,
+    amount: to.price-credit(inv),
+    newExpiresAt: anchor ? months(anchor,to.activePeriodMonths) : null,
   };
 }
 
@@ -73,16 +75,20 @@ function pushOrderWithPayment(order: Order) {
 }
 
 function computeQuote(input: QuoteInput): QuoteResult {
-    const pkg = PACKAGES.find((p) => p.code === input.packageCode);
-    if (!pkg || pkg.status !== "active") throw new MockApiError(422, "Paket tidak tersedia.");
-    const amount = pkg.price;
+    const item=db.invitations.find(i=>i.id===input.invitationId)
+    const pkg=item?planFor(item):PACKAGES.find((p)=>p.code===input.packageCode);
+    const add=[...new Set(input.extras??[])]
+    if(add.some(k=>!keys.includes(k)||!item||included(item,k)))throw Error("Opsi tidak tersedia.")
+    const extraCost=add.reduce((a,k)=>a+cost(k),0)
+    if (!pkg || (!item?.paid&&!item?.single&&pkg.status !== "active")) throw new MockApiError(422, "Paket tidak tersedia.");
+    const amount = item?.paid?0:pkg.price;
     let referralDiscount = 0;
     let couponDiscount = 0;
     let referralApplied = false;
     let couponApplied = false;
     let couponMessage = "";
 
-    if (input.referralCode) {
+    if (amount&&input.referralCode) {
       const referrer = db.users.find((u) => u.referralCode === (input.referralCode ?? "").trim().toUpperCase());
       if (input.userId && referrer && referrer.id === input.userId) {
         couponMessage = "Kode referral tidak boleh milik sendiri.";
@@ -94,9 +100,9 @@ function computeQuote(input: QuoteInput): QuoteResult {
       }
     }
 
-    if (input.couponCode) {
+    if (amount&&input.couponCode) {
       const coupon = db.coupons.find((c) => c.code === (input.couponCode ?? "").trim().toUpperCase());
-      if (!coupon || coupon.status !== "active") {
+      if (!coupon || coupon.status !== "active"||Date.parse(coupon.startDate)>Date.now()||Date.parse(coupon.endDate)<Date.now()) {
         if (!referralApplied) couponMessage = "Kode kupon tidak valid.";
       } else if (!coupon.packages.includes(pkg.code)) {
         if (!referralApplied) couponMessage = "Kupon tidak berlaku untuk paket ini.";
@@ -108,7 +114,7 @@ function computeQuote(input: QuoteInput): QuoteResult {
         couponMessage = "Kupon tidak dapat digabung dengan harga referral — harga referral diterapkan.";
       } else {
         const raw = coupon.type === "percent" ? Math.round((amount * coupon.value) / 100) : coupon.value;
-        couponDiscount = Math.min(raw, coupon.maxDiscount || raw);
+        couponDiscount = Math.max(0,Math.min(raw, coupon.maxDiscount || raw,amount*.2-referralDiscount));
         couponApplied = true;
       }
     }
@@ -117,7 +123,7 @@ function computeQuote(input: QuoteInput): QuoteResult {
       amount,
       referralDiscount,
       couponDiscount,
-      total: amount - referralDiscount - couponDiscount,
+      total: amount + extraCost - referralDiscount - couponDiscount,
       referralApplied,
       couponApplied,
       couponMessage,
@@ -126,26 +132,32 @@ function computeQuote(input: QuoteInput): QuoteResult {
 
 function createOrderSync(input: {
     userId: string; userName: string; invitationId: string; invitationTitle: string;
-    packageCode: string; referralCode?: string; couponCode?: string;
+    extras?:Extra[]; packageCode: string; referralCode?: string; couponCode?: string;
   }): Order {
-    const pkg = PACKAGES.find((p) => p.code === input.packageCode);
+    const item=db.invitations.find(i=>i.id===input.invitationId)
+    const pkg=item?planFor(item):PACKAGES.find((p)=>p.code===input.packageCode);
+    const add=[...new Set(input.extras??[])]
+    if(add.some(k=>!keys.includes(k)||!item||included(item,k)))throw Error("Opsi tidak tersedia.")
+    const extraCost=add.reduce((a,k)=>a+cost(k),0)
     if (!pkg) throw new MockApiError(422, "Paket tidak tersedia.");
     const inv = db.invitations.find((i) => i.id === input.invitationId);
     if (!inv) throw new MockApiError(404, "Undangan tidak ditemukan.");
-    if (inv.paid) throw new MockApiError(409, "Undangan sudah lunas. Gunakan Naik paket untuk mengganti paket.");
+    if(inv.ownerId!==input.userId||draftExpired(inv)||inv.paid&&!input.extras?.length)throw Error("Pesanan tidak tersedia.")
+    if(!inv.paid&&offer({id:inv.templateId,tier:pkg.code}).mode===(inv.single?"package":"single"))throw Error("Pilihan pembelian tidak tersedia.")
     const tpl = db.templates.find((t) => t.id === inv.templateId);
-    if (tpl && !canUseTemplate(pkg.code, tpl)) {
+    if (!inv.paid && tpl && !canUseTemplate(pkg.code, tpl)) {
       throw new MockApiError(422, `Template ${tpl.name} memerlukan paket ${TIER_LABEL[tpl.tier]}.`);
     }
+    const quote=computeQuote(input);
     // A new checkout replaces any earlier unpaid order for this invitation.
-    for (const o of db.orders) if (o.invitationId === inv.id && o.kind === "new" && o.status === "pending") o.status = "cancelled";
-    const quote = computeQuote({ packageCode: input.packageCode, referralCode: input.referralCode, couponCode: input.couponCode, userId: input.userId });
+    for (const o of db.orders) if (o.invitationId === inv.id && o.status === "pending") o.status = "cancelled";
+    
     const order: Order = {
       id: nextId("ord"),
       number: orderNumber(), kind: "new", fromPackageCode: null,
       userId: input.userId, userName: input.userName,
       invitationId: input.invitationId, invitationTitle: input.invitationTitle,
-      packageCode: pkg.code, packageName: pkg.name,
+      terms:structuredClone(pkg),templateId:inv.templateId,single:inv.single,addonOnly:inv.paid,extras:[...new Set(input.extras)],extraCost,packageCode: pkg.code, packageName: inv.paid?"Tambahan":pkg.name,
       amount: quote.amount, referralDiscount: quote.referralDiscount,
       couponDiscount: quote.couponDiscount, total: quote.total,
       referralCode: quote.referralApplied ? input.referralCode!.trim().toUpperCase() : null,
@@ -193,22 +205,27 @@ function ops() {
     const o = db.orders.find((x) => x.id === orderId);
     const p = db.payments.find((x) => x.orderId === orderId);
     if (!o || !p) throw new MockApiError(404, "Pesanan tidak ditemukan.");
-    if (o.status !== "pending") throw new MockApiError(409, "Pesanan tidak sedang menunggu pembayaran.");
+    if (o.status !== "pending"||!!o.expiresAt&&Date.parse(o.expiresAt)<=Date.now()) throw new MockApiError(409, "Pesanan tidak sedang menunggu pembayaran.");
     const now = new Date().toISOString();
+    const item=db.invitations.find(i=>i.id===o.invitationId)
+    if(!item||item.ownerId!==o.userId||draftExpired(item)||o.templateId&&(o.templateId!==item.templateId||o.packageCode!==item.packageCode||!!o.single!==!!item.single))throw Error("Pesanan berubah, silakan checkout ulang.")
     o.status = "paid";
     p.status = "paid";
     p.paidAt = now;
     const inv = db.invitations.find((i) => i.id === o.invitationId);
-    if (inv && o.kind === "upgrade") {
+    if(inv&&o.addonOnly){
+      inv.extras=[...new Set([...(inv.extras??[]),...o.extras??[]])]
+      if(o.extras?.includes("extend"))inv.expiresAt=months(inv.expiresAt&&inv.expiresAt>now?inv.expiresAt:now,6)
+    }else if (inv && o.kind === "upgrade") {
       // Upgrade: unlock the new package immediately; active period re-anchored to first payment.
-      const to = packageByCode(o.packageCode);
+      const to = o.terms??packageByCode(o.packageCode);inv.single=false;inv.terms=to;inv.basePaid=to.price;
       inv.packageCode = o.packageCode;
       const anchor = inv.firstPaidAt ?? inv.publishedAt;
-      if (inv.expiresAt && anchor) inv.expiresAt = new Date(new Date(anchor).getTime() + to.activePeriodMonths * MONTH_MS).toISOString();
+      if(anchor)inv.expiresAt=[inv.expiresAt??"",months(anchor,to.activePeriodMonths+(inv.extras?.includes("extend")?6:0))].sort().pop()!;
       inv.publicationHistory.push({ at: now, action: `Naik paket ke ${to.name}` });
       inv.updatedAt = now;
     } else if (inv) {
-      inv.paid = true;
+      inv.paid = true;inv.extras=o.extras;inv.terms=o.terms;inv.basePaid=o.total-(o.extraCost??0);inv.expiresAt=months(now,(o.terms??planFor(inv)).activePeriodMonths+(o.extras?.includes("extend")?6:0));
       inv.packageCode = o.packageCode;
       inv.firstPaidAt = inv.firstPaidAt ?? now;
       if (inv.status === "draft") inv.status = "ready";
@@ -217,12 +234,12 @@ function ops() {
     if (o.referralCode) {
       const referrer = db.users.find((u) => u.referralCode === o.referralCode && u.id !== o.userId);
       if (referrer) {
-        const rate = referrer.commissionRate;
+        const rate = Math.min(20,Math.max(0,referrer.commissionRate));
         db.referrals.push({
           id: nextId("ref"), referrerId: referrer.id, referrerName: referrer.name,
           referredUserId: o.userId, referredUserName: o.userName,
           orderId: o.id, amount: o.total, commissionRate: rate,
-          commissionAmount: Math.round((o.total * rate) / 100),
+          commissionAmount: Math.round(((o.total-(o.extraCost??0)) * rate) / 100),
           status: "pending", campaign: null, createdAt: now,
         });
       }
@@ -239,7 +256,7 @@ function ops() {
     const o = db.orders.find((x) => x.id === orderId);
     const p = db.payments.find((x) => x.orderId === orderId);
     if (!o || !p) throw new MockApiError(404, "Pesanan tidak ditemukan.");
-    o.status = "failed";
+    if(o.status!=="pending")throw Error("Status sudah final.");o.status = "failed";
     p.status = "failed";
     persist();
     return ok({ order: o, payment: p });

@@ -16,7 +16,7 @@ function audit(action: string, target: string, detail: string): void {
 }
 
 // Packages live in config for public display; admin edits are kept in a mutable copy.
-const packages: PackagePlan[] = structuredClone(PACKAGES);
+const packages: PackagePlan[] = PACKAGES;
 
 export const adminService = {
   dashboard(rangeDays: number) {
@@ -137,7 +137,11 @@ export const adminService = {
   savePackage(code: string, patch: Partial<PackagePlan>) {
     const p = packages.find((x) => x.code === code);
     if (!p) throw new MockApiError(404, "Paket tidak ditemukan.");
-    Object.assign(p, patch);
+    const next={...p,...patch}
+ if([next.price,next.referralPrice,next.photoLimit,next.activePeriodMonths,next.storageMb].some(n=>!Number.isSafeInteger(n)||n<=0)||next.referralPrice>next.price||next.referralPrice<next.price*.8||next.price<49000||next.activePeriodMonths>36||next.photoLimit>100||packages.some(x=>x.code!==code && (x.price-next.price)*(x.order-next.order)<=0))throw Error("Periksa urutan harga, diskon maksimal 20%, batas 100 foto dan 36 bulan.")
+ next.features=[next.photoLimit+" foto galeri",...next.features.slice(1)]
+ localStorage.setItem("ryne:plan:"+code,JSON.stringify(next))
+ Object.assign(p,next);
     audit("Memperbarui paket", p.id, `${p.name}: harga Rp ${p.price.toLocaleString("id-ID")}, referral Rp ${p.referralPrice.toLocaleString("id-ID")}`);
     persist();
     return ok(p);

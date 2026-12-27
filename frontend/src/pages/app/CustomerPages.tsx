@@ -1,3 +1,4 @@
+import { included } from "@/features/shop/rules";
 import { useState } from "react";
 import { Link, useNavigate, useParams } from "react-router-dom";
 import { useMutation, useQuery, useQueryClient, keepPreviousData } from "@tanstack/react-query";
@@ -55,7 +56,7 @@ export function GuestsPage() {
   });
   const remove = useMutation({ mutationFn: (gid: string) => guestService.remove(gid), onSuccess: () => { setDel(null); inval(); toast.success("Tamu dihapus"); } });
   const importOn = settingsService.isEnabled("guest_import");
-  const qrOn = settingsService.isEnabled("qr_checkin");
+  const qrOn = inv.data?.paid&&included(inv.data,"qr");
 
   const link = (g: Guest) => inv.data ? `${publicUrl(inv.data)}?to=${encodeURIComponent(g.name)}&g=${g.token}` : "";
   const waText = (g: Guest) => `Kepada Yth. ${g.name},\n\nTanpa mengurangi rasa hormat, kami mengundang Anda untuk hadir di acara kami: ${inv.data?.title}.\n\nInfo lengkap: ${link(g)}\n\nTerima kasih.`;
@@ -74,7 +75,7 @@ export function GuestsPage() {
         </Select>
         <div className="flex gap-2 sm:ml-auto">
           <Button variant="outline" size="sm" disabled={!importOn} title={importOn ? "" : "Fitur lanjutan — belum diaktifkan"} data-testid="guest-import-btn"><Lock className="h-3.5 w-3.5" />Impor CSV/Excel</Button>
-          <Button variant="outline" size="sm" disabled={!qrOn} title="Fitur lanjutan — belum diaktifkan" data-testid="guest-qr-btn"><Lock className="h-3.5 w-3.5" />QR check-in</Button>
+          <Link className={buttonVariants({variant:"outline",size:"sm"})} data-testid="guest-qr-btn" to={qrOn?"/app/invitations/"+id+"?scan=1":"/checkout?extras=1&invitation="+id}>{qrOn?"QR check-in":"Tambah QR check-in"}</Link>
         </div>
       </div>
       {q.data?.items.length === 0 ? <EmptyState title="Belum ada tamu" description="Tambahkan tamu untuk membuat tautan undangan personal." /> : (

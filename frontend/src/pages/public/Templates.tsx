@@ -14,7 +14,7 @@ const SORTS: Record<string, string> = { featured: "Unggulan", newest: "Terbaru",
 
 export default function Templates() {
   const { slug } = useParams();
-  const [search, setSearch] = useState("");
+  const [buy,setBuy]=useState("all");const [search, setSearch] = useState("");
   const [style, setStyle] = useState("all");
   const [color, setColor] = useState("all");
   const [tier, setTier] = useState<"all" | TierCode>("all");
@@ -23,14 +23,14 @@ export default function Templates() {
   const debounced = useDebounced(search, 400);
   const cat = useQuery({ queryKey: ["category", slug], queryFn: () => categoryService.bySlug(slug!), enabled: !!slug, retry: false });
 
-  const params = { categorySlug: slug, search: debounced, filters: { style, color, tier }, sort: sort === "featured" ? undefined : sort, dir: "asc" as const, page, pageSize: 9 };
+  const params = { buy,categorySlug: slug, search: debounced, filters: { style, color, tier }, sort: sort === "featured" ? undefined : sort, dir: "asc" as const, page, pageSize: 9 };
   const q = useQuery({
     queryKey: ["templates", params],
     queryFn: () => templateService.list(params),
     placeholderData: keepPreviousData,
   });
 
-  const reset = () => { setSearch(""); setStyle("all"); setColor("all"); setTier("all"); setPage(1); };
+  const reset = () => {setBuy("all"); setSearch(""); setStyle("all"); setColor("all"); setTier("all"); setPage(1); };
   const items = q.data?.items ?? [];
   const sorted = sort === "featured" ? [...items].sort((a, b) => Number(b.featured) - Number(a.featured)) : items;
 
@@ -50,6 +50,7 @@ export default function Templates() {
             ))}
           </div>
         )}
+        <div className="mb-4 flex flex-wrap gap-2">{[["all","Semua"],["single","Satuan"],["package","Paket"],["cheap","Satuan ≤ Rp50.000"],["fav","Favorit"]].map(([k,v])=><button key={k} aria-pressed={buy===k} className="rounded-full border px-4 py-2 text-sm aria-pressed:bg-charcoal aria-pressed:text-ivory" onClick={()=>{setBuy(k);setPage(1)}}>{v}</button>)}</div>
         <div className="flex flex-col gap-3 border-y border-charcoal/10 py-4 lg:flex-row lg:items-center" data-testid="catalog-filters">
           <SearchInput value={search} onChange={(v) => { setSearch(v); setPage(1); }} placeholder="Cari template..." testId="catalog-search" />
           <Select value={style} onValueChange={(v) => { setStyle(v); setPage(1); }}>

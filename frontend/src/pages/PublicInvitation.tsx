@@ -1,3 +1,4 @@
+import { included } from "@/features/shop/rules";
 // Public invitation route — independent layout, no dashboard chrome.
 // Production: served as static-first edge HTML; guest name comes from the URL and is
 // rendered client-side only so personalized content is never shared-cached.
@@ -25,7 +26,7 @@ export default function PublicInvitation() {
   if (!q.data) return <div className="min-h-svh bg-[#F4F3EC]" />;
   return (
     <InvitationRenderer
-      content={q.data.content} mode="live" guestName={guestName}
+      hideBrand={!!included(q.data,"brand")} content={q.data.content} mode="live" guestName={guestName}
       invitationId={q.data.id} slug={q.data.slug} guestToken={params.get("g") ?? undefined}
     />
   );

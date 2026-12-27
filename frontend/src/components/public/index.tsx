@@ -1,3 +1,4 @@
+import {Favorite} from "@/features/shop/Shop"
 import { Link } from "react-router-dom";
 import { Check, ArrowUpRight } from "lucide-react";
 import type { PackagePlan, Template } from "@/types";
@@ -27,11 +28,11 @@ export function TemplateCard({ t, tall = false }: { t: Template; tall?: boolean 
           {t.palette.map((p) => <span key={p} className="h-3 w-3 rounded-full border border-charcoal/15" style={{ background: p }} aria-hidden />)}
         </div>
       </div>
-      <div className="mt-3 flex gap-4 text-sm">
+      <Favorite t={t}/><div className="mt-3 flex gap-4 text-sm">
         <Link to={`/preview/${t.slug}`} data-testid={`template-preview-${t.slug}`} className="inline-flex items-center gap-1 text-olive-dark underline-offset-4 hover:underline">
           Pratinjau <ArrowUpRight className="h-3.5 w-3.5" />
         </Link>
-        <Link to={`/app/invitations/new?template=${t.slug}`} data-testid={`template-use-${t.slug}`} className="text-charcoal/70 underline-offset-4 hover:underline">Gunakan</Link>
+        <Link to={`/templates/${t.slug}`} data-testid={`template-use-${t.slug}`} className="text-charcoal/70 underline-offset-4 hover:underline">Pilih</Link>
         {t.isNew && <span className="ml-auto text-[0.65rem] font-semibold tracking-widest text-olive uppercase">Baru</span>}
       </div>
     </article>
@@ -48,7 +49,7 @@ export function PricingTable({ plans }: { plans: PackagePlan[] }) {
         >
           <div className="flex items-baseline justify-between">
             <h3 className="font-heading text-2xl">{p.name}</h3>
-            {p.highlighted && <span className="text-[0.65rem] font-semibold tracking-[0.18em] text-sand uppercase">Paling dipilih</span>}
+            {p.highlighted && <span className="text-[0.65rem] font-semibold tracking-[0.18em] text-sand uppercase">Rekomendasi</span>}
           </div>
           <p className="mt-6 font-heading text-4xl" data-testid={`pricing-price-${p.code}`}>{formatIDR(p.price)}</p>
           <p className={cn("mt-1 text-sm", p.highlighted ? "text-ivory/60" : "text-charcoal/60")}>sekali bayar · aktif {p.activePeriodMonths} bulan</p>
@@ -58,7 +59,7 @@ export function PricingTable({ plans }: { plans: PackagePlan[] }) {
             ))}
           </ul>
           <Link
-            to="/register" data-testid={`pricing-cta-${p.code}`}
+            to={"/app/invitations/new?plan="+p.code} data-testid={`pricing-cta-${p.code}`}
             className={cn(buttonVariants({ size: "lg" }), "mt-9 w-full", p.highlighted ? "bg-sand text-charcoal hover:bg-sand/90" : "bg-charcoal text-ivory hover:bg-charcoal/90")}
           >
             Pilih {p.name}

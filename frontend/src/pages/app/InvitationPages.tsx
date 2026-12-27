@@ -1,3 +1,4 @@
+import {Tools} from "@/features/shop/Tools"
 import { useState, type ReactNode } from "react";
 import { Link, NavLink, useParams } from "react-router-dom";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
@@ -126,7 +127,8 @@ function List({
               <StatusBadge status={i.status} />
               <h2 className="font-heading text-xl">{i.title}</h2>
               <p className="text-sm text-muted-foreground">
-                {i.templateName} · {formatDate(i.updatedAt)}
+                {i.single?"Satuan · ":""}{i.templateName} · {formatDate(i.updatedAt)}
+                {i.expiresAt&&<span className="mt-1 block">Aktif sampai {formatDate(i.expiresAt)}{Date.parse(i.expiresAt)-Date.now()<30*86400000?" · Periksa perpanjangan":""}</span>}
               </p>
             </Link>
           ))}
@@ -167,8 +169,8 @@ export function InvitationOverview() {
         <section className="space-y-5 rounded-xl border bg-card p-6">
           <div className="flex flex-wrap items-center gap-3">
             <StatusBadge status={i.status} />
-            {i.packageCode && <TierBadge tier={i.packageCode} />}
-            {(!i.paid || i.packageCode !== "exclusive") && (
+            {i.single?"Satuan":i.packageCode && <TierBadge tier={i.packageCode} />}
+            {(i.single||!i.paid || i.packageCode !== "exclusive") && (
               <Button variant="outline" onClick={() => setOpen(true)}>
                 {i.paid ? "Naik paket" : "Ganti paket"}
               </Button>
@@ -193,7 +195,7 @@ export function InvitationOverview() {
               {i.paid ? "Kelola publikasi" : "Lanjut bayar"}
             </Link>
           </div>
-          {i.status === "published" && <PublicLink inv={i} />}
+          <Tools i={i}/>{i.status === "published" && <PublicLink inv={i} />}
           {open && (
             <PackageDialog invitationId={i.id} open onOpenChange={setOpen} />
           )}
@@ -232,11 +234,11 @@ export function PublishPage() {
   const qc = useQueryClient();
   const change = useMutation({
     mutationFn: async (i: Invitation) =>
-      i.status === "published"
+      i.status === "published"&&!i.revised
         ? invitationService.unpublish(i.id)
         : invitationService.publish(i.id),
     onSuccess: (i) => {
-      qc.setQueryData(["invitation", i.id], { ...i });
+      void qc.invalidateQueries({queryKey:["public-invitation",i.slug]});qc.setQueryData(["invitation", i.id], { ...i });
       void qc.invalidateQueries({ queryKey: ["invitations"] });
     },
   });
@@ -244,7 +246,7 @@ export function PublishPage() {
     <Detail>
       {(i) => {
         const live = i.status === "published";
-        const action = live ? "Batalkan publikasi" : "Publikasikan";
+        const action = live&&i.revised?"Terbitkan perubahan":live ? "Batalkan publikasi" : "Publikasikan";
         return (
           <section className="space-y-4 rounded-xl border bg-card p-6">
             <StatusBadge status={i.status} />
