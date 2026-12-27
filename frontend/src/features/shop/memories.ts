@@ -1,6 +1,6 @@
 import { zip, strToU8 } from "fflate";
 import { jsPDF } from "jspdf";
-import excel from "write-excel-file/browser";
+import { guestWorkbook } from "./guestWorkbook";
 import type { Invitation } from "@/types";
 import { db } from "@/services/mock/store";
 function safe(value: string) {
@@ -141,19 +141,12 @@ export async function download(
     "Jawaban: " + replies.length,
     "Ucapan: " + messages.length,
   ]);
-  files["Tamu.xlsx"] = new Uint8Array(
-    await excel([
-      ["Nama", "Status", "Jumlah"],
-      ...guests.map((g) => [
-        g.name,
-        g.rsvpStatus,
-        replies.find((r) => r.guestId === g.id)?.count ?? 0,
-      ]),
-      ...replies
-        .filter((r) => !r.guestId)
-        .map((r) => [r.name, r.status, r.count]),
-    ]).toArrayBuffer(),
-  );
+  const counts = new Map(replies.toReversed().map((r) => [r.guestId, r.count]));
+  files["Tamu.xlsx"] = guestWorkbook([
+    ["Nama", "Status", "Jumlah"],
+    ...guests.map((g) => [g.name, g.rsvpStatus, counts.get(g.id) ?? 0]),
+    ...replies.filter((r) => !r.guestId).map((r) => [r.name, r.status, r.count]),
+  ]);
   const canvas = document.createElement("canvas");
   canvas.width = 1080;
   canvas.height = 1350;
