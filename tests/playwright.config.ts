@@ -24,7 +24,6 @@ export default defineConfig({
     ['json', { outputFile: './test-results/results.json' }],
   ],
   use: {
-    // farm-ts: localhost — Vite proxies /api to FastAPI; the external preview host is not in-pod routable.
     baseURL: 'http://localhost:3000',
     screenshot: 'on',
     trace: 'on-first-retry',
