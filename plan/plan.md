@@ -2,6 +2,17 @@
 
 Status: rencana pengembangan, bukan klaim implementasi. Frontend React/TypeScript existing dipertahankan. Bagian roadmap baru ini mengungguli asumsi lama yang bertentangan pada lampiran historis di bawah.
 
+## Pricing & Profitability Engine — keputusan harga 28 Desember 2026
+
+Harga pada kedua tabel di atas adalah target produk terbaru, menggantikan harga lama. Launching adalah harga promo awal; durasi dan kuota kampanye belum ditetapkan. Semua paket aktif 180 hari sejak publikasi pertama. Biaya layanan pelanggan Rp0; perusahaan menanggung biaya gateway. Tidak ada biaya tersembunyi.
+
+- Target margin sebelum pajak minimal 50% setelah HPP, operasional, diskon dan referral; bukan jaminan laba aktual. Target HPP perencanaan 30–35% dari harga launching, termasuk gateway; ukur biaya nyata dan hindari penghitungan ganda.
+- Parameter awal simulasi (belum final): komisi referral 5% dari pembayaran aktual setelah diskon, voucher tambahan maksimal 10%, satu voucher per transaksi, tanpa penumpukan voucher. Referral hanya untuk transaksi valid; gagal/refund tidak berhak, rekonsiliasi dan reversal wajib. Kelayakan promo pada harga launching perlu validasi Profit Guard.
+- Profit Guard menghitung pendapatan setelah diskon, komisi, biaya gateway, HPP dan alokasi operasional; margin = (pendapatan aktual - komisi - seluruh biaya)/pendapatan aktual. Simulasikan skenario sebelum aktivasi promo; tolak konfigurasi di bawah target margin kecuali override berotorisasi dengan alasan dan audit. Estimasi dan biaya aktual ditampilkan terpisah.
+- Superadmin mengatur harga, periode promo, komisi dan batas voucher melalui konfigurasi berversi tanpa deploy; backend authoritative, snapshot harga/entitlement saat checkout, audit perubahan dan perlindungan transaksi existing. Jangan mengubah harga pesanan lunas secara retroaktif.
+- Motion dasar wajib semua paket; Alive dibedakan dengan cinematic journey 2.5D, bukan sekadar jumlah animasi. Uji prototipe dan budget performa sebelum finalisasi mekanisme.
+- Acceptance: tes harga lima paket, promo aktif/kedaluwarsa, referral, refund, pembulatan rupiah, idempotensi, margin guard, biaya layanan nol, dan konsistensi katalog/checkout/invoice/admin. Harga upgrade lintas promo dan renewal masih perlu keputusan.
+
 ## P0 — Ryne Template Production System
 
 Keputusan produk: satu platform, template adalah produk reusable; identitas, konten, media dan data tamu pelanggan terpisah. Gunakan pendekatan hybrid: master renderer dan mekanisme baru melalui kode yang direview; variasi produk melalui konfigurasi dan aset di Template Studio tanpa deployment aplikasi. Tidak membangun full visual builder dari awal.
@@ -13,13 +24,13 @@ Keputusan produk: satu platform, template adalah produk reusable; identitas, kon
 - Schema dan validator harus konsisten dengan dokumentasi; perubahan engine wajib memperbarui kontrak dan tes.
 
 ### P0.2 Master renderer modular
-| Paket | Harga | Kemampuan master |
-|---|---:|---|
-| Ryne Essential | Rp49.000 | Layout klasik/editorial |
-| Ryne Alive | Rp79.000 | Motion, transisi, parallax |
-| Ryne Story | Rp129.000 | Ilustrasi, karakter, scene |
-| Ryne Beyond | Rp199.000 | Interaksi, semi-game, trigger/action/state |
-| Ryne Infinity | Rp249.000 | 3D, kamera, lighting, hotspot |
+| Paket | Launching | Reguler | Kemampuan master |
+|---|---:|---:|---|
+| Ryne Essential | Rp49.000 | Rp69.000 | Layout editorial modern, motion dasar |
+| Ryne Alive | Rp79.000 | Rp99.000 | Cinematic scroll, parallax multilayer, kamera virtual 2.5D |
+| Ryne Story | Rp129.000 | Rp159.000 | Ilustrasi, karakter, scene |
+| Ryne Beyond | Rp199.000 | Rp249.000 | Interaksi, semi-game, trigger/action/state |
+| Ryne Infinity | Rp249.000 | Rp299.000 | 3D, kamera, lighting, hotspot |
 
 Mulai dengan satu master representatif per tingkat sebagai target awal, tambah master berdasarkan kebutuhan. Jumlah koleksi belum final. Lazy-load modul yang diperlukan; Essential tidak memuat engine 3D. Animasi/rendering di browser, skip/reduced motion dan fallback informasi acara. Pilihan library final berdasarkan audit dan benchmark, bukan kewajiban mengganti stack.
 
@@ -58,17 +69,17 @@ Mulai dengan satu master representatif per tingkat sebagai target awal, tambah m
 ## Master product specification — konsolidasi pembahasan sebelumnya
 
 ### Produk, harga dan komunikasi
-| Paket | Tagline | Harga reguler | Galeri | QR tamu |
-|---|---|---:|---:|---:|
-| Ryne Essential | Simply beautiful. | Rp49.000 | 6 | Tidak tersedia |
-| Ryne Alive | Bring your moments to life. | Rp79.000 | 8* | 100 |
-| Ryne Story | Every moment tells a story. | Rp129.000 | 12* | 250* |
-| Ryne Beyond | More than an invitation. | Rp199.000 | 16* | 500* |
+| Paket | Tagline | Launching | Harga reguler | Galeri | QR tamu |
+|---|---|---:|---:|---:|---:|
+| Ryne Essential | Simply beautiful. | Rp49.000 | Rp69.000 | 6 | Tidak tersedia |
+| Ryne Alive | Bring your moments to life. | Rp79.000 | Rp99.000 | 8* | 100 |
+| Ryne Story | Every moment tells a story. | Rp129.000 | Rp159.000 | 12* | 250* |
+| Ryne Beyond | More than an invitation. | Rp199.000 | Rp249.000 | Rp299.000 | 16* | 500* |
 | Ryne Infinity | An unforgettable experience. | Rp249.000 | 20 | 1000* |
 
-*Usulan belum final. Harga reguler, rentang galeri 6–20, Alive mulai 100 QR dan add-on Rp15.000/100 QR adalah keputusan produk. Satu platform, satu akun/editor/backend; kategori acara terpisah dari gaya visual dan tipe interaksi. Fokus awal pernikahan, khitanan, ulang tahun; kandidat berikutnya aqiqah, lamaran, anniversary, wisuda, perusahaan, keagamaan, umum. Tidak perlu sub-brand atau aplikasi native.
+*Usulan belum final. Harga launching dan reguler terbaru, rentang galeri 6–20, Alive mulai 100 QR dan add-on Rp15.000/100 QR adalah keputusan produk. Satu platform, satu akun/editor/backend; kategori acara terpisah dari gaya visual dan tipe interaksi. Fokus awal pernikahan, khitanan, ulang tahun; kandidat berikutnya aqiqah, lamaran, anniversary, wisuda, perusahaan, keagamaan, umum. Tidak perlu sub-brand atau aplikasi native.
 - Semua paket: 180 hari sejak publikasi pertama, RSVP, buku tamu, personalisasi nama, link personal/kelompok, akses berulang tanpa biaya per view, Ryne Memories. Batas teknis anti-abuse tetap berlaku. Tidak menjual penghapusan watermark atau biaya per share; usulan hapus add-on galeri dan penjualan satuan lama, migrasi perlu keputusan.
-- UI clean premium, interaktif, responsif, tanpa emoticon dekoratif; nama/tagline Inggris, penjelasan harga, tombol, FAQ, notifikasi bahasa Indonesia sederhana. Harga publik reguler, jangan tampilkan harga referral. Jelaskan perbedaan RSVP, kuota QR, jumlah orang hadir dan kunjungan.
+- UI clean premium, interaktif, responsif, tanpa emoticon dekoratif; nama/tagline Inggris, penjelasan harga, tombol, FAQ, notifikasi bahasa Indonesia sederhana. Tampilkan harga reguler dan launching yang berlaku secara transparan; jangan tampilkan harga referral sebagai harga paket. Add-on QR tidak masuk tabel harga publik utama. Jelaskan perbedaan RSVP, kuota QR, jumlah orang hadir dan kunjungan.
 - Revenue: paket, upgrade, add-on QR, renewal. Kandidat lanjutan custom domain, kolaborasi, marketplace, layanan desain; bukan syarat MVP.
 
 ### Customer journey dan siklus hidup
