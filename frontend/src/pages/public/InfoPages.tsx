@@ -47,7 +47,7 @@ export function Pricing() {
   return (
     <>
       <PageIntro eyebrow="Harga" title="Harga jelas, sekali bayar per undangan." lead="Tidak ada biaya berlangganan. Pilih paket sesuai kebutuhan acara; Anda dapat memperpanjang masa aktif kapan saja." />
-      <div className="mx-auto max-w-7xl px-5 pb-12 sm:px-8">{q.data && <PricingTable plans={q.data} />}</div>
+      <div className="mx-auto max-w-7xl px-5 pb-12 sm:px-8"><p className="mb-6">Draf gratis 14 hari. Untuk satu desain, <Link className="underline" to="/templates">lihat harga satuan di katalog</Link>. Paket memungkinkan pergantian tema sesuai tingkatnya.</p>{q.data && <PricingTable plans={q.data} />}</div>
       <div className="mx-auto max-w-7xl px-5 pb-20 sm:px-8">
         <h2 className="mb-6 font-heading text-2xl">Perbandingan paket</h2>
         <div className="overflow-x-auto">
@@ -56,7 +56,7 @@ export function Pricing() {
             <tbody>
               <tr className="border-b border-charcoal/10"><td className="py-3">Masa aktif</td>{q.data?.map((p) => <td key={p.id}>{p.activePeriodMonths} bulan</td>)}</tr>
               <tr className="border-b border-charcoal/10"><td className="py-3">Jumlah foto</td>{q.data?.map((p) => <td key={p.id}>{p.photoLimit} foto</td>)}</tr>
-              {([["customization", "Kustomisasi undangan"], ["rsvp", "RSVP"], ["guestbook", "Buku tamu"], ["maps", "Peta lokasi"], ["music", "Musik latar"], ["video", "Video"], ["gift", "Amplop digital"], ["story", "Kisah perjalanan"]] as const).map(([k, l]) => (
+              {([["customization", "Kustomisasi undangan"], ["rsvp", "RSVP"], ["guestbook", "Buku tamu"], ["maps", "Peta lokasi"], ["music", "Musik latar"], ["video", "Video"], ["gift", "Amplop digital"], ["story", "Kisah perjalanan"],["qr","QR check-in"],["archive","Ryne Memories"]] as const).map(([k, l]) => (
                 <tr key={k} className="border-b border-charcoal/10"><td className="py-3">{l}</td>{q.data?.map((p) => <td key={p.id}>{p.entitlements[k] ? "Ya" : "—"}</td>)}</tr>
               ))}
             </tbody>

@@ -1,3 +1,4 @@
+import {Savings} from "@/features/shop/Shop"
 import { useEffect } from "react";
 import { Link, useSearchParams } from "react-router-dom";
 import { useQuery } from "@tanstack/react-query";
@@ -55,7 +56,7 @@ export default function Home() {
                 Lihat Template
               </Link>
             </div>
-            <p className="mt-6 text-xs text-charcoal/50">Mulai dari Rp100.000 · Tamu tidak perlu mendaftar</p>
+            <p className="mt-6 text-xs text-charcoal/50">Draf gratis 14 hari · Bayar saat siap terbit · Tamu tidak perlu mendaftar</p>
           </div>
 
           {/* Interactive invitation preview */}
@@ -161,7 +162,7 @@ export default function Home() {
       </section>
 
       {/* Pricing overview */}
-      <section className="border-t border-charcoal/10 bg-sand-light" data-testid="home-pricing">
+      <Savings/><section className="border-t border-charcoal/10 bg-sand-light" data-testid="home-pricing">
         <div className="mx-auto max-w-7xl px-5 py-20 sm:px-8">
           <div className="mb-10 flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
             <div>

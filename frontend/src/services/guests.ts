@@ -60,14 +60,20 @@ export const rsvpService = {
     });
   },
   submit(invitationId: string, input: { name: string; status: RsvpEntry["status"]; count: number; eventId: string | null; message: string; token?: string }): Promise<RsvpEntry> {
-    if (!input.name.trim()) throw new MockApiError(422, "Nama wajib diisi.");
+    const i=db.invitations.find(v=>v.id===invitationId)
+    const cfg=(i?.liveContent??i?.content)?.rsvp
+    if(!i||i.status!=="published"||!cfg?.enabled||i.expiresAt&&Date.parse(i.expiresAt)<=Date.now()||cfg.deadline&&Date.parse(cfg.deadline+"T23:59:59+07:00")<Date.now())throw Error("RSVP ditutup.")
+    if(!input.name.trim()||!Number.isInteger(input.count)||input.count<0)throw Error("Periksa nama dan jumlah tamu.")
     const guest = input.token ? db.guests.find((g) => g.invitationId === invitationId && g.token === input.token) : undefined;
     const entry: RsvpEntry = {
       id: nextId("rsvp"), invitationId, guestId: guest?.id ?? null,
       name: input.name.trim(), status: input.status, count: Math.max(0, input.count),
       eventId: input.eventId, message: input.message, createdAt: new Date().toISOString(),
     };
-    db.rsvps.push(entry);
+    const old=guest&&db.rsvps.find(x=>x.invitationId===invitationId&&x.guestId===guest.id&&(!cfg.multiEvent||x.eventId===entry.eventId))
+    if(old&&!cfg.allowEdit)throw Error("Konfirmasi sudah tercatat.")
+    if(cfg.quota&&entry.status==="attending"&&db.rsvps.filter(x=>x!==old&&x.invitationId===invitationId&&x.status==="attending").reduce((n,x)=>n+x.count,0)+entry.count>cfg.quota)throw Error("Kuota tidak cukup.")
+    if(old){entry.id=old.id;Object.assign(old,entry)}else db.rsvps.push(entry);
     if (guest) {
       guest.rsvpStatus = input.status;
     }
@@ -79,7 +85,7 @@ export const rsvpService = {
 export const guestbookService = {
   listPublic(slug: string, page: number, pageSize = 6): Promise<{ items: GuestbookEntry[]; hasMore: boolean }> {
     const inv = db.invitations.find((i) => i.slug === slug);
-    if (!inv || !inv.content.guestbook.enabled) return ok({ items: [], hasMore: false });
+    if (!inv || inv.status!=="published"||inv.expiresAt&&Date.parse(inv.expiresAt)<=Date.now()||!(inv.liveContent??inv.content).guestbook.enabled) return ok({ items: [], hasMore: false });
     const all = db.guestbook.filter((g) => g.invitationId === inv.id && g.status === "visible")
       .sort((a, b) => b.createdAt.localeCompare(a.createdAt));
     const items = all.slice(0, page * pageSize);
@@ -95,6 +101,8 @@ export const guestbookService = {
   // Cloudflare Turnstile verification belongs on the future backend before accepting writes.
   submit(invitationId: string, input: { name: string; message: string }): Promise<GuestbookEntry> {
     if (!input.name.trim() || !input.message.trim()) throw new MockApiError(422, "Nama dan ucapan wajib diisi.");
+    const i=db.invitations.find(x=>x.id===invitationId)
+    if(!i||i.status!=="published"||i.expiresAt&&Date.parse(i.expiresAt)<=Date.now()||!(i.liveContent??i.content).guestbook.enabled)throw Error("Buku tamu ditutup.")
     const entry: GuestbookEntry = {
       id: nextId("gb"), invitationId, name: input.name.trim(), message: input.message.trim(),
       status: "visible", createdAt: new Date().toISOString(),

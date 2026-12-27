@@ -17,7 +17,7 @@ interface Props {
   slug?: string;
   guestToken?: string;
   compact?: boolean; // rendered inside a narrow device frame
-  skipCover?: boolean;
+  hideBrand?:boolean; skipCover?: boolean;
 }
 
 const PALETTES: Record<string, string> = { sage: "inv-theme-sage", royal: "inv-theme-royal", editorial: "inv-theme-editorial" };
@@ -406,7 +406,7 @@ function MusicControl({ url, title }: { url: string; title: string }) {
   );
 }
 
-export default function InvitationRenderer({ content, guestName, mode, invitationId, slug, guestToken, compact = false, skipCover = false }: Props) {
+export default function InvitationRenderer({ content, guestName, mode, invitationId, slug, guestToken, compact = false, hideBrand=false,skipCover = false }: Props) {
   const [opened, setOpened] = useState(skipCover);
   const hidden = useMemo(() => new Set(content.hiddenSections), [content.hiddenSections]);
   const first = content.schedules[0];
@@ -476,7 +476,7 @@ export default function InvitationRenderer({ content, guestName, mode, invitatio
       </header>
       {content.sectionsOrder.filter((k) => k !== "cover").map(render)}
       {content.guestbook.enabled && !hidden.has("guestbook") && <Guestbook mode={mode} invitationId={invitationId} slug={slug} />}
-      <footer className="px-6 py-8 text-center text-[0.65rem] tracking-widest uppercase opacity-50">Dibuat dengan RyneInvite</footer>
+      {!hideBrand&&<footer className="px-6 py-8 text-center text-[0.65rem] tracking-widest uppercase opacity-50">Dibuat dengan RyneInvite</footer>}
       {content.music.enabled && opened && <MusicControl url={content.music.url} title={content.music.title} />}
     </div>
   );

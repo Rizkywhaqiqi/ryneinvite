@@ -1,3 +1,4 @@
+import { credit } from "@/features/shop/rules";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { useNavigate } from "react-router-dom";
 import {
@@ -19,7 +20,7 @@ import {
   packageByCode,
   TIER_LABEL,
   TIER_ORDER,
-  upgradeDiff,
+
   type TierCode,
 } from "./tiers";
 
@@ -106,7 +107,7 @@ export function PackageDialog({
     qc = useQueryClient(),
     nav = useNavigate();
   const current = effectivePackage(inv?.packageCode);
-  const options = inv?.paid
+  const options = inv?.single ? TIER_ORDER.filter(c=>TIER_ORDER.indexOf(c)>=TIER_ORDER.indexOf(current)&&(!inv.paid||packageByCode(c).price>credit(inv))) : inv?.paid
     ? higherTiers(current)
     : TIER_ORDER.filter((t) => t !== current);
   const change = useMutation({
@@ -141,7 +142,7 @@ export function PackageDialog({
         <DialogTitle>{inv?.paid ? "Naik paket" : "Ganti paket"}</DialogTitle>
         <DialogDescription>
           {inv?.paid
-            ? "Bayar selisih harga melalui QRIS demo. Masa aktif dihitung dari pembayaran pertama."
+            ? "Kredit sesuai harga dasar yang dibayar setelah diskon, tanpa tambahan. Masa aktif dihitung dari pembayaran pertama."
             : "Pilih paket yang mendukung template saat ini."}
         </DialogDescription>
         {isError
@@ -150,7 +151,7 @@ export function PackageDialog({
             ? "Memuat paket…"
             : options.length === 0
               ? "Anda sudah memakai paket tertinggi."
-              : options.map((code) => {
+              : options.filter(c=>packageByCode(c).status==="active").map((code) => {
                   const p = packageByCode(code);
                   return (
                     <Button
@@ -161,7 +162,7 @@ export function PackageDialog({
                     >
                       {p.name} ·{" "}
                       {formatIDR(
-                        inv.paid ? upgradeDiff(current, code) : p.price,
+                        inv.paid ? p.price-credit(inv) : p.price,
                       )}{" "}
                       · {p.activePeriodMonths} bulan
                     </Button>

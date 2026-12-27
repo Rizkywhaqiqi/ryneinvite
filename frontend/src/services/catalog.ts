@@ -1,3 +1,4 @@
+import { offer,singlePrice,read } from "@/features/shop/rules";
 // Public catalog services: categories, templates, packages, public content.
 import type { Category, PackagePlan, Template } from "@/types";
 import { CATEGORIES, PACKAGES } from "@/config/site";
@@ -18,8 +19,11 @@ export const categoryService = {
 };
 
 export const templateService = {
-  list(q: ListQuery & { categorySlug?: string } = {}): Promise<Paginated<Template>> {
+  list(q: ListQuery & { buy?:string;categorySlug?: string } = {}): Promise<Paginated<Template>> {
     let items = db.templates.filter((t) => t.status === "published");
+    if(q.buy==="fav")items=items.filter(t=>read<string[]>("fav",[]).includes(t.id))
+    if(q.buy==="cheap")items=items.filter(t=>offer(t).mode!=="package"&&singlePrice(t)<=50000)
+    if(q.buy==="single"||q.buy==="package")items=items.filter(t=>["both",q.buy].includes(offer(t).mode))
     if (q.categorySlug) {
       const cat = CATEGORIES.find((c) => c.slug === q.categorySlug);
       items = cat ? items.filter((t) => t.categoryIds.includes(cat.id)) : [];

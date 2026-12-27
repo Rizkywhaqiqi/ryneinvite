@@ -1,3 +1,4 @@
+import { offer,singlePrice } from "@/features/shop/rules";
 import { useMemo, useState } from "react";
 import { useNavigate, useSearchParams } from "react-router-dom";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
@@ -40,7 +41,7 @@ export default function CreateWizard() {
   const nav = useNavigate();
   const qc = useQueryClient();
   const s = useSession()!;
-  const [d, setD] = useState<Draft>(() => loadDraft(params.get("template")));
+  const [d, setD] = useState<Draft>(()=>{const draft=loadDraft(params.get("template"));const code=params.get("plan");return code==="basic"||code==="premium"||code==="exclusive"?{...loadDraft(""),step:1,packageCode:code}:draft});
   const [maxStep, setMaxStep] = useState(d.step);
   const [error, setError] = useState("");
   const update = (patch: Partial<Draft>) => setD((prev) => { const n = { ...prev, ...patch }; try { sessionStorage.setItem(DRAFT_KEY, JSON.stringify(n)); } catch { /* noop */ } return n; });
@@ -48,10 +49,11 @@ export default function CreateWizard() {
   const cats = useQuery({ queryKey: ["categories"], queryFn: () => categoryService.list() });
   const tpls = useQuery({ queryKey: ["templates", "all"], queryFn: () => templateService.list({ pageSize: 200 }) });
   const plans = useQuery({ queryKey: ["packages-public"], queryFn: () => packageService.listPublic() });
-  const all = tpls.data?.items ?? [];
+  const single=params.get("buy")==="single"&&!!params.get("template")&&params.get("template")===d.templateSlug
+ const all = (tpls.data?.items??[]).filter(t=>offer(t).mode!==(single?"package":"single"));
   const tpl = all.find((t) => t.slug === d.templateSlug);
   const pkgCode: TierCode = d.packageCode || tpl?.tier || "premium";
-  const pkg = packageByCode(pkgCode);
+  const pkg = single&&tpl?{...packageByCode(pkgCode),name:"Satuan",price:singlePrice(tpl),activePeriodMonths:offer(tpl).months,photoLimit:offer(tpl).photos}:packageByCode(pkgCode);
   const categoryId = d.categoryId || tpl?.categoryIds[0] || "";
   const couple = ["cat-wedding", "cat-engagement"].includes(categoryId);
   const forCategory = all.filter((t) => !categoryId || t.categoryIds.includes(categoryId));
@@ -84,9 +86,9 @@ export default function CreateWizard() {
       let inv: Invitation;
       if (d.invitationId) {
         // Re-entry after going back: package/template changes are free while unpaid.
-        inv = await invitationService.updateDraftSetup(d.invitationId, { packageCode: pkgCode, templateId: tpl!.id });
+        inv = await invitationService.updateDraftSetup(d.invitationId, { single,packageCode: pkgCode, templateId: tpl!.id });
       } else {
-        inv = await invitationService.create({ ownerId: s.userId, ownerName: s.name, templateId: tpl!.id, categoryId, title: d.title, packageCode: pkgCode });
+        inv = await invitationService.create({ ownerId: s.userId, ownerName: s.name, templateId: tpl!.id, categoryId, title: d.title,single, packageCode: pkgCode });
       }
       return invitationService.updateContent(inv.id, buildContent(inv.content));
     },
@@ -102,7 +104,7 @@ export default function CreateWizard() {
     return "";
   };
 
-  const go = async (to: number) => {
+  const go = async (to: number) => { if(single&&to<3){nav("/templates/"+d.templateSlug);return}
     if (to > d.step) {
       for (let st = d.step; st < to; st++) {
         const e = validateStep(st);
@@ -115,7 +117,7 @@ export default function CreateWizard() {
     if (to === CHECKOUT_STEP) {
       const id = create.data?.id ?? d.invitationId;
       sessionStorage.removeItem(DRAFT_KEY);
-      nav(`/checkout?invitation=${id}`);
+      nav(`/app/invitations/${id}/editor`);
       return;
     }
     update({ step: to });
@@ -171,10 +173,10 @@ export default function CreateWizard() {
 
       {d.step > 0 && (
         <div className="mb-6 flex flex-wrap items-center gap-3 border border-border bg-card px-4 py-2.5 text-sm" data-testid="wizard-package-chip">
-          <span className="text-muted-foreground">Paket</span><TierBadge tier={pkgCode} />
+          <span className="text-muted-foreground">{single?"Satuan · "+tpl?.name:"Paket"}</span>{!single&&<TierBadge tier={pkgCode} />}
           <span className="font-mono" data-testid="wizard-package-chip-price">{formatIDR(pkg.price)}</span>
           <span className="text-xs text-muted-foreground">{pkg.activePeriodMonths} bulan · {pkg.photoLimit} foto</span>
-          <button type="button" className="ml-auto text-xs text-olive underline underline-offset-4" onClick={() => void go(0)} data-testid="wizard-change-package">Ganti paket</button>
+          <button type="button" className="ml-auto text-xs text-olive underline underline-offset-4" onClick={() => single?nav("/templates/"+d.templateSlug):void go(0)} data-testid="wizard-change-package">Ganti paket</button>
         </div>
       )}
 
@@ -243,7 +245,7 @@ export default function CreateWizard() {
       {error && <p role="alert" className="mt-4 text-sm text-destructive" data-testid="wizard-error">{error}</p>}
       <div className="mt-8 flex justify-between border-t border-border pt-5">
         <Button variant="outline" disabled={d.step === 0} onClick={() => void go(d.step - 1)} data-testid="wizard-back"><ArrowLeft className="h-4 w-4" />Kembali</Button>
-        <Button onClick={() => void go(d.step + 1)} disabled={create.isPending} data-testid="wizard-next">{d.step === 5 ? "Lanjut ke checkout" : "Lanjut"}<ArrowRight className="h-4 w-4" /></Button>
+        <Button onClick={() => void go(d.step + 1)} disabled={create.isPending} data-testid="wizard-next">{d.step === 5 ? "Buka editor" : "Lanjut"}<ArrowRight className="h-4 w-4" /></Button>
       </div>
     </>
   );

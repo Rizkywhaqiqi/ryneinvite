@@ -60,16 +60,16 @@ function plan(
     photoLimit,
     storageMb,
     order,
-    referralPrice: price * 0.9,
+    referralPrice: price * 0.95,
     status: "active",
     highlighted: code === "premium",
     features: [
       photoLimit + " foto galeri",
-      "RSVP dan buku tamu",
-      ...(extra ? ["Cerita, hadiah, dan video"] : []),
+      "RSVP dan buku tamu", ...(code==="exclusive"?["Terima beres"]:[]),
+      ...(extra ? ["Cerita, hadiah, dan video","QR check-in dan Ryne Memories","Tanpa watermark"] : []),
     ],
     entitlements: {
-      story: extra,
+      customization:true,maps:true,qr:extra,archive:extra,story: extra,
       gift: extra,
       video: extra,
       music: true,
@@ -79,10 +79,11 @@ function plan(
   };
 }
 export const PACKAGES = [
-  plan("basic", "Basic", 100000, 3, 5, 25, 1),
-  plan("premium", "Premium", 150000, 6, 20, 100, 2),
-  plan("exclusive", "Exclusive", 250000, 12, 40, 200, 3),
+  plan("basic", "Basic", 89000, 6, 15, 40, 1),
+  plan("premium", "Premium", 149000, 12, 30, 100, 2),
+  plan("exclusive", "Exclusive", 249000, 24, 50, 200, 3),
 ];
+try {for(const p of PACKAGES){const v=JSON.parse(localStorage.getItem("ryne:plan:"+p.code)??"null");if(v?.code===p.code)Object.assign(p,v)}}catch{}
 export const STYLE_FILTERS = [
   "Semua",
   "Botani",
@@ -121,7 +122,7 @@ export const FAQ_ITEMS = [
   },
   {
     q: "Berapa lama masa aktifnya?",
-    a: "Basic 3 bulan, Premium 6 bulan dan Exclusive 12 bulan sejak pembayaran pertama.",
+    a: "Masa aktif mengikuti pilihan saat checkout dan dihitung sejak pembayaran pertama.",
   },
   {
     q: "Bisakah saya mengganti paket?",
