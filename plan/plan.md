@@ -74,8 +74,8 @@ Mulai dengan satu master representatif per tingkat sebagai target awal, tambah m
 | Ryne Essential | Simply beautiful. | Rp49.000 | Rp69.000 | 6 | Tidak tersedia |
 | Ryne Alive | Bring your moments to life. | Rp79.000 | Rp99.000 | 8* | 100 |
 | Ryne Story | Every moment tells a story. | Rp129.000 | Rp159.000 | 12* | 250* |
-| Ryne Beyond | More than an invitation. | Rp199.000 | Rp249.000 | Rp299.000 | 16* | 500* |
-| Ryne Infinity | An unforgettable experience. | Rp249.000 | 20 | 1000* |
+| Ryne Beyond | More than an invitation. | Rp199.000 | Rp249.000 | 16* | 500* |
+| Ryne Infinity | An unforgettable experience. | Rp249.000 | Rp299.000 | 20 | 1000* |
 
 *Usulan belum final. Harga launching dan reguler terbaru, rentang galeri 6–20, Alive mulai 100 QR dan add-on Rp15.000/100 QR adalah keputusan produk. Satu platform, satu akun/editor/backend; kategori acara terpisah dari gaya visual dan tipe interaksi. Fokus awal pernikahan, khitanan, ulang tahun; kandidat berikutnya aqiqah, lamaran, anniversary, wisuda, perusahaan, keagamaan, umum. Tidak perlu sub-brand atau aplikasi native.
 - Semua paket: 180 hari sejak publikasi pertama, RSVP, buku tamu, personalisasi nama, link personal/kelompok, akses berulang tanpa biaya per view, Ryne Memories. Batas teknis anti-abuse tetap berlaku. Tidak menjual penghapusan watermark atau biaya per share; usulan hapus add-on galeri dan penjualan satuan lama, migrasi perlu keputusan.
