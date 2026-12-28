@@ -5,6 +5,8 @@ This package is a **frontend-only** build: every data call goes through typed mo
 backend, auth, payment, email or storage. It is structured to be swapped onto the future Rust + Cloudflare
 (Workers / D1 / R2) REST API without touching presentation code.
 
+See the [template guide](../docs/template-system/README.md) for the five-tier demo. The old v3 store is left intact and is not migrated.
+
 ## Run
 
 ```bash
@@ -24,7 +26,7 @@ yarn lint         # oxlint
 | New customer | any other email + OTP `123456` (account created on the fly) |
 
 "Lanjutkan dengan Google" is a mock: it signs in as the demo customer. No OAuth happens.
-Reset all demo data: clear the site's localStorage (`ryneinvite_demo_store_v3`, `ryneinvite_demo_session`).
+Reset all demo data: clear the site's localStorage (`ryneinvite_demo_store_v4`, `ryneinvite_demo_session`).
 
 ## Architecture
 

@@ -58,7 +58,7 @@ export function GuestsPage() {
   const importOn = settingsService.isEnabled("guest_import");
   const qrOn = inv.data?.paid&&included(inv.data,"qr");
 
-  const link = (g: Guest) => inv.data ? `${publicUrl(inv.data)}?to=${encodeURIComponent(g.name)}&g=${g.token}` : "";
+  const link = (g: Guest) => inv.data ? `${publicUrl(inv.data)}?g=${g.token}` : "";
   const waText = (g: Guest) => `Kepada Yth. ${g.name},\n\nTanpa mengurangi rasa hormat, kami mengundang Anda untuk hadir di acara kami: ${inv.data?.title}.\n\nInfo lengkap: ${link(g)}\n\nTerima kasih.`;
 
   if (!inv.data) return <Skeleton className="h-64" />;
@@ -75,7 +75,7 @@ export function GuestsPage() {
         </Select>
         <div className="flex gap-2 sm:ml-auto">
           <Button variant="outline" size="sm" disabled={!importOn} title={importOn ? "" : "Fitur lanjutan — belum diaktifkan"} data-testid="guest-import-btn"><Lock className="h-3.5 w-3.5" />Impor CSV/Excel</Button>
-          <Link className={buttonVariants({variant:"outline",size:"sm"})} data-testid="guest-qr-btn" to={qrOn?"/app/invitations/"+id+"?scan=1":"/checkout?extras=1&invitation="+id}>{qrOn?"QR check-in":"Tambah QR check-in"}</Link>
+          <Link className={buttonVariants({variant:"outline",size:"sm"})} data-testid="guest-qr-btn" to={qrOn?"/app/invitations/"+id+"?scan=1":"/app/invitations/"+id}>{qrOn?"QR check-in":"Lihat paket untuk QR"}</Link>
         </div>
       </div>
       {q.data?.items.length === 0 ? <EmptyState title="Belum ada tamu" description="Tambahkan tamu untuk membuat tautan undangan personal." /> : (
@@ -213,10 +213,10 @@ export function OrdersPage() {
   const q = useQuery({ queryKey: ["orders", s.userId], queryFn: () => checkoutService.listMine(s.userId) });
   const invs = useMyInvitations();
   const [upgradeFor, setUpgradeFor] = useState<string | null>(null);
-  // Offer "Naik paket" on the latest paid order of each invitation that is not yet Exclusive.
+  // Offer "Naik paket" on the latest paid order of each invitation that is not yet Infinity.
   const latestPaid = new Map<string, string>();
   for (const o of q.data ?? []) if (o.status === "paid" && !latestPaid.has(o.invitationId)) latestPaid.set(o.invitationId, o.id);
-  const upgradable = (o: Order) => latestPaid.get(o.invitationId) === o.id && (invs.data?.items ?? []).some((i) => i.id === o.invitationId && i.paid && i.packageCode !== "exclusive");
+  const upgradable = (o: Order) => latestPaid.get(o.invitationId) === o.id && (invs.data?.items ?? []).some((i) => i.id === o.invitationId && i.paid && i.packageCode !== "infinity");
   return (
     <>
       <PageHeader title="Pesanan" description="Riwayat pesanan baru dan upgrade paket." />
@@ -252,8 +252,8 @@ export function OrderDetail() {
           <div><dt className="text-xs text-muted-foreground">Undangan</dt><dd>{d.invitationTitle}</dd></div>
           <div><dt className="text-xs text-muted-foreground">Jenis</dt><dd className="mt-0.5"><OrderKindBadge kind={d.kind} testId="order-detail-kind" /></dd></div>
           <div><dt className="text-xs text-muted-foreground">Paket</dt><dd data-testid="order-detail-package">{d.kind === "upgrade" && d.fromPackageCode ? `${TIER_LABEL[d.fromPackageCode]} → ${TIER_LABEL[d.packageCode]}` : d.packageName}</dd></div>
-          <div><dt className="text-xs text-muted-foreground">{d.kind === "upgrade" ? "Selisih harga reguler" : "Harga reguler"}</dt><dd className="font-mono">{formatIDR(d.amount)}</dd></div>
-          <div><dt className="text-xs text-muted-foreground">Potongan</dt><dd className="font-mono">{formatIDR(d.referralDiscount + d.couponDiscount)} {d.referralCode && `(referral ${d.referralCode})`} {d.couponCode && `(kupon ${d.couponCode})`}</dd></div>
+          <div><dt className="text-xs text-muted-foreground">{d.kind === "upgrade" ? "Selisih harga reguler" : d.addonOnly?"100 QR tamu tambahan":"Harga paket"}</dt><dd className="font-mono">{formatIDR(d.addonOnly?d.extraCost??0:d.amount)}</dd></div>
+          <div><dt className="text-xs text-muted-foreground">Biaya layanan</dt><dd>Rp0</dd></div><div><dt className="text-xs text-muted-foreground">Potongan</dt><dd className="font-mono">{formatIDR(d.referralDiscount + d.couponDiscount)} {d.referralCode && `(referral ${d.referralCode})`} {d.couponCode && `(kupon ${d.couponCode})`}</dd></div>
           <div><dt className="text-xs text-muted-foreground">Total</dt><dd className="font-mono font-semibold">{formatIDR(d.total)}</dd></div>
           <div><dt className="text-xs text-muted-foreground">Dibuat</dt><dd>{formatDateTime(d.createdAt)}</dd></div>
         </dl>
@@ -270,7 +270,7 @@ export function ReferralPage({ history = false }: { history?: boolean }) {
   const wallet = useQuery({ queryKey: ["wallet", s.userId], queryFn: () => walletService.summary(s.userId) });
   const [page, setPage] = useState(1);
   const hist = useQuery({ queryKey: ["referral-history", s.userId, page], queryFn: () => referralService.history(s.userId, { page, pageSize: history ? 20 : 5, sort: "createdAt" }), placeholderData: keepPreviousData });
-  const waText = me.data ? `Bikin undangan digital elegan di RyneInvite. Pakai kode ${me.data.code} untuk harga khusus: ${me.data.url}` : "";
+  const waText = me.data ? `Bikin undangan digital elegan di RyneInvite. Pakai kode ${me.data.code} saat checkout: ${me.data.url}` : "";
   return (
     <>
       <PageHeader eyebrow="Refer & Earn" title={history ? "Riwayat referral" : "Program referral Anda"} actions={!history && <Link to="/app/referral/history" className={buttonVariants({ variant: "outline", size: "sm" })} data-testid="referral-history-link">Riwayat lengkap</Link>} />
@@ -287,13 +287,13 @@ export function ReferralPage({ history = false }: { history?: boolean }) {
             </div>
           </SectionCard>
           <div className="my-6 grid grid-cols-2 gap-3 lg:grid-cols-5">
-            <StatBlock testId="referral-rate" label="Rate komisi Anda" value={`${me.data?.rate ?? 0}%`} />
+            <StatBlock testId="referral-rate" label="Komisi" value="Sesuai paket" />
             <StatBlock testId="referral-successful" label="Referral berhasil" value={sum.data?.successful ?? 0} />
             <StatBlock testId="referral-pending" label="Komisi tertunda" value={formatIDR(sum.data?.pendingCommission ?? 0)} />
             <StatBlock testId="referral-available" label="Saldo tersedia" value={formatIDR(wallet.data?.available ?? 0)} />
             <StatBlock testId="referral-withdrawn" label="Sudah dicairkan" value={formatIDR(wallet.data?.paid ?? 0)} />
           </div>
-          <SectionCard title="Kampanye aktif" testId="referral-campaigns" className="mb-6"><p className="text-sm">Wedding Season — bonus komisi untuk paket Premium & Exclusive (ketentuan dihitung oleh sistem).</p></SectionCard>
+          <SectionCard title="Kampanye aktif" testId="referral-campaigns" className="mb-6"><p className="text-sm">Komisi dihitung dari pembayaran paket setelah diskon, sesuai ketentuan saat checkout.</p></SectionCard>
         </>
       )}
       <SectionCard title="Riwayat komisi" testId="referral-history">

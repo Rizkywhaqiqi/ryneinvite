@@ -17,7 +17,7 @@ export const guestService = {
     const guest: Guest = {
       id: nextId("gst"), invitationId: input.invitationId, name: input.name,
       group: input.group, phone: input.phone, note: input.note,
-      token: `tk${Math.random().toString(36).slice(2, 8)}`,
+      token: crypto.randomUUID(),
       rsvpStatus: "pending", createdAt: new Date().toISOString(),
     };
     db.guests.push(guest);

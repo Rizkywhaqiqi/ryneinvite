@@ -1,12 +1,16 @@
 // Isolated invitation runtime. Independent of the dashboard theme/layout and never imports
 // dashboard code. Sections are memoized individually so editing one field does not
 // re-render unrelated sections.
-import { memo, useEffect, useMemo, useRef, useState } from "react";
+import {artwork} from "@/features/studio/manifest";
+import "./motion.css";
+import {lazy,Suspense,memo, useEffect, useMemo, useRef, useState } from "react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { MapPin, Music, Pause, Copy, Check, Gift, Clock, CalendarDays, Navigation, Play, Phone, Mail } from "lucide-react";
 import type { EventSchedule, InvitationContent, RsvpEntry } from "@/types";
 import { guestbookService, rsvpService } from "@/services/guests";
 
+const GuestPass=lazy(()=>import("@/features/shop/GuestPass"));
+const Journey=lazy(()=>import("./Journey"));
 export type RuntimeMode = "preview" | "live";
 
 interface Props {
@@ -406,10 +410,11 @@ function MusicControl({ url, title }: { url: string; title: string }) {
   );
 }
 
-export default function InvitationRenderer({ content, guestName, mode, invitationId, slug, guestToken, compact = false, hideBrand=false,skipCover = false }: Props) {
+export default function InvitationRenderer({ content, guestName, mode, invitationId, slug, guestToken, compact = false, hideBrand=true,skipCover = false }: Props) {
   const [opened, setOpened] = useState(skipCover);
   const hidden = useMemo(() => new Set(content.hiddenSections), [content.hiddenSections]);
   const first = content.schedules[0];
+  const art=artwork(content.theme.asset);
   const palette = PALETTES[content.theme.palette] ?? PALETTES.sage;
   const style = { "--inv-accent": content.theme.accent, background: "var(--inv-bg)", color: "var(--inv-fg)" } as React.CSSProperties;
 
@@ -446,10 +451,10 @@ export default function InvitationRenderer({ content, guestName, mode, invitatio
   };
 
   return (
-    <div data-testid="invitation-runtime" className={`${palette} relative min-h-full`} style={style}>
+    <div data-master={content.theme.master??"essential"} data-motion={content.theme.motion} data-testid="invitation-runtime" className={`${palette} relative min-h-full`} style={style}>
       {!opened && (
         <div data-testid="inv-cover" className={`${compact ? "absolute" : "fixed"} inset-0 z-30 flex flex-col items-center justify-end text-center text-white`}>
-          {content.cover.image && <img src={content.cover.image} alt="" className="absolute inset-0 h-full w-full object-cover" fetchPriority="high" />}
+          {(art||content.cover.image) && <img src={art||content.cover.image} alt="" className="absolute inset-0 h-full w-full object-cover" fetchPriority="high" />}
           <div className="absolute inset-0 bg-gradient-to-b from-black/30 via-black/40 to-black/80" />
           <div className="relative px-8 pb-16">
             <p className="text-xs tracking-[0.3em] uppercase opacity-80">Undangan</p>
@@ -466,14 +471,18 @@ export default function InvitationRenderer({ content, guestName, mode, invitatio
         </div>
       )}
       <header className="relative flex min-h-[70vh] flex-col items-center justify-center overflow-hidden px-6 py-20 text-center text-white">
-        {content.cover.image && <img src={content.cover.image} alt="" className="absolute inset-0 h-full w-full object-cover" />}
+        {(art||content.cover.image) && <img src={art||content.cover.image} alt="" className="absolute inset-0 h-full w-full object-cover" />}
         <div className="absolute inset-0 bg-black/45" />
+        {content.theme.master==="alive"&&<div className="journey-frame absolute inset-8 rounded-t-full border border-white/60" aria-hidden="true"/>}
         <div className="relative">
           <p className="text-xs tracking-[0.3em] uppercase opacity-80">The Celebration of</p>
           <h1 data-testid="inv-title" className="mt-4 font-heading text-4xl leading-tight sm:text-5xl">{content.cover.title}</h1>
           <p className="mt-4 text-sm opacity-85">{content.cover.subtitle}</p>
         </div>
       </header>
+      {opened && ["story","beyond","infinity"].includes(content.theme.master??"") &&
+        <Suspense fallback={null}><Journey key={content.theme.master} content={content}/></Suspense>}
+      {opened&&mode==="live"&&guestToken&&invitationId&&<Suspense fallback={null}><GuestPass id={invitationId} token={guestToken}/></Suspense>}
       {content.sectionsOrder.filter((k) => k !== "cover").map(render)}
       {content.guestbook.enabled && !hidden.has("guestbook") && <Guestbook mode={mode} invitationId={invitationId} slug={slug} />}
       {!hideBrand&&<footer className="px-6 py-8 text-center text-[0.65rem] tracking-widest uppercase opacity-50">Dibuat dengan RyneInvite</footer>}

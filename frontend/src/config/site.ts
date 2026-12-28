@@ -40,36 +40,61 @@ export const CATEGORIES: Category[] = [
   schemaId: i < 2 ? "couple" : "organizer",
 }));
 
-// Demo limits and referral discounts are provisional pending business confirmation.
+export function refreshPlan(p: PackagePlan) {
+  p.price =
+    !p.launchEnd || Date.parse(p.launchEnd) > Date.now()
+      ? p.launchPrice
+      : p.regularPrice;
+  p.features = [
+    p.photoLimit + " foto galeri",
+    p.qrLimit
+      ? p.qrLimit.toLocaleString("id-ID") + " QR tamu"
+      : "Tanpa QR check-in",
+    "RSVP dan buku tamu",
+    "Ryne Memories",
+    ...(p.entitlements.video ? ["Cerita, hadiah dan video"] : []),
+  ];
+  return p;
+}
+
 function plan(
   code: PackagePlan["code"],
-  name: string,
-  price: number,
-  activePeriodMonths: number,
+  tagline: string,
+  experience: string,
+  launchPrice: number,
+  regularPrice: number,
   photoLimit: number,
-  storageMb: number,
+  qrLimit: number,
   order: number,
 ): PackagePlan {
-  const extra = code !== "basic";
-  return {
+  const extra = qrLimit > 0;
+  const p: PackagePlan = {
     id: "pkg-" + code,
     code,
-    name,
-    price,
-    activePeriodMonths,
+    name: "Ryne " + code[0].toUpperCase() + code.slice(1),
+    tagline,
+    experience,
+    launchPrice,
+    regularPrice,
+    launchEnd: "",
+    price: launchPrice,
     photoLimit,
-    storageMb,
+    qrLimit,
+    storageMb: order * 40,
     order,
-    referralPrice: price * 0.95,
+    revision: 1,
+    commission: 5,
+    voucherCap: 10,
+    hpp: Math.round(launchPrice * 0.35),
     status: "active",
-    highlighted: code === "premium",
-    features: [
-      photoLimit + " foto galeri",
-      "RSVP dan buku tamu", ...(code==="exclusive"?["Terima beres"]:[]),
-      ...(extra ? ["Cerita, hadiah, dan video","QR check-in dan Ryne Memories","Tanpa watermark"] : []),
-    ],
+    highlighted: code === "alive",
+    features: [],
     entitlements: {
-      customization:true,maps:true,qr:extra,archive:extra,story: extra,
+      customization: true,
+      maps: true,
+      qr: extra,
+      archive: true,
+      story: extra,
       gift: extra,
       video: extra,
       music: true,
@@ -77,13 +102,68 @@ function plan(
       guestbook: true,
     },
   };
+  try {
+    const saved = JSON.parse(
+      localStorage.getItem("ryne:plan:" + code) || "null",
+    );
+    if (saved?.code === code) Object.assign(p, saved);
+  } catch {
+    /* Browser storage is optional in demo mode. */
+  }
+  return refreshPlan(p);
 }
 export const PACKAGES = [
-  plan("basic", "Basic", 89000, 6, 15, 40, 1),
-  plan("premium", "Premium", 149000, 12, 30, 100, 2),
-  plan("exclusive", "Exclusive", 249000, 24, 50, 200, 3),
+  plan(
+    "essential",
+    "Simply beautiful.",
+    "Tata letak editorial dengan animasi lembut.",
+    49000,
+    69000,
+    6,
+    0,
+    1,
+  ),
+  plan(
+    "alive",
+    "Bring your moments to life.",
+    "Gulir sinematik dengan latar berlapis 2.5D.",
+    79000,
+    99000,
+    8,
+    100,
+    2,
+  ),
+  plan(
+    "story",
+    "Every moment tells a story.",
+    "Ilustrasi yang berganti adegan.",
+    129000,
+    159000,
+    12,
+    250,
+    3,
+  ),
+  plan(
+    "beyond",
+    "More than an invitation.",
+    "Cerita interaktif dengan permainan singkat.",
+    199000,
+    249000,
+    16,
+    500,
+    4,
+  ),
+  plan(
+    "infinity",
+    "An unforgettable experience.",
+    "Objek 3D yang bisa diputar dan dijelajahi.",
+    249000,
+    299000,
+    20,
+    1000,
+    5,
+  ),
 ];
-try {for(const p of PACKAGES){const v=JSON.parse(localStorage.getItem("ryne:plan:"+p.code)??"null");if(v?.code===p.code)Object.assign(p,v)}}catch{}
 export const STYLE_FILTERS = [
   "Semua",
   "Botani",
@@ -113,6 +193,22 @@ export const DEFAULT_FEATURE_FLAGS: FeatureFlag[] = [
 }));
 export const FAQ_ITEMS = [
   {
+    q: "Bisa kirim ke grup dan dibuka berulang kali?",
+    a: "Bisa. Bagikan tautan umum ke grup atau tautan pribadi ke tiap tamu. Membuka undangan tidak memakai kuota QR.",
+  },
+  {
+    q: "Apa bedanya RSVP dan QR check-in?",
+    a: "RSVP adalah konfirmasi rencana hadir. QR untuk mencatat kedatangan di lokasi, mulai dari Alive. Satu QR bisa untuk satu keluarga. Jika empat orang datang dengan satu QR, kuota berkurang satu saat QR dibuat dan kehadiran tercatat empat orang. Memindai ulang tidak memakai kuota tambahan.",
+  },
+  {
+    q: "Kalau kuota QR habis?",
+    a: "Undangan tetap bisa dibuka dan QR lama tetap berlaku. Tambah 100 QR seharga Rp15.000 dari dashboard. Pengguna Essential perlu naik paket terlebih dahulu.",
+  },
+  {
+    q: "Apa saja yang bisa saya simpan?",
+    a: "Semua paket menyertakan Ryne Memories. Unduh ZIP pribadi berisi salinan HTML ringkas, foto yang tersedia dan data tamu. Musik, interaksi dan formulir daring tidak disertakan.",
+  },
+  {
     q: "Bagaimana cara membuat undangan?",
     a: "Pilih paket, jenis acara dan template. Isi detail acara lalu periksa pratinjau.",
   },
@@ -122,7 +218,7 @@ export const FAQ_ITEMS = [
   },
   {
     q: "Berapa lama masa aktifnya?",
-    a: "Masa aktif mengikuti pilihan saat checkout dan dihitung sejak pembayaran pertama.",
+    a: "180 hari sejak pertama kali diterbitkan. Menyimpan draf, membayar, mengedit, dan naik paket tidak mengurangi atau mengulang masa aktif.",
   },
   {
     q: "Bisakah saya mengganti paket?",

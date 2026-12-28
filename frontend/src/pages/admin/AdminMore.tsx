@@ -18,7 +18,7 @@ import { formatDate, formatDateTime, formatIDR } from "@/lib/format";
 import { cn } from "@/lib/utils";
 import type { Campaign, Coupon, Promotion } from "@/types";
 
-const PKGS = ["basic", "premium", "exclusive"] as const;
+const PKGS = ["essential", "alive", "story", "beyond", "infinity"] as const;
 
 type FieldSpec<T> = { k: keyof T & string; l: string; t: "text" | "number" | "date" | "bool" | "pkgs" | "select"; opts?: string[] };
 
@@ -63,7 +63,7 @@ export function AdminMarketing() {
   const k = useQuery({ queryKey: ["admin-campaigns"], queryFn: () => adminService.campaigns() });
   return (
     <>
-      <PageHeader title="Marketing" description="Harga reguler, harga referral, promosi, kupon, rate komisi individu, dan kampanye komisi dikelola terpisah." />
+      <PageHeader title="Marketing" description="Harga, komisi dan batas voucher diatur per paket. Kampanye tambahan masih berupa simulasi." />
       <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
         <StatBlock testId="mk-promos" label="Promosi aktif" value={(p.data ?? []).filter((x) => x.status === "active").length} />
         <StatBlock testId="mk-coupons" label="Kupon aktif" value={(c.data ?? []).filter((x) => x.status === "active").length} />
@@ -72,10 +72,10 @@ export function AdminMarketing() {
       </div>
       <SectionCard title="Aturan konflik promosi" className="mt-6" testId="mk-conflict-rules">
         <ul className="space-y-2 text-sm">
-          <li className="flex justify-between"><span>Gabung kupon + harga referral</span><StatusBadge status="inactive" /></li>
+          <li className="flex justify-between"><span>Penumpukan voucher</span><StatusBadge status="inactive" /></li>
           <li className="flex justify-between"><span>Prioritas kampanye</span><span className="text-xs">angka terkecil menang</span></li>
-          <li className="flex justify-between"><span>Diskon maksimum per pesanan</span><span className="font-mono text-xs">{formatIDR(75000)}</span></li>
-          <li className="flex justify-between"><span>Rate komisi maksimum</span><span className="font-mono text-xs">25%</span></li>
+          <li className="flex justify-between"><span>Diskon maksimum per pesanan</span><span className="font-mono text-xs">10%</span></li>
+          <li className="flex justify-between"><span>Komisi awal</span><span className="font-mono text-xs">5%</span></li>
           <li className="flex justify-between"><span>Profit Guard</span><Link to="/admin/finance/profit-guard" className="text-xs text-olive underline">Konfigurasi</Link></li>
         </ul>
         <p className="mt-3 text-xs text-muted-foreground">Default demo menghindari penumpukan diskon. Evaluasi final dilakukan oleh aturan backend.</p>
@@ -94,7 +94,7 @@ export function AdminCoupons() {
   const q = useQuery({ queryKey: ["admin-coupons"], queryFn: () => adminService.coupons() });
   const [edit, setEdit] = useState<Coupon | null>(null);
   const m = useMutation({ mutationFn: (c: Coupon) => adminService.saveCoupon(c), onSuccess: () => { setEdit(null); qc.invalidateQueries({ queryKey: ["admin-coupons"] }); toast.success("Kupon disimpan"); } });
-  const blank: Coupon = { id: "", code: "", type: "percent", value: 10, packages: ["premium"], minPurchase: 0, maxDiscount: 25000, usageLimit: 100, usedCount: 0, perUserLimit: 1, newCustomersOnly: false, startDate: new Date().toISOString().slice(0, 10), endDate: "", publicVisible: true, stackableWithReferral: false, status: "active" };
+  const blank: Coupon = { id: "", code: "", type: "percent", value: 10, packages: ["alive"], minPurchase: 0, maxDiscount: 25000, usageLimit: 100, usedCount: 0, perUserLimit: 1, newCustomersOnly: false, startDate: new Date().toISOString().slice(0, 10), endDate: "", publicVisible: true, stackableWithReferral: false, status: "active" };
   return (
     <>
       <PageHeader title="Kupon" actions={<Button onClick={() => setEdit(blank)} data-testid="coupon-new">Kupon baru</Button>} />
@@ -114,7 +114,7 @@ export function AdminPromotions() {
   const q = useQuery({ queryKey: ["admin-promotions"], queryFn: () => adminService.promotions() });
   const [edit, setEdit] = useState<Promotion | null>(null);
   const m = useMutation({ mutationFn: (p: Promotion) => adminService.savePromotion(p), onSuccess: () => { setEdit(null); qc.invalidateQueries({ queryKey: ["admin-promotions"] }); toast.success("Promosi disimpan"); } });
-  const blank: Promotion = { id: "", name: "", packages: ["basic"], discountType: "percent", discountValue: 10, startDate: "", endDate: "", status: "draft", budget: 1000000, usageLimit: 100, eligibility: "Semua pelanggan" };
+  const blank: Promotion = { id: "", name: "", packages: ["essential"], discountType: "percent", discountValue: 10, startDate: "", endDate: "", status: "draft", budget: 1000000, usageLimit: 100, eligibility: "Semua pelanggan" };
   return (
     <>
       <PageHeader title="Promosi" actions={<Button onClick={() => setEdit(blank)} data-testid="promotion-new">Promosi baru</Button>} />
@@ -133,7 +133,7 @@ export function AdminCampaigns() {
   const q = useQuery({ queryKey: ["admin-campaigns"], queryFn: () => adminService.campaigns() });
   const [edit, setEdit] = useState<Campaign | null>(null);
   const m = useMutation({ mutationFn: (c: Campaign) => adminService.saveCampaign(c), onSuccess: () => { setEdit(null); qc.invalidateQueries({ queryKey: ["admin-campaigns"] }); toast.success("Kampanye disimpan"); } });
-  const blank: Campaign = { id: "", name: "", description: "", startDate: "", endDate: "", eligiblePackages: ["premium"], bonusType: "percent", bonusValue: 5, maxRate: 20, budget: 1000000, priority: 1, status: "draft", participants: 0 };
+  const blank: Campaign = { id: "", name: "", description: "", startDate: "", endDate: "", eligiblePackages: ["alive"], bonusType: "percent", bonusValue: 5, maxRate: 20, budget: 1000000, priority: 1, status: "draft", participants: 0 };
   return (
     <>
       <PageHeader title="Kampanye komisi" description="Kampanye dievaluasi oleh backend saat transaksi — tidak mengubah akun pengguna dan tidak memakai timer frontend." actions={<Button onClick={() => setEdit(blank)} data-testid="campaign-new">Kampanye baru</Button>} />
@@ -175,13 +175,13 @@ export function AdminFinance() {
 }
 
 export function ProfitGuard() {
-  const [v, setV] = useState({ regular: 150000, selling: 112500, discount: 0, commissionPct: 10, gatewayPct: 0.7, infra: 1500, other: 1000, taxPct: 11, minContribution: 60000, minContributionPct: 45 });
+  const [v, setV] = useState({ regular: 99000, selling: 79000, discount: 7900, commissionPct: 5, gatewayPct: 0, infra: 1500, other: 26150, taxPct: 0, minContribution: 0, minContributionPct: 50 });
   const [override, setOverride] = useState(false);
   const commission = Math.round(((v.selling - v.discount) * v.commissionPct) / 100);
   const collected = v.selling - v.discount;
   const gateway = Math.round((collected * v.gatewayPct) / 100);
   const tax = Math.round((collected * v.taxPct) / (100 + v.taxPct));
-  const contribution = collected - commission - gateway - v.infra - v.other - tax;
+  const contribution = collected - commission - gateway - v.infra - v.other;
   const pct = collected > 0 ? (contribution / collected) * 100 : 0;
   const breach = contribution < v.minContribution || pct < v.minContributionPct;
   const field = (k: keyof typeof v, l: string) => <div key={k}><Label htmlFor={`pg-${k}`} className="text-xs">{l}</Label><Input id={`pg-${k}`} type="number" step="any" value={v[k]} onChange={(e) => setV({ ...v, [k]: Number(e.target.value) })} className="mt-1 font-mono" data-testid={`pg-${k}`} /></div>;
@@ -199,7 +199,7 @@ export function ProfitGuard() {
         <SectionCard title="Hasil" testId="pg-result">
           <dl className="space-y-2 text-sm">
             {([["Pendapatan tertagih", collected], ["Komisi", -commission], ["Fee gateway", -gateway], ["Infrastruktur + lainnya", -(v.infra + v.other)], ["Cadangan pajak (estimasi)", -tax]] as const).map(([l, n]) => <div key={l} className="flex justify-between"><dt>{l}</dt><dd className="font-mono">{formatIDR(n)}</dd></div>)}
-            <div className="flex justify-between border-t border-border pt-2 font-semibold"><dt>Margin kontribusi</dt><dd className="font-mono" data-testid="pg-contribution">{formatIDR(contribution)} ({pct.toFixed(1)}%)</dd></div>
+            <div className="flex justify-between border-t border-border pt-2 font-semibold"><dt>Margin sebelum pajak</dt><dd className="font-mono" data-testid="pg-contribution">{formatIDR(contribution)} ({pct.toFixed(1)}%)</dd></div>
           </dl>
           {breach ? (
             <div className="mt-5 border border-destructive/30 bg-destructive/10 p-3 text-sm text-destructive" data-testid="pg-warning" role="alert">

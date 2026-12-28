@@ -2,9 +2,9 @@
 // non-sensitive demonstration data — no credentials, tokens, or real personal data).
 import { buildSeed, type StoreData } from "./fixtures";
 
-const KEY = "ryneinvite_demo_store_v3";
+const KEY = "ryneinvite_demo_store_v4";
 
-let data: StoreData;
+
 
 function load(): StoreData {
   try {
@@ -21,10 +21,11 @@ function load(): StoreData {
 
 export const db: StoreData = load();
 
-export function persist(): void {
+export function persist(strict=false): void {
   try {
     localStorage.setItem(KEY, JSON.stringify(db));
   } catch {
+    if(strict)throw Error("Penyimpanan penuh. Muat ulang dan kurangi ukuran aset.");
     // storage full/unavailable — demo continues in-memory
   }
 }

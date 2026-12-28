@@ -46,15 +46,16 @@ export function Pricing() {
   const q = useQuery({ queryKey: ["packages-public"], queryFn: () => packageService.listPublic() });
   return (
     <>
-      <PageIntro eyebrow="Harga" title="Harga jelas, sekali bayar per undangan." lead="Tidak ada biaya berlangganan. Pilih paket sesuai kebutuhan acara; Anda dapat memperpanjang masa aktif kapan saja." />
-      <div className="mx-auto max-w-7xl px-5 pb-12 sm:px-8"><p className="mb-6">Draf gratis 14 hari. Untuk satu desain, <Link className="underline" to="/templates">lihat harga satuan di katalog</Link>. Paket memungkinkan pergantian tema sesuai tingkatnya.</p>{q.data && <PricingTable plans={q.data} />}</div>
+      <PageIntro eyebrow="Harga" title="Harga jelas, sekali bayar per undangan." lead="Aktif 180 hari sejak pertama kali terbit. Bayar dengan QRIS, biaya layanan Rp0." />
+      <div className="mx-auto max-w-7xl px-5 pb-12 sm:px-8"><p className="mb-6">Coba <Link className="underline" to="/templates">template</Link> sebelum bayar. Bagikan ke grup atau per tamu. Tautan bisa dibuka berulang kali tanpa mengurangi kuota QR.</p>{q.data && <PricingTable plans={q.data} />}</div>
       <div className="mx-auto max-w-7xl px-5 pb-20 sm:px-8">
         <h2 className="mb-6 font-heading text-2xl">Perbandingan paket</h2>
         <div className="overflow-x-auto">
-          <table className="w-full min-w-[560px] text-sm" data-testid="pricing-compare-table">
+          <table className="w-full min-w-[810px] text-sm" data-testid="pricing-compare-table">
             <thead><tr className="border-b border-charcoal/15 text-left"><th className="py-3 font-medium">Fitur</th>{q.data?.map((p) => <th key={p.id} className="py-3 font-medium">{p.name}</th>)}</tr></thead>
             <tbody>
-              <tr className="border-b border-charcoal/10"><td className="py-3">Masa aktif</td>{q.data?.map((p) => <td key={p.id}>{p.activePeriodMonths} bulan</td>)}</tr>
+              <tr className="border-b border-charcoal/10"><td className="py-3">QR tamu</td>{q.data?.map(p=><td key={p.id}>{p.qrLimit || "Tidak tersedia"}</td>)}</tr>
+              <tr className="border-b border-charcoal/10"><td className="py-3">Masa aktif</td>{q.data?.map((p) => <td key={p.id}>180 hari</td>)}</tr>
               <tr className="border-b border-charcoal/10"><td className="py-3">Jumlah foto</td>{q.data?.map((p) => <td key={p.id}>{p.photoLimit} foto</td>)}</tr>
               {([["customization", "Kustomisasi undangan"], ["rsvp", "RSVP"], ["guestbook", "Buku tamu"], ["maps", "Peta lokasi"], ["music", "Musik latar"], ["video", "Video"], ["gift", "Amplop digital"], ["story", "Kisah perjalanan"],["qr","QR check-in"],["archive","Ryne Memories"]] as const).map(([k, l]) => (
                 <tr key={k} className="border-b border-charcoal/10"><td className="py-3">{l}</td>{q.data?.map((p) => <td key={p.id}>{p.entitlements[k] ? "Ya" : "—"}</td>)}</tr>
@@ -125,7 +126,7 @@ export function ReferAndEarn() {
       <div className="mx-auto grid max-w-7xl gap-12 px-5 pb-20 sm:px-8 lg:grid-cols-3">
         {[
           ["Dapatkan kode Anda", "Kode dan tautan referral otomatis tersedia di dashboard begitu Anda mendaftar."],
-          ["Bagikan ke teman", "Teman yang membeli melalui tautan atau kode Anda mendapatkan harga khusus saat checkout."],
+          ["Bagikan ke teman", "Teman Anda dapat memasukkan kode referral saat checkout."],
           ["Cairkan komisi", "Komisi tercatat setelah pembayaran terverifikasi dan dapat dicairkan ke rekening bank Anda."],
         ].map(([t, d], i) => (
           <div key={t} className="border-t-2 border-olive pt-6">
@@ -236,7 +237,7 @@ export const Terms = () => (
     ["Penerimaan ketentuan", "Dengan menggunakan RyneInvite, pengguna menyetujui ketentuan ini. [DRAF — menunggu peninjauan hukum]"],
     ["Akun pengguna", "Pengguna bertanggung jawab atas keamanan akun dan seluruh aktivitas di dalamnya."],
     ["Konten undangan", "Pengguna bertanggung jawab atas konten yang diunggah dan wajib memiliki hak atas foto, musik, dan materi lainnya."],
-    ["Pembayaran dan masa aktif", "Masa aktif undangan dimulai setelah pembayaran terverifikasi sesuai paket yang dibeli."],
+    ["Pembayaran dan masa aktif", "Masa aktif 180 hari dimulai sejak undangan pertama kali diterbitkan."],
     ["Program referral", "Komisi referral tunduk pada ketentuan program yang berlaku dan diverifikasi oleh sistem."],
   ]} />
 );

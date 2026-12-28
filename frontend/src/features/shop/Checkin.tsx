@@ -4,9 +4,22 @@ import jsQR from "jsqr";
 import { read, write } from "./rules";
 import { db } from "@/services/mock/store";
 import { Button } from "@/components/ui/button";
-export default function Checkin({ id }: { id: string }) {
+export default function Checkin({
+  id,
+  quota,
+  onIssue,
+}: {
+  id: string;
+  quota: number;
+  onIssue: (used: number) => void;
+}) {
+  const passKey = "passes:" + id;
+  const [passes, update] = useState(() =>
+    read<Record<string, number>>(passKey, {}),
+  );
+  const [capacity, setCapacity] = useState(1);
   const list = db.guests.filter((g) => g.invitationId === id);
-  const key = "arrival:" + id;
+  const key = "arrival:v4:" + id;
   const [rows, set] = useState(() =>
     read<Record<string, { at: string; n: number }>>(key, {}),
   );
@@ -46,10 +59,14 @@ export default function Checkin({ id }: { id: string }) {
           ctx.drawImage(video.current, 0, 0, 480, 360);
           const result = jsQR(ctx.getImageData(0, 0, 480, 360).data, 480, 360);
           if (result) {
-            pick(result.data);
+            pick(passes[result.data] ? result.data : "");
+            count(1);
             say(
               db.guests.some(
-                (g) => g.invitationId === id && g.token === result.data,
+                (g) =>
+                  g.invitationId === id &&
+                  g.token === result.data &&
+                  !!passes[result.data],
               )
                 ? ""
                 : "QR tidak dikenal",
@@ -70,7 +87,7 @@ export default function Checkin({ id }: { id: string }) {
       clearInterval(timer);
       stream?.getTracks().forEach((t) => t.stop());
     };
-  }, [camera, id]);
+  }, [camera, id, passes]);
   return (
     <div className="grid gap-3 border-t py-4">
       <h3>
@@ -98,6 +115,7 @@ export default function Checkin({ id }: { id: string }) {
               key={g.id}
               onClick={() => {
                 pick(g.token);
+                setCapacity(1);
                 say("");
                 count(1);
               }}
@@ -114,35 +132,87 @@ export default function Checkin({ id }: { id: string }) {
       {guest && (
         <>
           <strong>{guest.name}</strong>
-          <a href={code.createDataURL(6)} download="QR-tamu.gif">
-            <img alt="Unduh QR tamu" src={code.createDataURL(6)} />
-            Unduh QR tamu
-          </a>
-          <label>
-            Jumlah termasuk pendamping{" "}
-            <input
-              className="w-20 border bg-background"
-              type="number"
-              min={1}
-              max={50}
-              value={n}
-              onChange={(e) => count(+e.target.value)}
-            />
-          </label>
-          <Button
-            disabled={
-              !!rows[guest.id] || n < 1 || n > 50 || !Number.isInteger(n)
-            }
-            onClick={() => {
-              const latest = read<typeof rows>(key, {});
-              if (!latest[guest.id])
-                latest[guest.id] = { n, at: new Date().toISOString() };
-              write(key, latest);
-              set(latest);
-            }}
-          >
-            {rows[guest.id] ? "Sudah hadir" : "Catat kehadiran"}
-          </Button>
+          {!passes[choice] ? (
+            <>
+              <label>
+                Kapasitas orang per QR{" "}
+                <input
+                  type="number"
+                  min={1}
+                  value={capacity}
+                  className="w-20 border px-2"
+                  onChange={(e) => setCapacity(+e.target.value)}
+                />
+              </label>
+              <Button
+                disabled={
+                  Object.keys(passes).length >= quota ||
+                  !Number.isSafeInteger(capacity) ||
+                  capacity < 1
+                }
+                onClick={() => {
+                  const current = read<typeof passes>(passKey, {});
+                  if (!current[choice] && Object.keys(current).length < quota) {
+                    current[choice] = capacity;
+                    write(passKey, current);
+                  }
+                  update(current);
+                  onIssue(Object.keys(current).length);
+                }}
+              >
+                {Object.keys(passes).length >= quota
+                  ? "Kuota habis"
+                  : "Terbitkan QR"}
+              </Button>
+            </>
+          ) : (
+            <>
+              <a
+                className="justify-self-start underline"
+                href={code.createDataURL(6)}
+                download="QR-tamu.gif"
+              >
+                <img alt="QR tamu" src={code.createDataURL(6)} />
+                Unduh QR tamu
+              </a>
+              <label>
+                Jumlah datang · {rows[guest.id]?.n ?? 0} dari {passes[choice]}{" "}
+                sudah masuk{" "}
+                <input
+                  className="w-20 border bg-background"
+                  type="number"
+                  min={1}
+                  max={passes[choice] - (rows[guest.id]?.n ?? 0)}
+                  value={n}
+                  onChange={(e) => count(+e.target.value)}
+                />
+              </label>
+              <Button
+                disabled={
+                  !Number.isInteger(n) ||
+                  n < 1 ||
+                  n + (rows[guest.id]?.n ?? 0) > passes[choice]
+                }
+                onClick={() => {
+                  const latest = read<typeof rows>(key, {});
+                  const total = (latest[guest.id]?.n ?? 0) + n;
+                  if (total <= passes[choice]) {
+                    latest[guest.id] = {
+                      n: total,
+                      at: new Date().toISOString(),
+                    };
+                    write(key, latest);
+                  }
+                  set(latest);
+                  count(1);
+                }}
+              >
+                {rows[guest.id]?.n === passes[choice]
+                  ? "Sudah hadir"
+                  : "Catat kehadiran"}
+              </Button>
+            </>
+          )}
         </>
       )}
       <p role="status">{message}</p>

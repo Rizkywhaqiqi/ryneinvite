@@ -1,4 +1,4 @@
-import { cost,keys,extras,included,planFor,type Extra } from "@/features/shop/rules";
+import { cost,keys,extras,canAdd,planFor,type Extra } from "@/features/shop/rules";
 import { useEffect, useState } from "react";
 import { Link, Navigate, useNavigate, useParams, useSearchParams } from "react-router-dom";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
@@ -43,7 +43,7 @@ export function Checkout() {
   const pkg: TierCode = effectivePackage(inv.data?.packageCode);
   const plan = inv.data?planFor(inv.data):packageByCode(pkg);
  const [picks,setPicks]=useState<Extra[]>([])
- const selected=picks.filter(k=>inv.data&&!included(inv.data,k))
+ const selected=picks.filter(()=>inv.data&&canAdd(inv.data))
  const sum=selected.reduce((n,k)=>n+cost(k),0)
   const [referral, setReferral] = useState(getAttributedReferral());
   const [coupon, setCoupon] = useState("");
@@ -84,22 +84,22 @@ export function Checkout() {
             <SectionCard title="Undangan" testId="checkout-invitation"><p className="font-medium">{inv.data?.title}</p><p className="text-xs text-muted-foreground">{inv.data?.templateName}</p></SectionCard>
             {!inv.data?.paid&&<SectionCard title="Paket" testId="checkout-package-summary" action={<button type="button" className="text-xs text-olive underline underline-offset-4" onClick={() => setPkgOpen(true)} data-testid="checkout-change-package">Ganti paket</button>}>
               <div className="flex flex-wrap items-center gap-3">
-                {!inv.data?.single&&<TierBadge tier={pkg} testId="checkout-package-tier" />}
+                <TierBadge tier={pkg} testId="checkout-package-tier" />
                 <span className="font-medium" data-testid="checkout-package-name">{plan.name}</span>
                 <span className="font-mono text-sm">{formatIDR(plan.price)}</span>
-                <span className="text-xs text-muted-foreground">aktif {plan.activePeriodMonths} bulan · {plan.photoLimit} foto</span>
+                <span className="text-xs text-muted-foreground">aktif 180 hari sejak terbit · {plan.photoLimit} foto</span>
               </div>
             </SectionCard>}
-            <SectionCard title="Tambahan opsional">
-              {keys.map(k=>inv.data&&!included(inv.data,k)?<label key={k} className="flex items-center gap-3 border-b py-3 text-sm"><input type="checkbox" checked={selected.includes(k)} onChange={e=>setPicks(e.target.checked?[...selected,k]:selected.filter(x=>x!==k))}/>{extras[k][0]}<span className="ml-auto">{formatIDR(cost(k))}</span></label>:null)}
-            </SectionCard>
+            {inv.data&&canAdd(inv.data)&&<SectionCard title="Kuota QR tambahan">
+              {keys.map(k=>inv.data&&canAdd(inv.data)?<label key={k} className="flex items-center gap-3 border-b py-3 text-sm"><input type="checkbox" checked={selected.includes(k)} onChange={e=>setPicks(e.target.checked?[...selected,k]:selected.filter(x=>x!==k))}/>{extras[k][0]}<span className="ml-auto">{formatIDR(cost(k))}</span></label>:null)}
+            </SectionCard>}
             {!inv.data?.paid&&<SectionCard title="Kode referral & kupon" testId="checkout-codes">
               <div className="grid gap-4 sm:grid-cols-2">
                 <div><Label htmlFor="ck-ref">Kode referral</Label><Input id="ck-ref" value={referral} onChange={(e) => setReferral(e.target.value.toUpperCase())} placeholder="RYNE-XXXX" className="mt-1.5 font-mono" data-testid="checkout-referral-input" /></div>
                 <div><Label htmlFor="ck-cpn">Kode kupon</Label><Input id="ck-cpn" value={coupon} onChange={(e) => setCoupon(e.target.value.toUpperCase())} placeholder="KODEKUPON" className="mt-1.5 font-mono" data-testid="checkout-coupon-input" /></div>
               </div>
-              {quote.data?.couponMessage && <p className="mt-3 text-xs text-warning" data-testid="checkout-code-message">{quote.data.couponMessage}</p>}
-              <p className="mt-2 text-xs text-muted-foreground">Demo: coba referral <span className="font-mono">RYNE-SITI</span> atau kupon <span className="font-mono">WEDDING10</span>.</p>
+              {quote.data?.referralApplied && <p className="mt-3 text-xs">Kode referral diterima.</p>}{quote.data?.couponMessage && <p className="mt-3 text-xs text-warning" data-testid="checkout-code-message">{quote.data.couponMessage}</p>}
+              <p className="mt-2 text-xs text-muted-foreground">Referral memberi komisi pada pengajak. Demo: coba referral <span className="font-mono">RYNE-SITI</span> atau kupon <span className="font-mono">WEDDING10</span>.</p>
             </SectionCard>}
             <SectionCard title="Metode pembayaran" testId="checkout-method">
               <label className="flex items-center gap-3 border border-olive bg-accent p-3 text-sm"><input type="radio" checked readOnly className="accent-[var(--olive)]" /><QrCode className="h-5 w-5" /><span><strong>QRIS</strong> — e-wallet & mobile banking</span></label>
@@ -109,8 +109,8 @@ export function Checkout() {
             <SectionCard title="Ringkasan pesanan" testId="checkout-summary" className="lg:sticky lg:top-6">
               {quote.data && (
                 <dl className="space-y-2 text-sm">
-                  <div className="flex justify-between"><dt>Paket</dt><dd data-testid="checkout-summary-package">{plan.name} · {plan.activePeriodMonths} bulan</dd></div>
-                  <div className="flex justify-between"><dt>Harga reguler</dt><dd className="font-mono" data-testid="checkout-amount">{formatIDR(quote.data.amount)}</dd></div>
+                  <div className="flex justify-between"><dt>Biaya layanan</dt><dd>Rp0</dd></div><div className="flex justify-between"><dt>Paket</dt><dd data-testid="checkout-summary-package">{plan.name} · 180 hari</dd></div>
+                  <div className="flex justify-between"><dt>{inv.data?.paid?"Paket sudah dibayar":plan.price<plan.regularPrice?"Harga peluncuran":"Harga reguler"}</dt><dd className="font-mono" data-testid="checkout-amount">{formatIDR(quote.data.amount)}</dd></div>
                   {sum>0&&<div className="flex justify-between"><dt>Tambahan</dt><dd>{formatIDR(sum)}</dd></div>}{quote.data.referralDiscount > 0 && <div className="flex justify-between text-success"><dt>Harga referral</dt><dd className="font-mono" data-testid="checkout-referral-discount">−{formatIDR(quote.data.referralDiscount)}</dd></div>}
                   {quote.data.couponDiscount > 0 && <div className="flex justify-between text-success"><dt>Kupon</dt><dd className="font-mono" data-testid="checkout-coupon-discount">−{formatIDR(quote.data.couponDiscount)}</dd></div>}
                   <div className="flex justify-between border-t border-border pt-3 text-base font-semibold"><dt>Total bayar</dt><dd className="font-mono" data-testid="checkout-total">{formatIDR(quote.data.total)}</dd></div>
@@ -215,7 +215,7 @@ export function PaymentResult({ kind }: { kind: "success" | "pending" | "failed"
   const orderId = params.get("order");
   const o = useQuery({ queryKey: ["order", orderId], queryFn: () => checkoutService.getOrder(orderId!), enabled: !!orderId, retry: false });
   const cfg = {
-    success: { Icon: CheckCircle2, cls: "text-success", title: "Pembayaran berhasil (demo)", text: o.data?.kind === "upgrade" ? `Paket berhasil dinaikkan (${o.data.packageName}). Template & fitur paket baru sudah terbuka di editor.` : "Status pembayaran tercatat lunas dalam simulasi. Undangan Anda kini siap dipublikasikan." },
+    success: { Icon: CheckCircle2, cls: "text-success", title: "Pembayaran berhasil (demo)", text: o.data?.addonOnly?"Kuota bertambah 100 QR. Masa aktif tetap sama.":o.data?.kind === "upgrade" ? `Paket berhasil dinaikkan (${o.data.packageName}). Template & fitur paket baru sudah terbuka di editor.` : "Status pembayaran tercatat lunas dalam simulasi. Undangan Anda kini siap dipublikasikan." },
     pending: { Icon: Clock, cls: "text-warning", title: "Menunggu pembayaran", text: "Kami belum menerima konfirmasi pembayaran Anda." },
     failed: { Icon: XCircle, cls: "text-destructive", title: "Pembayaran gagal", text: "Pembayaran tidak berhasil. Anda dapat mencoba lagi." },
   }[kind];

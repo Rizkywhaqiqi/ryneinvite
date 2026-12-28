@@ -1,3 +1,4 @@
+import {thumbnail} from "@/features/studio/manifest";
 import {Favorite} from "@/features/shop/Shop"
 import { Link } from "react-router-dom";
 import { Check, ArrowUpRight } from "lucide-react";
@@ -15,7 +16,7 @@ export function TemplateCard({ t, tall = false }: { t: Template; tall?: boolean 
       <Link to={`/templates/${t.slug}`} className="relative block overflow-hidden bg-sand-light" aria-label={`Lihat detail ${t.name}`}>
         <span className="absolute top-3 left-3 z-10"><TierBadge tier={t.tier} testId={`template-tier-${t.slug}`} /></span>
         <img
-          src={`${t.thumbnail}&w=640`} alt={`Pratinjau template ${t.name}`} loading="lazy" decoding="async"
+          src={thumbnail(t,640)} alt={`Pratinjau template ${t.name}`} loading="lazy" decoding="async"
           className={cn("w-full object-cover transition-transform duration-500 group-hover:scale-[1.03]", tall ? "aspect-[3/4]" : "aspect-[4/5]")}
         />
       </Link>
@@ -41,18 +42,21 @@ export function TemplateCard({ t, tall = false }: { t: Template; tall?: boolean 
 
 export function PricingTable({ plans }: { plans: PackagePlan[] }) {
   return (
-    <div className="grid border border-charcoal/15 md:grid-cols-3">
-      {plans.map((p, i) => (
+    <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-5">
+      {plans.map((p) => (
         <div
           key={p.id} data-testid={`pricing-card-${p.code}`}
-          className={cn("flex flex-col p-7 sm:p-9", i > 0 && "border-t border-charcoal/15 md:border-t-0 md:border-l", p.highlighted && "bg-charcoal text-ivory")}
+          className={cn("flex min-w-0 flex-col border border-charcoal/15 p-5", p.highlighted && "bg-charcoal text-ivory")}
         >
-          <div className="flex items-baseline justify-between">
+          <div className="flex min-h-16 flex-col gap-1">
             <h3 className="font-heading text-2xl">{p.name}</h3>
             {p.highlighted && <span className="text-[0.65rem] font-semibold tracking-[0.18em] text-sand uppercase">Rekomendasi</span>}
           </div>
-          <p className="mt-6 font-heading text-4xl" data-testid={`pricing-price-${p.code}`}>{formatIDR(p.price)}</p>
-          <p className={cn("mt-1 text-sm", p.highlighted ? "text-ivory/60" : "text-charcoal/60")}>sekali bayar · aktif {p.activePeriodMonths} bulan</p>
+          <p className="min-h-12 text-sm italic">{p.tagline}</p>
+          <p className="min-h-20 text-sm">{p.experience}</p>
+          <div className="mt-4 text-xs">{p.price < p.regularPrice ? <>Peluncuran · <s>{formatIDR(p.regularPrice)}</s></> : "Harga reguler"}</div>
+          <p className="mt-1 font-heading text-3xl" data-testid={`pricing-price-${p.code}`}>{formatIDR(p.price)}</p>
+          <p className={cn("mt-1 text-sm", p.highlighted ? "text-ivory/60" : "text-charcoal/60")}>180 hari sejak terbit · biaya layanan Rp0</p>
           <ul className="mt-8 flex-1 space-y-3 text-sm">
             {p.features.map((f) => (
               <li key={f} className="flex gap-2.5"><Check className={cn("mt-0.5 h-4 w-4 shrink-0", p.highlighted ? "text-sand" : "text-olive")} />{f}</li>
@@ -62,7 +66,7 @@ export function PricingTable({ plans }: { plans: PackagePlan[] }) {
             to={"/app/invitations/new?plan="+p.code} data-testid={`pricing-cta-${p.code}`}
             className={cn(buttonVariants({ size: "lg" }), "mt-9 w-full", p.highlighted ? "bg-sand text-charcoal hover:bg-sand/90" : "bg-charcoal text-ivory hover:bg-charcoal/90")}
           >
-            Pilih {p.name}
+            Pilih {p.name.slice(5)}
           </Link>
         </div>
       ))}

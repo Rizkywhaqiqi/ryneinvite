@@ -6,21 +6,18 @@ test.beforeEach(async ({ page }) => {
       : r.abort(),
   );
 });
-test("single template, add-on, payment, credit and archive", async ({
-  page,
-}) => {
+test("package, payment, upgrade and archive", async ({ page }) => {
   const by = (key: string) => page.getByTestId(key);
   await page.goto("/templates/botanical-elegance");
-  await by("single-buy").click();
+  await by("detail-use-btn").click();
   await by("auth-demo-customer").click();
-  await expect(by("wizard-package-chip-price")).toContainText("59.000");
+  await expect(by("wizard-package-chip-price")).toContainText("79.000");
   await by("wizard-title").fill("Acara Uji");
   await by("wizard-name-a").fill("Anita");
   for (let i = 0; i < 3; i++) await by("wizard-next").click();
   await by("editor-publish-btn").click();
-  await expect(by("checkout-total")).toContainText("59.000");
-  await page.getByText("Ryne Memories", { exact: false }).first().click();
-  await expect(by("checkout-total")).toContainText("84.000");
+  await expect(by("checkout-total")).toContainText("79.000");
+  await expect(page.getByText("Biaya layanan")).toBeVisible();
   await by("checkout-create-order").click();
   await by("payment-simulate-paid").click();
   await by("result-publish-btn").click();
@@ -32,7 +29,7 @@ test("single template, add-on, payment, credit and archive", async ({
   await page.getByText("Unduh Ryne Memories").click();
   expect((await download).suggestedFilename()).toContain(".zip");
   await page.getByText("Naik paket", { exact: true }).first().click();
-  await expect(page.getByRole("dialog")).toContainText("90.000");
+  await expect(page.getByRole("dialog")).toContainText("60.000");
 });
 test("manual check-in rejects repeats and archive opens", async ({ page }) => {
   await page.goto("/login");
@@ -46,6 +43,7 @@ test("manual check-in rejects repeats and archive opens", async ({ page }) => {
     .locator("div.max-h-48 button")
     .first()
     .click();
+  await page.getByText("Terbitkan QR").click();
   await page.getByText("Catat kehadiran").click();
   await expect(
     page.getByRole("button", { name: "Sudah hadir" }),
@@ -56,24 +54,169 @@ test("admin changes reach catalog", async ({ page }) => {
   await page.getByTestId("auth-demo-admin").click();
   await page.waitForURL("**/admin");
   await page.goto("/admin/packages");
-  await page
-    .getByRole("combobox", { name: "Template", exact: true })
-    .selectOption("tpl-botanical");
-  await page.getByLabel("Harga satuan").fill("64000");
-  await page.getByRole("button", { name: "Simpan harga" }).click();
-  await page.goto("/templates/botanical-elegance");
-  await expect(page.getByTestId("single-buy")).toContainText("64.000");
+  await page.getByTestId("admin-package-edit-alive").click();
+  await page.getByTestId("admin-package-launchPrice").fill("84000");
+  await page.getByTestId("admin-package-save").click();
+  await expect(page.getByRole("dialog")).not.toBeVisible();
+  await page.goto("/pricing");
+  await expect(page.getByTestId("pricing-price-alive")).toContainText("84.000");
 });
-test("paid invitation pays only for extension", async ({ page }) => {
+test("paid invitation pays only for extra passes", async ({ page }) => {
   await page.goto("/login");
   await page.getByTestId("auth-demo-customer").click();
   await page.getByTestId("total").waitFor();
   await page.goto("/app/invitations/inv-001");
-  await page.getByText("Tambah fitur atau perpanjang").click();
-  await page.getByText("Perpanjang 6 bulan", { exact: false }).first().click();
-  await expect(page.getByTestId("checkout-total")).toContainText("25.000");
+  await page.getByText("Tambah 100 QR").click();
+  await page
+    .getByText("100 QR tamu tambahan", { exact: false })
+    .first()
+    .click();
+  await expect(page.getByTestId("checkout-total")).toContainText("15.000");
   await page.getByTestId("checkout-create-order").click();
   await page.getByTestId("payment-simulate-paid").click();
   await page.getByRole("link", { name: "Kelola undangan" }).click();
-  await expect(page.getByText(/3[23]\d hari tersisa/)).toBeVisible();
+  await expect(page.getByText(/200 tersisa/)).toBeVisible();
+  await expect(page.getByText(/150 hari tersisa/)).toBeVisible();
+});
+
+test("five public prices and master previews", async ({ page }) => {
+  await page.goto("/pricing");
+  const plans = [
+    ["essential", "49.000", "69.000", "linen-sederhana"],
+    ["alive", "79.000", "99.000", "botanical-elegance"],
+    ["story", "129.000", "159.000", "senja-romantis"],
+    ["beyond", "199.000", "249.000", "gala-emas"],
+    ["infinity", "249.000", "299.000", "lilin-keraton"],
+  ];
+  for (const [key, price, normal] of plans) {
+    await expect(page.getByTestId("pricing-price-" + key)).toContainText(price);
+    await expect(
+      page.getByTestId("pricing-card-" + key).locator("s"),
+    ).toContainText(normal);
+  }
+  expect(
+    await page.evaluate(
+      () => document.documentElement.scrollWidth <= innerWidth,
+    ),
+  ).toBe(true);
+  for (const [key, , , slug] of plans) {
+    await page.goto("/render/template/" + slug);
+    await expect(page.getByTestId("invitation-runtime")).toHaveAttribute(
+      "data-master",
+      key,
+    );
+    await page.getByTestId("inv-open-btn").click();
+    if (key === "story") await page.getByText(/Adegan berikutnya/).click();
+    if (key === "beyond")
+      for (const n of [1, 2, 3]) await page.getByLabel("Bintang " + n).click();
+    if (key === "infinity")
+      await page.getByRole("button", { name: "Lokasi", exact: true }).click();
+  }
+});
+
+test("Studio rejects scripts, publishes two variants and restores a previous version", async ({
+  page,
+}) => {
+  await page.goto("/login");
+  await page.getByTestId("auth-demo-admin").click();
+  await page.waitForURL("**/admin");
+  await page.goto("/admin/templates");
+  await page.getByText("Template Studio", { exact: true }).click();
+  const studio = page
+    .locator("details")
+    .filter({ has: page.getByText("Template Studio", { exact: true }) });
+  await studio.getByLabel("Nama desain").fill("<script>test</script>");
+  await studio.getByText("Validasi & tinjau").click();
+  await expect(studio.getByText("Terbitkan desain")).toBeDisabled();
+  for (const name of ["Rumah Pagi", "Rumah Senja"]) {
+    await studio.getByLabel("Nama desain").fill(name);
+    await studio.getByText("Validasi & tinjau").click();
+    await studio.getByText("Terbitkan desain").click();
+    await expect(
+      studio.getByText(new RegExp(name + " .*Terbit")),
+    ).toBeVisible();
+    if (name === "Rumah Pagi") await studio.getByText("Duplikasi").click();
+  }
+  await studio.getByText("Muat versi").last().click();
+  await studio.getByText("Validasi & tinjau").click();
+  await studio.getByText("Terbitkan versi baru").click();
+  await expect(studio.getByText(/Rumah Pagi .*Arsip/)).toBeVisible();
+  await page.reload();
+  await expect(page.getByRole("link", { name: "Rumah Senja" })).toBeVisible();
+});
+
+test("Essential with coupon and referral cannot use scanner before or after payment", async ({
+  page,
+}) => {
+  await page.goto("/login");
+  await page.getByTestId("auth-demo-customer").click();
+  await page.getByTestId("total").waitFor();
+  await page.goto("/app/invitations/inv-002");
+  await page.getByText("Lanjut bayar").click();
+  await expect(page.getByTestId("checkout-total")).toContainText("49.000");
+  await page.getByTestId("checkout-coupon-input").fill("WEDDING10");
+  await page.getByTestId("checkout-referral-input").fill("RYNE-SITI");
+  await expect(page.getByTestId("checkout-total")).toContainText("44.100");
+  await expect(page.getByText("Kode referral diterima.")).toBeVisible();
+  await page.getByTestId("checkout-create-order").click();
+  await page.getByTestId("payment-simulate-paid").click();
+  await expect(page.getByTestId("result-publish-btn")).toBeVisible();
+  const snapshot = await page.evaluate(() => {
+    const db = JSON.parse(localStorage.getItem("ryneinvite_demo_store_v4")!);
+    return [
+      db.referrals.at(-1).commissionAmount,
+      db.invitations.find((i: { id: string }) => i.id === "inv-002").expiresAt,
+    ];
+  });
+  expect(snapshot).toEqual([2205, null]);
+  await page.goto("/app/invitations/inv-002?scan=1");
+  await expect(page.getByText(/Naik ke Alive/)).toBeVisible();
+  await expect(page.getByText("Pindai QR tamu")).toHaveCount(0);
+  await expect(page.getByText("Unduh Ryne Memories")).toBeVisible();
+});
+
+test("Profit Guard rejects loss and ended launch returns regular prices", async ({
+  page,
+}) => {
+  await page.goto("/login");
+  await page.getByTestId("auth-demo-admin").click();
+  await page.waitForURL("**/admin");
+  await page.goto("/admin/packages");
+  await page.getByTestId("admin-package-edit-alive").click();
+  const hpp = page.getByTestId("admin-package-hpp");
+  await hpp.fill("78000");
+  await page.getByTestId("admin-package-save").click();
+  await expect(page.getByRole("dialog")).toContainText(
+    "margin simulasi di bawah 50%",
+  );
+  await hpp.fill("27650");
+  await page.getByLabel("Akhir promo").fill("2020-01-01T00:00");
+  await page.getByTestId("admin-package-save").click();
+  await expect(page.getByRole("dialog")).not.toBeVisible();
+  await page.goto("/pricing");
+  await expect(page.getByTestId("pricing-price-alive")).toContainText("99.000");
+});
+
+test("a family uses one QR and two partial admissions", async ({ page }) => {
+  await page.goto("/login");
+  await page.getByTestId("auth-demo-customer").click();
+  await page.getByTestId("total").waitFor();
+  await page.goto("/app/invitations/inv-001?scan=1");
+  const first = page
+    .getByPlaceholder("Cari nama tamu")
+    .locator("..")
+    .locator("div.max-h-48 button")
+    .first();
+  await first.click();
+  await page.getByLabel(/Kapasitas orang/).fill("2");
+  await page.getByText("Terbitkan QR").click();
+  await page.getByText("Catat kehadiran").click();
+  await page.reload();
+  await first.click();
+  await page.getByText("Catat kehadiran").click();
+  await expect(
+    page.getByRole("button", { name: "Sudah hadir" }),
+  ).toBeDisabled();
+  await expect(page.getByText(/99 tersisa/)).toBeVisible();
+  await expect(page.getByText(/2 orang hadir/)).toBeVisible();
 });

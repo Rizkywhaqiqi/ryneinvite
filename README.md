@@ -29,6 +29,9 @@ yarn playwright test --project=desktop --project=mobile
 
 ## Dokumentasi
 
+- [Lima master, Template Studio dan contoh manifest](docs/template-system/README.md)
+- [Roadmap dan harga](plan/plan.md)
+
 - [Frontend dan akun demo](frontend/README.md)
 - [Kontrak API](frontend/API_CONTRACT.md)
 - [Target performa](frontend/PERFORMANCE_BUDGET.md)

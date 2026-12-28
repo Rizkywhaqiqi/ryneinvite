@@ -1,0 +1,130 @@
+import type { Template, InvitationContent } from "@/types";
+import { PACKAGES, CATEGORIES } from "@/config/site";
+
+export type Manifest = {
+  schema: 1;
+  name: string;
+  master: Template["tier"];
+  category: string;
+  palette: Template["themeId"];
+  accent: string;
+  motion: "soft" | "full";
+  asset: string;
+};
+export const starter: Manifest = {
+  schema: 1,
+  name: "Senja di taman",
+  master: "alive",
+  category: "cat-wedding",
+  palette: "sage",
+  accent: "#be9e65",
+  motion: "full",
+  asset: "",
+};
+
+export function artwork(id?: string) {
+  return id && /^[a-f0-9]{64}$/.test(id)
+    ? localStorage.getItem("ryne:art:" + id)
+    : null;
+}
+export function validate(m: Manifest) {
+  if (
+    !m ||
+    Object.keys(m).sort().join() !== Object.keys(starter).sort().join() ||
+    Object.values(m).some((v) => typeof v !== "string" && v !== 1) ||
+    m.schema !== 1 ||
+    typeof m.name !== "string" ||
+    !/^[\p{L}\p{N} .&'-]{3,48}$/u.test(m.name.trim()) ||
+    !PACKAGES.some((p) => p.code === m.master) ||
+    !CATEGORIES.some((c) => c.id === m.category) ||
+    !["sage", "royal", "editorial"].includes(m.palette) ||
+    !/^#[a-f\d]{6}$/i.test(m.accent) ||
+    !["soft", "full"].includes(m.motion) ||
+    typeof m.asset !== "string" ||
+    (m.asset && !artwork(m.asset))
+  )
+    throw Error(
+      "Periksa nama (3–48 karakter), master, kategori, warna, gerak dan aset lokal.",
+    );
+  return m;
+}
+export function variation(m: Manifest, version: number): Template {
+  validate(m);
+  const theme: InvitationContent["theme"] = {
+    palette: m.palette,
+    fontHeading: "Playfair Display",
+    fontBody: "DM Sans",
+    accent: m.accent,
+    master: m.master,
+    motion: m.motion,
+    asset: m.asset,
+  };
+  return {
+    id: "studio-" + version,
+    slug: "studio-" + version,
+    name: m.name,
+    version: String(version),
+    categoryIds: [m.category],
+    thumbnail: CATEGORIES.find((c) => c.id === m.category)!.thumbnail,
+    style: "Modern",
+    palette: [m.accent],
+    tier: m.master,
+    featured: false,
+    isNew: true,
+    status: "published",
+    capabilities: ["rsvp", "music", "guestbook"],
+    themeId: m.palette,
+    defaultContent: { theme },
+    createdAt: new Date().toISOString(),
+  };
+}
+export async function upload(file: File) {
+  if (
+    file.size > 2_000_000 ||
+    !["image/jpeg", "image/png", "image/webp"].includes(file.type)
+  )
+    throw Error("Pilih JPG, PNG atau WebP hingga 2 MB.");
+  const bytes = await file.arrayBuffer();
+  const head = Array.from(new Uint8Array(bytes, 0, Math.min(12, file.size)));
+  const magic = (...v: number[]) => v.every((x, i) => head[i] === x);
+  if (
+    !magic(255, 216, 255) &&
+    !magic(137, 80, 78, 71, 13, 10, 26, 10) &&
+    !(magic(82, 73, 70, 70) && String.fromCharCode(...head.slice(8)) === "WEBP")
+  )
+    throw Error("Format gambar tidak valid.");
+  const hash = await crypto.subtle.digest("SHA-256", bytes);
+  const id = Array.from(new Uint8Array(hash), (x) =>
+    x.toString(16).padStart(2, "0"),
+  ).join("");
+  if (!artwork(id)) {
+    const img = await createImageBitmap(file);
+    try {
+      if (img.width * img.height > 16000000)
+        throw Error("Resolusi melebihi 16 MP.");
+      const ratio = Math.min(1, 1024 / Math.max(img.width, img.height));
+      const canvas = document.createElement("canvas");
+      canvas.width = Math.max(1, Math.round(img.width * ratio));
+      canvas.height = Math.max(1, Math.round(img.height * ratio));
+      canvas
+        .getContext("2d")!
+        .drawImage(img, 0, 0, canvas.width, canvas.height);
+      const result = canvas.toDataURL("image/webp", 0.78);
+      if (result.length > 400000)
+        throw Error("Gunakan gambar lebih sederhana.");
+      localStorage.setItem("ryne:art:" + id, result);
+    } finally {
+      img.close();
+    }
+  }
+  return id;
+}
+
+export function thumbnail(t: Template, width: number) {
+  return (
+    artwork(t.manifest?.asset) ??
+    (t.thumbnail.startsWith("data:")
+      ? t.thumbnail
+      : t.thumbnail + "&w=" + width)
+  );
+}

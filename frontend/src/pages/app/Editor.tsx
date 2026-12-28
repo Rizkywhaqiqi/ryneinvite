@@ -1,3 +1,4 @@
+import {thumbnail} from "@/features/studio/manifest";
 import { planFor,limit } from "@/features/shop/rules";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { Link, useNavigate, useParams } from "react-router-dom";
@@ -37,7 +38,7 @@ export default function Editor() {
 // Package-gated editor areas (production: backend enforces entitlements too).
 const SECTION_ENTITLEMENT: Record<string, string> = { story: "story", gift: "gift" };
 const FIELD_ENTITLEMENT: Record<string, string> = { videoUrl: "video" };
-const minTierFor = (ent: string): TierCode => TIER_ORDER.find((c) => packageByCode(c).entitlements[ent]) ?? "exclusive";
+const minTierFor = (ent: string): TierCode => TIER_ORDER.find((c) => packageByCode(c).entitlements[ent]) ?? "infinity";
 
 function EditorWorkspace({ invId, initial, title: initialTitle, slug, packageCode, paid, templateId, categoryId }: { invId: string; initial: InvitationContent; title: string; slug: string; packageCode: TierCode | null; paid: boolean; templateId: string; categoryId: string }) {
   const qc = useQueryClient();
@@ -178,7 +179,7 @@ function EditorWorkspace({ invId, initial, title: initialTitle, slug, packageCod
         </div>
       )}
       {active === "gallery" && (
-        <p className="text-xs text-muted-foreground" data-testid="editor-photo-limit">Batas galeri paket {plan.name}: <strong className="text-foreground">{photoLimit} foto</strong>{pkgCode !== "exclusive" && <> · <button type="button" className="text-olive underline underline-offset-2" onClick={() => setPkgDialog({})} data-testid="editor-photo-limit-upgrade">tambah batas</button></>}</p>
+        <p className="text-xs text-muted-foreground" data-testid="editor-photo-limit">Batas galeri paket {plan.name}: <strong className="text-foreground">{photoLimit} foto</strong>{pkgCode !== "infinity" && <> · <button type="button" className="text-olive underline underline-offset-2" onClick={() => setPkgDialog({})} data-testid="editor-photo-limit-upgrade">tambah batas</button></>}</p>
       )}
       {section?.notice && <p className="border-l-2 border-warning bg-warning/10 px-3 py-2 text-xs text-warning" data-testid="editor-section-notice">{section.notice}</p>}
       {sharing ? (
@@ -186,10 +187,10 @@ function EditorWorkspace({ invId, initial, title: initialTitle, slug, packageCod
           <p className="text-muted-foreground">Alamat undangan publik:</p>
           <code className="block truncate border border-border bg-muted px-3 py-2 font-mono text-xs">{location.origin}/u/{slug}</code>
           <CopyButton value={`${location.origin}/u/${slug}`} testId="editor-copy-url" />
-          <p className="text-xs text-muted-foreground">Tautan personal per tamu dibuat dari menu Tamu. Domain kustom tersedia untuk paket Exclusive (segera).</p>
+          <p className="text-xs text-muted-foreground">Tautan personal per tamu dibuat dari menu Tamu.</p>
         </div>
       ) : templatePanel ? (
-        <div className="space-y-4" data-testid="editor-template-panel">{item?.single&&<Button onClick={()=>setPkgDialog({})}>Beralih ke paket untuk ganti desain</Button>}
+        <div className="space-y-4" data-testid="editor-template-panel">
           <p className="text-xs text-muted-foreground">Template untuk jenis acara ini. Isi undangan tetap — hanya tampilan yang berganti.</p>
           {tpls.isLoading && <Loader2 className="h-4 w-4 animate-spin" />}
           <div className="grid grid-cols-2 gap-3">
@@ -198,15 +199,16 @@ function EditorWorkspace({ invId, initial, title: initialTitle, slug, packageCod
               const locked = !current && !canUseTemplate(pkgCode, t);
               return (
                 <div key={t.id} data-testid={`editor-template-${t.slug}`} className={cn("border p-1.5", current ? "border-olive" : "border-border")}>
-                  <button type="button" disabled={current || changeTemplate.isPending||!!item?.single} onClick={() => (locked ? setPkgDialog({ target: t.tier }) : changeTemplate.mutate(t))}
+                  <button type="button" disabled={current || changeTemplate.isPending} onClick={() => (locked ? setPkgDialog({ target: t.tier }) : changeTemplate.mutate(t))}
                     data-testid={locked ? `editor-template-locked-${t.slug}` : `editor-template-pick-${t.slug}`} className="block w-full text-left disabled:cursor-default">
                     <div className="relative">
-                      <img src={`${t.thumbnail}&w=240`} alt="" className={cn("aspect-[4/3] w-full object-cover", locked && "brightness-[0.82] saturate-[0.7]")} loading="lazy" />
+                      <img src={thumbnail(t,240)} alt="" className={cn("aspect-[4/3] w-full object-cover", locked && "brightness-[0.82] saturate-[0.7]")} loading="lazy" />
                       <span className="absolute top-1 left-1"><TierBadge tier={t.tier} locked={locked} /></span>
                     </div>
                     <p className="mt-1.5 truncate text-xs font-medium">{t.name}</p>
                     <p className="text-[0.65rem] text-muted-foreground">{current ? "Dipakai sekarang" : locked ? `Naik ke ${TIER_LABEL[t.tier]}` : "Gunakan"}</p>
                   </button>
+                  <Link className="text-xs underline" target="_blank" rel="noopener" to={"/preview/"+t.slug}>Pratinjau</Link>
                 </div>
               );
             })}
@@ -246,7 +248,7 @@ function EditorWorkspace({ invId, initial, title: initialTitle, slug, packageCod
           <Input value={title} onChange={(e) => setTitle(e.target.value)} onBlur={() => title !== initialTitle && rename.mutate()} aria-label="Nama undangan" className="h-8 max-w-[11rem] border-transparent bg-transparent font-medium shadow-none hover:border-border sm:max-w-xs" data-testid="editor-title-input" />
           {isDesktop && SaveIndicator}
           <button type="button" onClick={() => setPkgDialog({})} className="hidden items-center gap-1.5 text-xs text-muted-foreground hover:text-foreground sm:flex" data-testid="editor-package-btn" title={paid ? "Naik paket" : "Ganti paket"}>
-            {item?.single?"Satuan":<TierBadge tier={pkgCode} testId="editor-package-tier" />}{pkgCode !== "exclusive" && <span className="underline underline-offset-2">{paid ? "Naik paket" : "Ganti"}</span>}
+            {<TierBadge tier={pkgCode} testId="editor-package-tier" />}{pkgCode !== "infinity" && <span className="underline underline-offset-2">{paid ? "Naik paket" : "Ganti"}</span>}
           </button>
           <div className="ml-auto flex items-center gap-1">
             <Button size="icon-sm" variant="ghost" onClick={undo} disabled={!past.length} aria-label="Urungkan" data-testid="editor-undo"><Undo2 className="h-4 w-4" /></Button>

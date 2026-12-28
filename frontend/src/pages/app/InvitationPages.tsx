@@ -127,8 +127,8 @@ function List({
               <StatusBadge status={i.status} />
               <h2 className="font-heading text-xl">{i.title}</h2>
               <p className="text-sm text-muted-foreground">
-                {i.single?"Satuan · ":""}{i.templateName} · {formatDate(i.updatedAt)}
-                {i.expiresAt&&<span className="mt-1 block">Aktif sampai {formatDate(i.expiresAt)}{Date.parse(i.expiresAt)-Date.now()<30*86400000?" · Periksa perpanjangan":""}</span>}
+                {i.templateName} · {formatDate(i.updatedAt)}
+                {i.expiresAt&&<span className="mt-1 block">Aktif sampai {formatDate(i.expiresAt)}{Date.parse(i.expiresAt)-Date.now()<30*86400000?" · Simpan arsip":""}</span>}
               </p>
             </Link>
           ))}
@@ -169,8 +169,8 @@ export function InvitationOverview() {
         <section className="space-y-5 rounded-xl border bg-card p-6">
           <div className="flex flex-wrap items-center gap-3">
             <StatusBadge status={i.status} />
-            {i.single?"Satuan":i.packageCode && <TierBadge tier={i.packageCode} />}
-            {(i.single||!i.paid || i.packageCode !== "exclusive") && (
+            {i.packageCode && <TierBadge tier={i.packageCode} />}
+            {(!i.paid || i.packageCode !== "infinity") && (
               <Button variant="outline" onClick={() => setOpen(true)}>
                 {i.paid ? "Naik paket" : "Ganti paket"}
               </Button>
@@ -250,6 +250,7 @@ export function PublishPage() {
         return (
           <section className="space-y-4 rounded-xl border bg-card p-6">
             <StatusBadge status={i.status} />
+            <p className="text-sm">{i.expiresAt?"Masa aktif berakhir "+formatDate(i.expiresAt):"Masa aktif 180 hari dimulai saat pertama kali diterbitkan."}</p>
             {live ? (
               <PublicLink inv={i} />
             ) : (
@@ -257,7 +258,7 @@ export function PublishPage() {
             )}
             {i.paid ? (
               <Button
-                disabled={change.isPending}
+                disabled={change.isPending||i.status==="expired"}
                 onClick={() => {
                   if (window.confirm(action + " undangan " + i.title + "?"))
                     change.mutate(i);

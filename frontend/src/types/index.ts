@@ -39,11 +39,19 @@ export interface Category {
 
 export interface PackagePlan {
   id: string;
-  code: "basic" | "premium" | "exclusive";
+  code: "essential" | "alive" | "story" | "beyond" | "infinity";
   name: string;
-  price: number; // IDR regular price
-  referralPrice: number; // restricted — never shown publicly
-  activePeriodMonths: number;
+  price: number;
+  regularPrice: number;
+  launchPrice: number;
+  launchEnd: string;
+  revision: number;
+  commission:number;
+  voucherCap:number;
+  hpp:number;
+  tagline: string;
+  experience: string;
+  qrLimit: number;
   photoLimit: number;
   storageMb: number;
   features: string[];
@@ -54,6 +62,8 @@ export interface PackagePlan {
 }
 
 export interface Template {
+  series?:string;
+  manifest?:import("@/features/studio/manifest").Manifest;
   id: string;
   slug: string;
   name: string;
@@ -146,7 +156,7 @@ export interface InvitationContent {
   };
   contact: { enabled: boolean; phone: string; email: string };
   closing: { message: string };
-  theme: { palette: string; fontHeading: string; fontBody: string; accent: string };
+  theme: { master?:Template["tier"]; motion?:"soft"|"full"; asset?:string; palette: string; fontHeading: string; fontBody: string; accent: string };
   sectionsOrder: string[];
   hiddenSections: string[];
 }
@@ -160,7 +170,8 @@ export type InvitationStatus =
   | "archived";
 
 export interface Invitation {
- single?:boolean
+  qrBonus?: number;
+  firstPublishedAt?: string;
  basePaid?:number
  terms?:PackagePlan
  extras?:import("@/features/shop/rules").Extra[]
@@ -237,7 +248,6 @@ export type OrderStatus =
 export type OrderKind = "new" | "upgrade";
 
 export interface Order {
- single?:boolean
  terms?:PackagePlan
  extras?:import("@/features/shop/rules").Extra[]
  extraCost?:number
