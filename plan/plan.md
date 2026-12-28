@@ -10,6 +10,8 @@ Status: rencana pengembangan, bukan klaim implementasi. Frontend React/TypeScrip
 
 ## Progres frontend sebelum integrasi backend
 
+- [x] [Studio v4](../docs/template-system/v4/Panduan-Studio-v4.md) di browser demo dengan lima master, impor dan ekspor JSON serta ZIP, pengaturan latar per bagian, draf dan riwayat versi.
+
 - [x] Satu editor untuk lima paket, dua jenis tampilan, pengaturan permainan di Studio dan menu informasi langsung.
 - [x] Penyimpanan draf, pergantian desain, versi terbit, akses tamu dan kuota pesanan lama diuji di browser demo.
 - [x] Dokumentasi [kontrak layanan](../frontend/API_CONTRACT.md) dan [contoh manifest permainan](../docs/template-system/game.json).

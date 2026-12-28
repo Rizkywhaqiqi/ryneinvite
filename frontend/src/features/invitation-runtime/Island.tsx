@@ -1,3 +1,4 @@
+import { MapArt } from "./Scenery";
 import { useState } from "react";
 import { artwork } from "../studio/manifest";
 import { Star } from "lucide-react-upstream";
@@ -33,18 +34,28 @@ export default function Island({
       <p className="mb-4 text-sm">
         Ketuk bintang untuk membuka bagian undangan.
       </p>
-      <div className="relative isolate aspect-[5/4] min-h-60 overflow-hidden rounded-t-full bg-[#35213c] text-white">
-        <img
-          alt=""
-          className="absolute inset-0 -z-10 h-full w-full object-cover opacity-70"
-          src={
-            content.cover.image ||
-            artwork(content.theme.asset) ||
-            (content.organizer.mode === "couple"
-              ? "/covers/telaga.svg"
-              : "/covers/angkasa.svg")
-          }
-        />
+      <div
+        className={
+          content.theme.scene
+            ? "relative isolate aspect-square overflow-hidden rounded-xl text-white"
+            : "relative isolate aspect-[5/4] min-h-60 overflow-hidden rounded-t-full bg-[#35213c] text-white"
+        }
+      >
+        {content.theme.scene ? (
+          <MapArt content={content} />
+        ) : (
+          <img
+            alt=""
+            className="absolute inset-0 -z-10 h-full w-full object-cover opacity-70"
+            src={
+              content.cover.image ||
+              artwork(content.theme.asset) ||
+              (content.organizer.mode === "couple"
+                ? "/covers/telaga.svg"
+                : "/covers/angkasa.svg")
+            }
+          />
+        )}
         <svg
           aria-hidden="true"
           className="absolute inset-0 h-full w-full"

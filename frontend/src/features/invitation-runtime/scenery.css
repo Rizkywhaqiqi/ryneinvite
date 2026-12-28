@@ -1,0 +1,358 @@
+[data-scene] {
+  container-type: inline-size;
+}
+[data-scene] .ry-backdrop,
+[data-scene] .ry-header {
+  background: #191614;
+  display: grid;
+  place-items: center;
+  overflow: auto;
+}
+.ry-poster {
+  position: relative;
+  isolation: isolate;
+  width: 100%;
+  max-width: 540px;
+  display: grid;
+  place-items: center;
+  min-height: clamp(590px, 92svh, 1040px);
+  padding: 120px 12% 150px;
+  color: white;
+  text-align: center;
+  overflow: hidden;
+  container-type: inline-size;
+}
+.ry-backdrop .ry-closed {
+  min-height: max(590px, 100%);
+  padding-inline: 18px;
+}
+.ry-header .ry-inside {
+  padding-inline: 18px;
+  min-height: clamp(500px, 82svh, 980px);
+}
+.ry-plane,
+.ry-lights,
+.ry-map-art,
+.ry-surface > img,
+.ry-surface > span,
+.ry-plane > span,
+.ry-map-art > span {
+  pointer-events: none;
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+.ry-plane,
+.ry-lights,
+.ry-map-art {
+  z-index: -1;
+  overflow: hidden;
+}
+.ry-plane img,
+.ry-map-art img,
+.ry-surface > img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+.ry-plane img {
+  object-fit: fill;
+}
+.ry-photo .ry-plane img,
+.ry-game .ry-plane img {
+  object-fit: cover;
+}
+.ry-plane > span,
+.ry-surface > span,
+.ry-map-art > span {
+  background: linear-gradient(
+    115deg,
+    transparent 15%,
+    white 34%,
+    transparent 60%
+  );
+}
+.ry-letter {
+  width: 100%;
+  max-width: 86%;
+  text-shadow: 0 2px 12px #19112e;
+  font-size: 14px;
+  overflow-wrap: anywhere;
+}
+.ry-letter > p:first-child {
+  font-size: 10px;
+  letter-spacing: 0.35em;
+  text-transform: uppercase;
+  font-weight: 600;
+}
+.ry-letter h1 {
+  font: italic 500 calc(clamp(2rem, 12cqw, 4rem) * var(--ry-title))/1.09
+    var(--font-heading);
+  text-wrap: balance;
+  margin: 16px auto;
+  letter-spacing: -0.035em;
+}
+.ry-guest {
+  font-size: 12px;
+  margin: 24px 0 16px;
+}
+.ry-guest strong {
+  display: block;
+  font: 500 21px/1.4 var(--font-heading);
+  margin-top: 4px;
+}
+.ry-letter button {
+  padding: 14px 24px;
+  background: #fffbec;
+  color: #251c18;
+  border-radius: 99px;
+  font-size: 12px;
+  font-weight: 600;
+  letter-spacing: 0.05em;
+  cursor: pointer;
+  text-shadow: none;
+}
+.ry-letter button:hover {
+  box-shadow: 0 0 0 4px #ffffff66;
+}
+.ry-line {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  gap: 8px;
+  margin: 18px auto;
+  width: 94px;
+}
+.ry-line:before,
+.ry-line:after {
+  content: "";
+  height: 1px;
+  background: currentColor;
+  opacity: 0.65;
+  flex: 1;
+}
+.ry-line i {
+  width: 6px;
+  height: 6px;
+  transform: rotate(45deg);
+  background: currentColor;
+}
+[data-scene="ivory"] :is(.ry-backdrop, .ry-header) {
+  background: #e6dbbe;
+}
+[data-scene="ivory"] .ry-letter {
+  color: #44381d;
+  text-shadow: none;
+}
+[data-scene="ivory"] .ry-letter button {
+  background: #423b26;
+  color: #fff7e4;
+  border-radius: 2px;
+}
+[data-scene="ivory"] .ry-poster:after {
+  content: "";
+  position: absolute;
+  inset: 14px;
+  border: 1px solid #947d4f99;
+  pointer-events: none;
+}
+[data-scene="pawiwahan"] .ry-letter {
+  max-width: 66%;
+  color: #ffe1a6;
+}
+[data-scene="pawiwahan"] .ry-letter h1 {
+  font-size: calc(clamp(1.9rem, 10cqw, 3.5rem) * var(--ry-title));
+}
+[data-scene="pawiwahan"] .ry-letter button {
+  background: linear-gradient(100deg, #d09b53, #ffe5ad, #d09b53);
+  border-radius: 3px;
+}
+[data-scene="aurora"] :is(.ry-backdrop, .ry-header) {
+  background: #10182f;
+}
+[data-scene="aurora"].inv-theme-royal {
+  --inv-bg: #101b34;
+  --inv-soft: #182746;
+  --inv-fg: #f3f6ff;
+}
+.ry-photo .ry-letter,
+.ry-game .ry-letter {
+  padding: 28px 15px;
+  border-radius: 18px;
+  background: #141124c9;
+  color: #fff;
+  text-shadow: none;
+  backdrop-filter: blur(5px);
+}
+[data-scene="ivory"] .ry-photo .ry-letter {
+  background: #fff6e1e6;
+}
+[data-scene="pawiwahan"] .ry-photo .ry-letter {
+  max-width: 90%;
+}
+.ry-game.ry-inside {
+  min-height: 190px;
+  padding-block: 24px;
+  max-width: none;
+}
+.ry-game.ry-inside .ry-letter {
+  padding: 10px;
+  background: none;
+  backdrop-filter: none;
+  text-shadow: 0 1px 5px black;
+}
+.ry-game.ry-inside .ry-plane:after,
+.ry-closed:not(.ry-game) .ry-plane:after {
+  position: absolute;
+  inset: 0;
+  content: "";
+  background: #150d29a8;
+}
+.ry-closed:not(.ry-game) .ry-plane:after {
+  background: linear-gradient(transparent 22%, #100d1e60 52%, transparent 75%);
+}
+[data-scene="ivory"] .ry-closed .ry-plane:after {
+  background: linear-gradient(transparent 20%, #fff3dec2 56%, transparent 82%);
+}
+.ry-game.ry-inside .ry-letter h1 {
+  font-size: calc(2rem * var(--ry-title));
+}
+[data-scene="pixel"] .ry-letter {
+  border-radius: 0;
+  font-family: monospace;
+}
+[data-scene="pixel"] .ry-closed .ry-letter {
+  border: 3px double #ffdcb4;
+  box-shadow: 5px 5px #1d1326;
+}
+[data-scene="pixel"] .ry-letter button {
+  border-radius: 0;
+  box-shadow: 4px 4px #dc865b;
+  font-family: monospace;
+}
+[data-scene="little"] .ry-closed .ry-letter {
+  color: #254e43;
+  background: #fffdf0ea;
+  border: 3px solid white;
+  border-radius: 38px;
+}
+[data-scene="little"] .ry-letter button {
+  background: #315d50;
+  color: white;
+}
+.ry-lights i {
+  position: absolute;
+  width: 3px;
+  height: 3px;
+  background: #fff0cc;
+  box-shadow: 0 0 9px 2px #ffbd60;
+  border-radius: 50%;
+}
+.ry-map-art {
+  z-index: 0;
+}
+.ry-surface {
+  isolation: isolate;
+  position: relative;
+  overflow: hidden;
+}
+.ry-surface > img,
+.ry-surface > span {
+  z-index: -1;
+  object-fit: cover;
+}
+.ry-surface > section {
+  background: color-mix(in srgb, var(--inv-bg) 84%, transparent) !important;
+}
+@media (prefers-reduced-motion: no-preference) {
+  [data-scene][data-motion="full"] .ry-lights i {
+    animation: ry-float 6s infinite alternate ease-in-out;
+  }
+  [data-scene][data-motion="full"] .ry-letter {
+    animation: ryne-enter 0.8s both;
+  }
+  [data-scene="pawiwahan"][data-motion="full"] .ry-inside .ry-plane {
+    animation: ry-gate 1.15s ease-out both;
+  }
+  @supports (animation-timeline: view()) {
+    [data-scene]:not([data-scene="ivory"])[data-motion="full"]
+      .ry-inside:not(.ry-game)
+      .ry-plane
+      img {
+      animation: ry-far linear both;
+      animation-timeline: view();
+      animation-range: exit 0% exit 100%;
+    }
+    [data-scene][data-motion="full"] .ry-inside .ry-lights {
+      animation: ry-near linear both;
+      animation-timeline: view();
+    }
+  }
+}
+@keyframes ry-float {
+  to {
+    translate: 12px -52px;
+    opacity: 0.1;
+  }
+}
+@keyframes ry-gate {
+  from {
+    transform: scale(1.24);
+    opacity: 0.3;
+  }
+}
+@keyframes ry-far {
+  to {
+    transform: translateY(16%) scale(1.32);
+  }
+}
+@keyframes ry-near {
+  to {
+    transform: scale(1.45) translateY(-28%);
+  }
+}
+[data-scene] .inv-body h2:after {
+  content: "";
+  display: block;
+  width: 36px;
+  height: 1px;
+  margin: 16px auto 0;
+  background: currentColor;
+  opacity: 0.45;
+}
+[data-scene="ivory"] .inv-body h2 {
+  font-style: italic;
+  letter-spacing: -0.025em;
+}
+[data-scene="pawiwahan"] .inv-body h2:after {
+  width: 12px;
+  height: 12px;
+  transform: rotate(45deg);
+  outline: 1px solid;
+  outline-offset: 3px;
+}
+[data-scene="aurora"] .inv-body h2:after {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  box-shadow: 0 0 16px 2px currentColor;
+}
+[data-scene="pixel"] .inv-body nav button,
+[data-scene="pixel"] .inv-body h2 {
+  font-family: monospace;
+  border-radius: 3px;
+}
+[data-scene="pixel"] .inv-body button[aria-label^="Bintang"] > span {
+  border-radius: 3px;
+  box-shadow: 3px 3px #251031;
+}
+[data-scene="little"] .inv-body section :is(button, a, input, textarea) {
+  border-radius: 1rem;
+}
+[data-scene="little"] [data-testid="garden"] button {
+  box-shadow: 0 3px 0 #193b2733;
+}
+[data-scene="little"] [data-testid="garden"] svg.travel {
+  filter: drop-shadow(0 2px 3px #161a1d55);
+}

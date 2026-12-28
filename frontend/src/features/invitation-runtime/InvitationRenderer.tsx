@@ -1,3 +1,4 @@
+import {InvitationArt, Surface} from "./Scenery";
 import {fmtDate,zone} from "./time";
 import {useSong} from "../media/songs";
 // Isolated invitation runtime. Independent of the dashboard theme/layout and never imports
@@ -431,7 +432,7 @@ export default function InvitationRenderer({ content: source, guestName, mode, i
   const palette = PALETTES[content.theme.palette] ?? PALETTES.sage;
   const style = { "--font-heading":font(t.fontHeading), fontFamily:font(t.fontBody), "--inv-accent": content.theme.accent, background: "var(--inv-bg)", color: "var(--inv-fg)" } as React.CSSProperties;
 
-  const render = (key: Destination) => {
+  const renderSection = (key: Destination) => {
     switch (key) {
       case "guestbook": return <Guestbook key={key} mode={mode} invitationId={invitationId} slug={slug} />;
       case "opening": return <Opening key={key} greeting={content.opening.greeting} quote={content.opening.quote} />;
@@ -463,9 +464,13 @@ export default function InvitationRenderer({ content: source, guestName, mode, i
     }
   };
 
+  const render=(key:Destination)=><Surface key={key} section={key} content={content}>{renderSection(key)}</Surface>;
   return (
-    <div data-family={familyFor(master)} data-master={master} data-motion={content.theme.motion} data-testid="invitation-runtime" className={`${palette} relative min-h-full break-words ${compact&&!opened?"h-full overflow-hidden":""}`} style={style}>
-      {!opened && (
+    <div data-scene={t.scene} data-family={familyFor(master)} data-master={master} data-motion={content.theme.motion} data-testid="invitation-runtime" className={`${palette} relative min-h-full break-words ${compact&&!opened?"h-full overflow-hidden":""}`} style={style}>
+      {t.scene?<>{!opened&&<div data-testid="inv-cover" className={`ry-backdrop ${compact?"absolute":"fixed"} inset-0 z-30`}>
+  <InvitationArt content={content} guest={guestName} open={()=>setOpened(true)}/></div>}
+  {opened&&<header className="ry-header"><InvitationArt content={content}/></header>}</>:<>
+  {!opened && (
         <div data-testid="inv-cover" className={`${compact ? "absolute" : "fixed"} inset-0 z-30 flex flex-col items-center overflow-y-auto bg-[#29463c] text-center text-white`}>
           {art && <img style={photoStyle} src={art} alt="" className="absolute inset-0 h-full w-full object-cover" fetchPriority="high" />}
           <div className="pointer-events-none absolute inset-0" style={{opacity:(t.glare??0)/100,background:"linear-gradient(115deg,transparent 12%,white 34%,transparent 55%)"}}/>
@@ -494,7 +499,7 @@ export default function InvitationRenderer({ content: source, guestName, mode, i
           <h1 style={titleStyle} data-testid="inv-title" className="mt-4 font-heading text-4xl leading-tight sm:text-5xl">{content.cover.title}</h1>
           <p className="mt-4 text-sm opacity-85">{content.cover.subtitle}</p>
         </div>
-      </header>
+      </header></>}
       {opened&&mode==="live"&&guestToken&&!!seats&&(
         <SceneBoundary fallback={<p role="alert" className="p-4 text-center">QR belum bisa ditampilkan. Muat ulang atau hubungi penerima tamu.</p>}>
           <Suspense fallback={<p role="status">Menyiapkan QR…</p>}><GuestPass seats={seats} token={guestToken}/></Suspense>

@@ -1,0 +1,38 @@
+{
+  "schema": 4,
+  "name": "Little World",
+  "master": "infinity",
+  "palette": "sage",
+  "accent": "#356551",
+  "category": "cat-wedding",
+  "motion": "full",
+  "asset": "",
+  "scene": "little",
+  "titleScale": 100,
+  "layers": {
+    "cover": {
+      "asset": "",
+      "blur": 0,
+      "glare": 0,
+      "focus": 50,
+      "zoom": 100
+    },
+    "opening": {
+      "asset": "",
+      "blur": 4,
+      "glare": 15,
+      "focus": 25,
+      "zoom": 100
+    },
+    "closing": {
+      "asset": "",
+      "blur": 2,
+      "glare": 12,
+      "focus": 90,
+      "zoom": 100
+    }
+  },
+  "family": "game",
+  "worldTitle": "Pulau Melati",
+  "start": "schedule"
+}

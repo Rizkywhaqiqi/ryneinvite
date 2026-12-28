@@ -90,6 +90,8 @@ export const invitationService = {
     const masterTheme = tpl.defaultContent.theme;
     content.theme.master = tpl.tier;
     content.theme.asset = masterTheme?.asset;
+    content.theme.scene = masterTheme?.scene;
+    content.theme.layers = structuredClone(masterTheme?.layers);
     content.theme.motion = masterTheme?.motion;
     content.theme.worldTitle = masterTheme?.worldTitle;
     content.theme.start = masterTheme?.start;
@@ -165,6 +167,9 @@ export const invitationService = {
     if (
       content.theme.master !== inv.content.theme.master ||
       content.theme.asset !== inv.content.theme.asset ||
+      content.theme.scene !== inv.content.theme.scene ||
+      JSON.stringify(content.theme.layers) !==
+        JSON.stringify(inv.content.theme.layers) ||
       content.theme.worldTitle !== inv.content.theme.worldTitle ||
       content.theme.start !== inv.content.theme.start ||
       content.theme.motion !== inv.content.theme.motion
@@ -225,6 +230,7 @@ export const invitationService = {
           title: "",
         };
         inv.content.theme = { ...inv.content.theme, blur: 0, glare: 0 };
+        delete inv.content.backgrounds;
       }
     }
     if (templateChanged && inv.status === "published") {

@@ -1,3 +1,4 @@
+import {CustomerBackground} from "@/features/studio/LayerControls";
 import { useSession } from "@/hooks/useSession";
 import {adjustments} from "@/features/invitations/design";
 import {familyFor,thumbnail} from "@/features/studio/manifest";
@@ -260,6 +261,7 @@ function EditorWorkspace({ blocked, invId, initial, title: initialTitle, slug, p
               return <label key={key} className="block text-sm">{label} · {value}{key==="blur"?" px":"%"}<input className="block w-full accent-olive" type="range" min={min} max={max} value={value} onChange={e=>onChange("theme."+key,e.target.valueAsNumber)}/></label>
             })}
           </>}
+          {section && pkgCode!=="essential" && <CustomerBackground content={content} section={section.id} onChange={onChange}/>}
           {section?.fields.map((f) => {
             if(f.path==="music.title")return null;
             if(f.type==="audio")return <SongPicker key={invId} allow={pkgCode!=="essential"} music={content.music} change={m=>onChange("music",m)}/>;

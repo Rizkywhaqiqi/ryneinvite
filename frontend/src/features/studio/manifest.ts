@@ -1,8 +1,19 @@
 import type { Template, InvitationContent } from "@/types";
 import { PACKAGES, CATEGORIES } from "@/config/site";
 
+import {
+  scenes,
+  backdrop,
+  slots,
+  isLayer,
+  type Layers,
+  type Scene,
+} from "./models";
 export type Manifest = {
-  schema: 1 | 2 | 3;
+  schema: 1 | 2 | 3 | 4;
+  scene?: Scene;
+  layers?: Layers;
+  titleScale?: number;
   worldTitle?: string;
   start?: InvitationContent["theme"]["start"];
   family?: "cinematic" | "game";
@@ -33,23 +44,60 @@ export function artwork(id?: string) {
 }
 export const familyFor = (master: Manifest["master"]) =>
   master === "beyond" || master === "infinity" ? "game" : "cinematic";
-export function validate(m: Manifest) {
+export function validate(
+  m: Manifest,
+  available: (id: string) => unknown = artwork,
+) {
+  if (m?.schema === 4) {
+    if (!Object.hasOwn(scenes, m.master) || scenes[m.master] !== m.scene)
+      throw Error("Model tidak cocok dengan paket minimum.");
+    if (
+      !m.layers ||
+      Array.isArray(m.layers) ||
+      !m.layers.cover ||
+      typeof m.titleScale !== "number" ||
+      !Number.isInteger(m.titleScale) ||
+      m.titleScale < 80 ||
+      m.titleScale > 120
+    )
+      throw Error("Periksa lapisan sampul dan ukuran judul (80–120%).");
+    for (const [key, v] of Object.entries(m.layers)) {
+      if (
+        !Object.hasOwn(slots, key) ||
+        !isLayer(v) ||
+        (key === "map" && m.family !== "game") ||
+        (key === "cover" && v.asset) ||
+        (v.asset && !available(v.asset))
+      )
+        throw Error(
+          "Latar atau aset bagian " + key.slice(0, 30) + " tidak valid.",
+        );
+      if (m.master === "essential" && (key !== "cover" || v.blur || v.glare))
+        throw Error("Latar per bagian, efek buram dan kilau mulai Alive.");
+    }
+  }
+  const game = m?.schema === 3 || (m?.schema === 4 && m.family === "game");
+
   if (
     !m ||
     Object.keys(m).sort().join() !==
       [
         ...Object.keys(starter),
-        ...(m.schema === 3 ? ["worldTitle", "start"] : []),
+        ...(m.schema === 4 ? ["scene", "layers", "titleScale"] : []),
+        ...(game ? ["worldTitle", "start"] : []),
       ]
         .filter((k) => m.schema !== 1 || k !== "family")
         .sort()
         .join() ||
     Object.entries(m).some(
-      ([k, v]) => k !== "schema" && typeof v !== "string",
+      ([k, v]) =>
+        k !== "schema" &&
+        !(m.schema === 4 && ["layers", "titleScale"].includes(k)) &&
+        typeof v !== "string",
     ) ||
-    ![1, 2, 3].includes(m.schema) ||
+    ![1, 2, 3, 4].includes(m.schema) ||
     (m.schema !== 1 && m.family !== familyFor(m.master)) ||
-    (m.schema === 3 &&
+    (game &&
       (m.family !== "game" ||
         !m.worldTitle ||
         !/^[\p{L}\p{N} .&'-]{3,40}$/u.test(m.worldTitle.trim()) ||
@@ -62,7 +110,7 @@ export function validate(m: Manifest) {
     !/^#[a-f\d]{6}$/i.test(m.accent) ||
     !["soft", "full"].includes(m.motion) ||
     typeof m.asset !== "string" ||
-    (m.asset && !artwork(m.asset))
+    (m.asset && (!/^[a-f0-9]{64}$/.test(m.asset) || !available(m.asset)))
   )
     throw Error(
       "Periksa nama (3–48 karakter), master, kategori, warna, gerak, aset lokal dan pilihan permainan.",
@@ -79,7 +127,16 @@ export function variation(m: Manifest, version: number): Template {
     master: m.master,
     motion: m.motion,
     asset: m.asset,
-    ...(m.schema === 3
+    ...(m.schema === 4
+      ? {
+          ...m.layers!.cover,
+          asset: m.asset,
+          scene: m.scene,
+          titleScale: m.titleScale,
+          layers: structuredClone(m.layers),
+        }
+      : {}),
+    ...(m.worldTitle
       ? { worldTitle: m.worldTitle?.trim(), start: m.start }
       : {}),
   };
@@ -90,14 +147,21 @@ export function variation(m: Manifest, version: number): Template {
     name: m.name,
     version: String(version),
     categoryIds: [m.category],
-    thumbnail: CATEGORIES.find((c) => c.id === m.category)!.thumbnail,
+    thumbnail: m.scene
+      ? backdrop(m.scene)
+      : CATEGORIES.find((c) => c.id === m.category)!.thumbnail,
     style: "Modern",
     palette: [m.accent],
     tier: m.master,
     featured: false,
     isNew: true,
     status: "published",
-    capabilities: ["rsvp", "music", "guestbook"],
+    capabilities: [
+      "rsvp",
+      "music",
+      "guestbook",
+      ...(m.master === "essential" ? [] : ["story", "gift", "video"]),
+    ],
     themeId: m.palette,
     defaultContent: { theme },
     createdAt: new Date().toISOString(),
@@ -146,6 +210,7 @@ export async function upload(file: File) {
 }
 
 export function coverFor(t: Template, categoryId?: string) {
+  if (t.manifest?.scene) return t.thumbnail;
   if (categoryId && t.categoryIds.includes("cat-wedding")) {
     if (["cat-khitanan", "cat-birthday"].includes(categoryId)) {
       const birthday = categoryId === "cat-birthday";

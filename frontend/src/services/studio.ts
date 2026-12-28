@@ -1,3 +1,4 @@
+import { masters } from "@/features/studio/library";
 import type { Template } from "@/types";
 import {
   starter,
@@ -20,11 +21,39 @@ function saveVersions(templates: Template[]) {
 }
 
 export const studioService = {
-  draft(): Manifest {
-    return read("studio-draft", starter);
+  drafts() {
+    return read<{ m: Manifest; series: string }[]>("studio-shelf", []);
   },
-  saveDraft(m: Manifest) {
-    write("studio-draft", validate(m));
+  draft(): Manifest {
+    const first = studioService.drafts()[0];
+    try {
+      return validate(first?.m ?? read("studio-draft", masters[0]));
+    } catch {
+      return starter;
+    }
+  },
+  series() {
+    const first = studioService.drafts()[0];
+    if (
+      first?.series &&
+      db.templates.some(
+        (t) => t.series === first.series && t.tier === first.m.master,
+      )
+    ) {
+      try {
+        validate(first.m);
+        return first.series;
+      } catch {
+        return "";
+      }
+    }
+    return "";
+  },
+  saveDraft(m: Manifest, series = "") {
+    const rest = studioService
+      .drafts()
+      .filter((d) => d.series !== series || d.m.name !== m.name);
+    write("studio-shelf", [{ m: validate(m), series }, ...rest].slice(0, 30));
   },
   assets() {
     return Object.keys(localStorage)
@@ -39,6 +68,13 @@ export const studioService = {
   async publish(m: Manifest, series?: string) {
     const version = db.meta.nextId;
     const next = variation(m, version);
+    if (
+      series &&
+      db.templates.some((t) => t.series === series && t.tier !== m.master)
+    )
+      throw Error(
+        "Paket minimum seri tidak boleh berubah. Duplikasi desain untuk mengganti paket.",
+      );
     if (series && !db.templates.some((t) => t.series === series && t.manifest))
       throw Error("Seri desain tidak ditemukan.");
     next.series = series || next.id;

@@ -1,3 +1,4 @@
+import { scenes } from "@/features/studio/models";
 import {
   canUseTemplate,
   canUseTier,
@@ -13,6 +14,11 @@ export function fitsDesign(
   code: TierCode = effectivePackage(inv.packageCode),
 ) {
   const master = inv.content.theme.master;
+  if (
+    inv.content.theme.scene &&
+    (!master || scenes[master] !== inv.content.theme.scene)
+  )
+    return false;
   const grant = inv.designGrant;
   if (
     inv.paid &&
@@ -63,6 +69,7 @@ function readingCopy(
       image !== template.thumbnail);
   return {
     ...content,
+    backgrounds: undefined,
     cover: { ...content.cover, image: personal ? image : "" },
     theme: {
       master: "essential",
@@ -83,6 +90,9 @@ export function publicContent(inv: Invitation) {
     : !(inv.liveContent && inv.revised);
   const allowed =
     canUseTier(code, live.theme.master ?? "essential") &&
+    (!live.theme.scene ||
+      (!!live.theme.master &&
+        scenes[live.theme.master] === live.theme.scene)) &&
     (!sameDesign || fitsDesign(inv, code));
   if (allowed) return live;
   return readingCopy(

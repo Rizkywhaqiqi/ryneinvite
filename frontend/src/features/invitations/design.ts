@@ -1,5 +1,7 @@
 import type { InvitationContent, Template } from "@/types";
 
+import { destinations } from "../invitation-runtime/sections";
+import { isLayer } from "../studio/models";
 export const adjustments = [
   ["titleScale", "Ukuran judul", 80, 120, 100],
   ["zoom", "Perbesar foto", 100, 200, 100],
@@ -13,6 +15,24 @@ export function checkPersonalization(
   plan: Template["tier"],
   previous?: InvitationContent,
 ) {
+  for (const [key, layer] of Object.entries(c.backgrounds ?? {})) {
+    if (plan === "essential")
+      throw Error("Latar tiap bagian tersedia mulai Alive.");
+    if (
+      !Object.hasOwn(destinations, key) ||
+      !layer ||
+      !(
+        layer.source === "cover" ||
+        (Number.isInteger(layer.source) &&
+          layer.source >= 0 &&
+          layer.source < 20)
+      )
+    )
+      throw Error("Periksa sumber latar.");
+    const { source: _, ...props } = layer;
+    if (!isLayer({ asset: "", ...props }))
+      throw Error("Periksa pengaturan latar.");
+  }
   for (const [key, label, min, max] of adjustments) {
     const v = c.theme[key];
     if (v === undefined) continue;

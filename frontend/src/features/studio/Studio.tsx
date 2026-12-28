@@ -1,17 +1,15 @@
 import { familyFor } from "./manifest";
-import { useState } from "react";
+import { useState, useRef } from "react";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { CATEGORIES, PACKAGES } from "@/config/site";
 import { studioService } from "@/services/studio";
-import { demoContentFor } from "@/features/invitation-runtime/demo";
-import InvitationRenderer from "@/features/invitation-runtime/InvitationRenderer";
-import {
-  artwork,
-  upload,
-  validate,
-  variation,
-  type Manifest,
-} from "./manifest";
+import { Preview } from "./Preview";
+import { masters } from "./library";
+import { slots, backdrop, emptyLayer, type Layers, type Layer } from "./models";
+import { LayerControls } from "./LayerControls";
+import { TIER_LABEL } from "../packages/tiers";
+import { importPack, exportPack } from "./pack";
+import { artwork, upload, validate, type Manifest } from "./manifest";
 
 const field = "block w-full rounded border bg-background p-2 mt-1";
 const button = "rounded border px-3 py-2 hover:bg-muted";
@@ -21,7 +19,63 @@ export default function Studio() {
   const [width, resize] = useState(360);
   const [message, say] = useState("");
   const [review, preview] = useState<Manifest>();
-  const [family, select] = useState("");
+  const [family, select] = useState(studioService.series);
+  const [slot, setSlot] = useState<keyof Layers>("cover");
+  const [drafts, refresh] = useState(studioService.drafts);
+  const [busy, wait] = useState(false);
+  const [cover, showCover] = useState(false);
+  const notice = useRef<HTMLParagraphElement>(null);
+  const [sample, setSample] = useState("");
+  const [guest, setGuest] = useState("");
+  const [open, setOpen] = useState(false);
+  const [undo, remember] = useState<{ m: Manifest; family: string }[]>([]);
+  const [redo, forward] = useState<typeof undo>([]);
+  const layer = m.layers?.[slot] ?? emptyLayer;
+  const v4 = m.schema === 4;
+  const selected = slot === "cover" ? m.asset : layer.asset;
+  let live: Manifest | undefined;
+  let problem = "";
+  try {
+    live = validate(m);
+  } catch (e) {
+    problem = (e as Error).message;
+  }
+  function load(next: Manifest, series = "", history = true) {
+    if (history) {
+      remember([...undo.slice(-39), { m, family }]);
+      forward([]);
+    }
+    set(next);
+    select(series);
+    preview(undefined);
+    say("");
+    setSlot("cover");
+    showCover(false);
+  }
+  function editLayer(patch: Partial<Layer>) {
+    const layers = { ...m.layers, [slot]: { ...layer, ...patch } };
+    change({ layers });
+  }
+  function setImage(asset: string) {
+    if (slot === "cover") change({ asset });
+    else editLayer({ asset });
+  }
+  async function download() {
+    const zip = await exportPack(m);
+    const a = document.createElement("a");
+    a.href = URL.createObjectURL(zip);
+    a.download = m.name.trim().replaceAll(" ", "-") + ".zip";
+    a.click();
+    setTimeout(() => URL.revokeObjectURL(a.href), 5000);
+  }
+  function receive(f: File) {
+    preview(undefined);
+    void perform(async () => {
+      const data = await importPack(f);
+      load(data);
+      say("Impor berhasil. Tinjau sebelum terbit.");
+    });
+  }
   const { data: versions = [] } = useQuery({
     queryKey: ["studio", "versions"],
     queryFn: studioService.versions,
@@ -29,15 +83,23 @@ export default function Studio() {
   const assets = studioService.assets();
   function change(patch: Partial<Manifest>) {
     const master = patch.master ?? m.master;
-    const family = familyFor(master);
+    if (v4 && patch.master) {
+      const model = masters.find((x) => x.master === master)!;
+      load(
+        { ...model, name: m.name, category: m.category, asset: m.asset },
+        family,
+      );
+      return;
+    }
+    const kind = familyFor(master);
     const next: Manifest = {
       ...m,
       ...patch,
       master,
-      family,
-      schema: family === "game" ? 3 : 2,
+      family: kind,
+      schema: v4 ? 4 : kind === "game" ? 3 : 2,
     };
-    if (family === "game") {
+    if (kind === "game") {
       const reset = patch.master !== undefined;
       next.worldTitle =
         patch.worldTitle ??
@@ -48,19 +110,33 @@ export default function Studio() {
       delete next.worldTitle;
       delete next.start;
     }
+    remember([...undo.slice(-39), { m, family }]);
+    forward([]);
     set(next);
     preview(undefined);
     say("");
   }
   async function perform(fn: () => void | Promise<void>) {
+    if (busy) return;
+    wait(true);
     try {
       await fn();
     } catch (err) {
-      say(
-        err instanceof Error
-          ? err.message
-          : "Periksa berkas atau ruang browser.",
+      preview(undefined);
+      requestAnimationFrame(() =>
+        notice.current?.scrollIntoView({ block: "nearest" }),
       );
+      say(
+        err instanceof SyntaxError
+          ? "JSON tidak valid. Periksa tanda kutip dan koma."
+          : err instanceof DOMException && err.name === "QuotaExceededError"
+            ? "Ruang browser penuh. Ekspor ZIP sebelum membersihkan penyimpanan."
+            : err instanceof Error
+              ? err.message
+              : "Periksa berkas atau ruang browser.",
+      );
+    } finally {
+      wait(false);
     }
   }
   async function publish() {
@@ -72,317 +148,547 @@ export default function Studio() {
     say("Versi " + next.version + " terbit di katalog demo.");
   }
   return (
-    <details className="my-6 rounded-xl border bg-card p-5 text-sm">
+    <details
+      onToggle={(e) => setOpen(e.currentTarget.open)}
+      className="my-6 min-w-0 rounded-xl border bg-card p-3 text-sm md:p-5"
+    >
       <summary className="cursor-pointer font-heading text-xl">
         Template Studio
       </summary>
-      <p className="my-4">
-        Buat variasi dari master, tinjau dengan data contoh, lalu terbitkan di
-        browser ini. Gunakan aset berlisensi milik Anda.
-      </p>
-      <div className="grid gap-6 xl:grid-cols-[20rem_1fr]">
-        <div className="space-y-3">
-          <label className="block">
-            Nama desain
-            <input
-              className={field}
-              value={m.name}
-              onChange={(e) => change({ name: e.target.value })}
-            />
-          </label>
-          <label className="block">
-            Master ·{" "}
-            {familyFor(m.master) === "game"
-              ? "Permainan"
-              : "Undangan sinematik"}
-            <select
-              className={field}
-              value={m.master}
-              onChange={(e) =>
-                change({ master: e.target.value as Manifest["master"] })
-              }
-            >
-              {PACKAGES.map((p) => (
-                <option value={p.code} key={p.code}>
-                  {p.name}
-                </option>
-              ))}
-            </select>
-          </label>
-          <label className="block">
-            Kategori
-            <select
-              className={field}
-              value={m.category}
-              onChange={(e) => change({ category: e.target.value })}
-            >
-              {CATEGORIES.map((c) => (
-                <option key={c.id} value={c.id}>
-                  {c.name}
-                </option>
-              ))}
-            </select>
-          </label>
-          <div className="flex gap-3">
-            <label>
-              Palet
-              <select
-                className={field}
-                value={m.palette}
-                onChange={(e) =>
-                  change({ palette: e.target.value as Manifest["palette"] })
-                }
-              >
-                {["sage", "royal", "editorial"].map((s) => (
-                  <option key={s}>{s}</option>
-                ))}
-              </select>
-            </label>
-            <label>
-              Aksen
-              <input
-                type="color"
-                className="mt-2 block"
-                value={m.accent}
-                onChange={(e) => change({ accent: e.target.value })}
-              />
-            </label>
-            <label>
-              Gerak
-              <select
-                className={field}
-                value={m.motion}
-                onChange={(e) =>
-                  change({ motion: e.target.value as Manifest["motion"] })
-                }
-              >
-                <option value="full">Penuh</option>
-                <option value="soft">Lembut</option>
-              </select>
-            </label>
-          </div>
-          {familyFor(m.master) === "game" && (
-            <fieldset className="space-y-2 rounded-lg border p-3">
-              <legend className="px-1 font-medium">Permainan</legend>
-              <label className="block">
-                Nama dunia
+      {open && (
+        <fieldset disabled={busy} className="min-w-0">
+          <div className="my-4 flex flex-wrap items-center justify-between gap-3">
+            <p className="max-w-lg text-muted-foreground">
+              Pilih desain awal atau impor satu paket. Pratinjau memakai data
+              fiktif. Draf dan katalog demo tersimpan di browser ini.
+            </p>
+            <div className="flex flex-wrap gap-2">
+              <label className={button + " cursor-pointer focus-within:ring-2"}>
+                Impor ZIP / JSON
                 <input
-                  className={field}
-                  maxLength={40}
-                  value={
-                    m.worldTitle ??
-                    (m.master === "infinity" ? "Taman Senja" : "Peta bintang")
-                  }
-                  onChange={(e) => change({ worldTitle: e.target.value })}
+                  aria-label="Impor paket"
+                  type="file"
+                  className="sr-only"
+                  accept=".zip,.json"
+                  onChange={(e) => {
+                    const f = e.target.files?.[0];
+                    if (f) receive(f);
+                    e.target.value = "";
+                  }}
                 />
               </label>
-              <label className="block">
-                Bagian awal
-                <select
-                  className={field}
-                  value={m.start ?? "schedule"}
-                  onChange={(e) =>
-                    change({ start: e.target.value as Manifest["start"] })
-                  }
-                >
-                  <option value="schedule">Jadwal dan lokasi</option>
-                  <option value="opening">Sambutan</option>
-                  <option value="gallery">Galeri</option>
-                  <option value="rsvp">Konfirmasi kehadiran</option>
-                </select>
-              </label>
-              <p className="text-xs">
-                Jika bagian ini kosong atau disembunyikan, tamu akan melihat
-                jadwal atau bagian aktif pertama.
-              </p>
-            </fieldset>
-          )}
-          <label className="block">
-            Aset sampul · JPG, PNG, WebP hingga 2 MB
-            <input
-              type="file"
-              className={field}
-              accept="image/png,image/jpeg,image/webp"
-              onChange={(e) => {
-                const f = e.target.files?.[0];
-                if (f)
-                  void perform(async () => change({ asset: await upload(f) }));
-              }}
-            />
-          </label>
-          <div className="flex flex-wrap gap-2">
-            <button className={button} onClick={() => change({ asset: "" })}>
-              Foto bawaan
-            </button>
-            {assets.map((id) => (
+              <button className={button} onClick={() => perform(download)}>
+                Ekspor ZIP
+              </button>
+            </div>
+          </div>
+          <div className="grid grid-cols-2 gap-2 sm:grid-cols-5">
+            {masters.map((x) => (
               <button
-                key={id}
-                aria-pressed={m.asset === id}
-                className="aria-pressed:ring-2"
-                onClick={() => change({ asset: id })}
+                key={x.master}
+                data-testid={"model-" + x.master}
+                aria-pressed={x.scene === m.scene}
+                className="flex flex-col items-stretch overflow-hidden rounded-xl border text-left aria-pressed:ring-2 aria-pressed:ring-olive"
+                onClick={() => load(x)}
               >
                 <img
-                  src={artwork(id)!}
-                  className="size-12 object-cover"
-                  alt={"Aset " + id.slice(0, 6)}
+                  alt=""
+                  src={backdrop(x.scene!)}
+                  className="h-24 w-full object-cover object-[50%_77%]"
                 />
+                <span className="block px-3 pt-2 text-[10px] font-medium uppercase tracking-widest text-muted-foreground">
+                  {TIER_LABEL[x.master]}
+                </span>
+                <strong className="block px-3 pb-3 font-heading text-base">
+                  {x.name}
+                </strong>
               </button>
             ))}
           </div>
-          <div className="flex flex-wrap gap-2">
+          <div className="my-4 flex flex-wrap items-center gap-2">
             <button
-              className={button}
-              onClick={() =>
-                perform(() => {
-                  studioService.saveDraft(m);
-                  say("Draf tersimpan.");
-                })
+              className={button + " disabled:opacity-40"}
+              disabled={!undo.length}
+              onClick={() => {
+                const x = undo.at(-1)!;
+                forward([...redo, { m, family }]);
+                remember(undo.slice(0, -1));
+                load(x.m, x.family, false);
+              }}
+            >
+              Urungkan
+            </button>
+            <button
+              className={button + " disabled:opacity-40"}
+              disabled={!redo.length}
+              onClick={() => {
+                const x = redo.at(-1)!;
+                remember([...undo, { m, family }]);
+                forward(redo.slice(0, -1));
+                load(x.m, x.family, false);
+              }}
+            >
+              Ulangi
+            </button>
+            {drafts.length > 0 && (
+              <select
+                className="max-w-full rounded border bg-background p-2"
+                aria-label="Muat draf"
+                value=""
+                onChange={(e) => {
+                  const d = drafts[Number(e.target.value)];
+                  if (d) load(d.m, d.series);
+                }}
+              >
+                <option disabled value="">
+                  Muat draf ({drafts.length})
+                </option>
+                {drafts.map(({ m, series }, i) => (
+                  <option key={i} value={i}>
+                    {m.name} · {series || TIER_LABEL[m.master]}
+                  </option>
+                ))}
+              </select>
+            )}
+            <span className="text-xs text-muted-foreground">
+              {family ? "Revisi seri " + family : "Desain baru"} · Format v
+              {m.schema}
+            </span>
+          </div>
+          <button
+            className="mb-3 text-sm underline lg:hidden"
+            onClick={() =>
+              document.getElementById("studio-preview")?.scrollIntoView()
+            }
+          >
+            Ke pratinjau
+          </button>
+          <div className="grid min-w-0 gap-5 lg:grid-cols-[19rem_minmax(0,1fr)]">
+            <div className="min-w-0 space-y-3">
+              <label className="block">
+                Nama desain
+                <input
+                  className={field}
+                  value={m.name}
+                  onChange={(e) => change({ name: e.target.value })}
+                />
+              </label>
+              <label className="block">
+                Master ·{" "}
+                {familyFor(m.master) === "game"
+                  ? "Permainan"
+                  : "Undangan sinematik"}
+                <select
+                  className={field}
+                  disabled={!!family}
+                  value={m.master}
+                  onChange={(e) =>
+                    change({ master: e.target.value as Manifest["master"] })
+                  }
+                >
+                  {PACKAGES.map((p) => (
+                    <option value={p.code} key={p.code}>
+                      {p.name}
+                    </option>
+                  ))}
+                </select>
+              </label>
+              <label className="block">
+                Kategori
+                <select
+                  className={field}
+                  value={m.category}
+                  onChange={(e) => change({ category: e.target.value })}
+                >
+                  {CATEGORIES.map((c) => (
+                    <option key={c.id} value={c.id}>
+                      {c.name}
+                    </option>
+                  ))}
+                </select>
+              </label>
+              <div className="flex gap-3">
+                <label>
+                  Palet
+                  <select
+                    className={field}
+                    value={m.palette}
+                    onChange={(e) =>
+                      change({ palette: e.target.value as Manifest["palette"] })
+                    }
+                  >
+                    {["sage", "royal", "editorial"].map((s) => (
+                      <option key={s}>{s}</option>
+                    ))}
+                  </select>
+                </label>
+                <label>
+                  Aksen
+                  <input
+                    type="color"
+                    className="mt-2 block"
+                    value={m.accent}
+                    onChange={(e) => change({ accent: e.target.value })}
+                  />
+                </label>
+                <label>
+                  Gerak
+                  <select
+                    className={field}
+                    value={m.motion}
+                    onChange={(e) =>
+                      change({ motion: e.target.value as Manifest["motion"] })
+                    }
+                  >
+                    <option value="full">Penuh</option>
+                    <option value="soft">Lembut</option>
+                  </select>
+                </label>
+              </div>
+              {familyFor(m.master) === "game" && (
+                <fieldset className="space-y-2 rounded-lg border p-3">
+                  <legend className="px-1 font-medium">Permainan</legend>
+                  <label className="block">
+                    Nama dunia
+                    <input
+                      className={field}
+                      maxLength={40}
+                      value={
+                        m.worldTitle ??
+                        (m.master === "infinity"
+                          ? "Taman Senja"
+                          : "Peta bintang")
+                      }
+                      onChange={(e) => change({ worldTitle: e.target.value })}
+                    />
+                  </label>
+                  <label className="block">
+                    Bagian awal
+                    <select
+                      className={field}
+                      value={m.start ?? "schedule"}
+                      onChange={(e) =>
+                        change({ start: e.target.value as Manifest["start"] })
+                      }
+                    >
+                      <option value="schedule">Jadwal dan lokasi</option>
+                      <option value="opening">Sambutan</option>
+                      <option value="gallery">Galeri</option>
+                      <option value="rsvp">Konfirmasi kehadiran</option>
+                    </select>
+                  </label>
+                  <p className="text-xs">
+                    Jika bagian ini kosong atau disembunyikan, tamu akan melihat
+                    jadwal atau bagian aktif pertama.
+                  </p>
+                </fieldset>
+              )}
+              {v4 && (
+                <div className="space-y-3 rounded-lg border p-3">
+                  <label className="block">
+                    Ukuran judul · {m.titleScale}%
+                    <input
+                      className="block w-full accent-olive"
+                      type="range"
+                      min="80"
+                      max="120"
+                      value={m.titleScale}
+                      onChange={(e) =>
+                        change({ titleScale: e.target.valueAsNumber })
+                      }
+                    />
+                  </label>
+                  <label className="block">
+                    Latar yang diedit
+                    <select
+                      className={field}
+                      value={slot}
+                      onChange={(e) => {
+                        setSlot(e.target.value as keyof Layers);
+                        showCover(false);
+                      }}
+                    >
+                      {Object.entries(slots)
+                        .filter(
+                          ([k]) =>
+                            k === "cover" ||
+                            (m.master !== "essential" &&
+                              (k !== "map" || m.family === "game")),
+                        )
+                        .map(([k, label]) => (
+                          <option key={k} value={k}>
+                            {label}
+                          </option>
+                        ))}
+                    </select>
+                  </label>
+                  {m.master === "essential" && (
+                    <p className="text-xs">
+                      Latar per bagian, buram dan kilau mulai Alive.
+                    </p>
+                  )}
+                  {m.layers?.[slot] ? (
+                    <>
+                      <LayerControls
+                        value={layer}
+                        change={editLayer}
+                        effects={m.master !== "essential"}
+                      />
+                      {slot !== "cover" && (
+                        <button
+                          className="underline"
+                          onClick={() => {
+                            const layers = { ...m.layers };
+                            delete layers[slot];
+                            change({ layers });
+                          }}
+                        >
+                          Hapus latar bagian
+                        </button>
+                      )}
+                    </>
+                  ) : (
+                    <button className={button} onClick={() => editLayer({})}>
+                      Pakai ilustrasi bawaan
+                    </button>
+                  )}
+                </div>
+              )}
+              <label className="block">
+                Aset {slots[slot]} · JPG, PNG, WebP hingga 2 MB
+                <input
+                  type="file"
+                  className={field}
+                  accept="image/png,image/jpeg,image/webp"
+                  onChange={(e) => {
+                    const f = e.target.files?.[0];
+                    if (f) void perform(async () => setImage(await upload(f)));
+                    e.target.value = "";
+                  }}
+                />
+              </label>
+              <div className="flex flex-wrap gap-2">
+                <button className={button} onClick={() => setImage("")}>
+                  Foto bawaan
+                </button>
+                {assets.map((id) => (
+                  <button
+                    key={id}
+                    aria-pressed={selected === id}
+                    className="aria-pressed:ring-2"
+                    onClick={() => setImage(id)}
+                  >
+                    <img
+                      src={artwork(id)!}
+                      className="size-12 object-cover"
+                      alt={"Aset " + id.slice(0, 6)}
+                    />
+                  </button>
+                ))}
+              </div>
+              <div className="flex flex-wrap gap-2">
+                <button
+                  className={button}
+                  onClick={() =>
+                    perform(() => {
+                      studioService.saveDraft(m, family);
+                      refresh(studioService.drafts());
+                      say("Draf tersimpan.");
+                    })
+                  }
+                >
+                  Simpan draf
+                </button>
+                <button
+                  className={button}
+                  onClick={() =>
+                    perform(() => {
+                      preview(validate(m));
+                      say("Valid. Periksa tampilan sebelum terbit.");
+                    })
+                  }
+                >
+                  Validasi & tinjau
+                </button>
+                <button
+                  className="rounded bg-foreground px-4 py-2 text-background disabled:opacity-40"
+                  disabled={!review}
+                  onClick={() => perform(publish)}
+                >
+                  {family ? "Terbitkan versi baru" : "Terbitkan desain"}
+                </button>
+                {family && (
+                  <button
+                    className={button}
+                    onClick={() => {
+                      load({ ...m, name: m.name.slice(0, 45) + " II" });
+                    }}
+                  >
+                    Duplikasi
+                  </button>
+                )}
+              </div>
+              <p
+                ref={notice}
+                role="status"
+                className={message ? "rounded-lg bg-muted p-3 break-words" : ""}
+              >
+                {busy ? "Memproses…" : message}
+              </p>
+              <p className="text-xs text-muted-foreground">
+                Simpan hingga 30 draf terakhir. Nama yang sama dalam satu seri
+                memperbarui draf sebelumnya.
+              </p>
+            </div>
+            <div
+              id="studio-preview"
+              className="min-w-0 scroll-mt-20 self-start rounded-xl bg-muted p-1 md:p-3 lg:sticky lg:top-4"
+            >
+              <details className="mb-2 text-xs">
+                <summary className="cursor-pointer p-2">
+                  Uji nama dan teks panjang
+                </summary>
+                <div className="mt-1 grid gap-2 p-2 sm:grid-cols-2">
+                  <label>
+                    Judul contoh
+                    <input
+                      className={field}
+                      maxLength={110}
+                      placeholder="Dimas & Anisa"
+                      value={sample}
+                      onChange={(e) => setSample(e.target.value)}
+                    />
+                  </label>
+                  <label>
+                    Tamu contoh
+                    <input
+                      className={field}
+                      maxLength={80}
+                      placeholder="Tamu Undangan"
+                      value={guest}
+                      onChange={(e) => setGuest(e.target.value)}
+                    />
+                  </label>
+                  <p className="sm:col-span-2">
+                    Hanya untuk pratinjau. Gunakan data fiktif. Contoh tidak
+                    masuk ke ZIP atau katalog.
+                  </p>
+                </div>
+              </details>
+              <div className="mb-3 flex flex-wrap justify-center gap-2">
+                {[360, 768, 1200].map((w) => (
+                  <button
+                    className={button + " aria-pressed:bg-background"}
+                    key={w}
+                    aria-pressed={width === w}
+                    onClick={() => resize(w)}
+                  >
+                    {w} px
+                  </button>
+                ))}
+                <button className={button} onClick={() => showCover(!cover)}>
+                  {cover ? "Lihat isi" : "Lihat sampul"}
+                </button>
+              </div>
+              <div className="overflow-auto">
+                {live ? (
+                  <Preview
+                    sample={sample}
+                    guest={guest}
+                    design={live}
+                    width={width}
+                    cover={cover}
+                    slot={slot}
+                  />
+                ) : (
+                  <p className="p-6">{problem}</p>
+                )}
+              </div>
+            </div>
+          </div>
+          <details className="my-5">
+            <summary className="cursor-pointer">
+              Panduan pengembang · manifest JSON
+            </summary>
+            <p className="my-3">
+              Master mengatur interaksi dan paket minimum. Palet, aksen, gerak
+              dan sampul dapat diubah. JSON hanya berisi konfigurasi. Ekspor ZIP
+              untuk membawa aset tambahan ke perangkat lain. JSON hanya merujuk
+              aset di browser ini. HTML dan skrip tidak didukung.
+            </p>
+            <pre className="overflow-x-auto bg-muted p-3">
+              {JSON.stringify(m, null, 2)}
+            </pre>
+            <a
+              className="my-3 inline-block underline"
+              download="ryne-template.json"
+              href={
+                "data:application/json;charset=utf-8," +
+                encodeURIComponent(JSON.stringify(m))
               }
             >
-              Simpan draf
-            </button>
-            <button
-              className={button}
-              onClick={() =>
-                perform(() => {
-                  preview(validate(m));
-                  say("Valid. Periksa tampilan sebelum terbit.");
-                })
-              }
+              Ekspor konfigurasi
+            </a>
+            <label className="block">
+              Impor JSON
+              <input
+                className={field}
+                type="file"
+                accept=".json"
+                onChange={(e) => {
+                  const f = e.target.files?.[0];
+                  if (f) receive(f);
+                  e.target.value = "";
+                }}
+              />
+            </label>
+          </details>
+          <h3 className="font-medium">Riwayat versi</h3>
+          {versions.length === 0 && (
+            <p className="py-3 text-muted-foreground">
+              Desain akan muncul di sini setelah terbit.
+            </p>
+          )}
+          {versions.map((t) => (
+            <div
+              className="flex flex-wrap items-center gap-3 border-t py-2"
+              key={t.id}
             >
-              Validasi & tinjau
-            </button>
-            <button
-              className="rounded bg-foreground px-4 py-2 text-background disabled:opacity-40"
-              disabled={!review}
-              onClick={() => perform(publish)}
-            >
-              {family ? "Terbitkan versi baru" : "Terbitkan desain"}
-            </button>
-            {family && (
+              <img
+                className="size-10 rounded-lg object-cover"
+                src={artwork(t.manifest?.asset) ?? t.thumbnail}
+                alt=""
+              />
+              <span>
+                {t.name} · v{t.version} ·{" "}
+                {t.status === "published" ? "Terbit" : "Arsip"}
+              </span>
               <button
                 className={button}
                 onClick={() => {
-                  select("");
-                  change({ name: m.name + " II" });
+                  load(t.manifest!, t.series!);
                 }}
               >
-                Duplikasi
+                Muat versi
               </button>
-            )}
-          </div>
-          <p role="status">{message}</p>
-        </div>
-        <div className="min-w-0 rounded-xl bg-muted p-3">
-          <div className="mb-3 flex justify-center gap-2">
-            {[360, 768, 1200].map((w) => (
-              <button
-                className={button + " aria-pressed:underline"}
-                key={w}
-                aria-pressed={width === w}
-                onClick={() => resize(w)}
-              >
-                {w} px
-              </button>
-            ))}
-          </div>
-          <div className="overflow-auto">
-            {review ? (
-              <div
-                className="mx-auto h-[560px] overflow-auto"
-                style={{ width }}
-              >
-                <InvitationRenderer
-                  content={demoContentFor(variation(review, 0))}
-                  mode="preview"
-                  skipCover
-                />
-              </div>
-            ) : (
-              <p className="p-8 text-center">
-                Validasi untuk membuka pratinjau.
-              </p>
-            )}
-          </div>
-        </div>
-      </div>
-      <details className="my-5">
-        <summary className="cursor-pointer">
-          Panduan pengembang · manifest JSON
-        </summary>
-        <p className="my-3">
-          Master mengatur interaksi dan paket minimum. Palet, aksen, gerak dan
-          sampul dapat diubah. JSON hanya berisi konfigurasi. Unggah aset yang
-          sama dahulu di perangkat lain. HTML dan skrip tidak didukung.
-        </p>
-        <pre className="overflow-x-auto bg-muted p-3">
-          {JSON.stringify(m, null, 2)}
-        </pre>
-        <a
-          className="my-3 inline-block underline"
-          download="ryne-template.json"
-          href={
-            "data:application/json;charset=utf-8," +
-            encodeURIComponent(JSON.stringify(m))
-          }
-        >
-          Ekspor konfigurasi
-        </a>
-        <label className="block">
-          Impor JSON
-          <input
-            className={field}
-            type="file"
-            accept=".json"
-            onChange={(e) => {
-              const f = e.target.files?.[0];
-              if (f)
-                void perform(async () => {
-                  preview(undefined);
-                  if (f.size > 4096) throw Error("Manifest maksimal 4 KB.");
-                  const valid = validate(JSON.parse(await f.text()));
-                  select("");
-                  change(valid);
-                });
-            }}
-          />
-        </label>
-      </details>
-      <h3 className="font-medium">Riwayat versi</h3>
-      {versions.map((t) => (
-        <div
-          className="flex flex-wrap items-center gap-3 border-t py-2"
-          key={t.id}
-        >
-          <span>
-            {t.name} · v{t.version} ·{" "}
-            {t.status === "published" ? "Terbit" : "Arsip"}
-          </span>
-          <button
-            className={button}
-            onClick={() => {
-              select(t.series!);
-              change(t.manifest!);
-            }}
-          >
-            Muat versi
-          </button>
-          {t.status === "published" && (
-            <button
-              className={button}
-              onClick={() =>
-                perform(async () => {
-                  await studioService.archive(t.id);
-                  void qc.invalidateQueries();
-                  say("Desain disembunyikan.");
-                })
-              }
-            >
-              Sembunyikan
-            </button>
-          )}
-        </div>
-      ))}
+              {t.status === "published" && (
+                <button
+                  className={button}
+                  onClick={() =>
+                    perform(async () => {
+                      await studioService.archive(t.id);
+                      void qc.invalidateQueries();
+                      say("Desain disembunyikan.");
+                    })
+                  }
+                >
+                  Sembunyikan
+                </button>
+              )}
+            </div>
+          ))}
+        </fieldset>
+      )}
     </details>
   );
 }

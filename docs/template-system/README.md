@@ -1,6 +1,6 @@
 # Panduan master dan Template Studio
 
-Implementasi frontend tahap pertama. Semua perubahan katalog, harga, undangan dan transaksi hanya berlaku pada penyimpanan browser demo. Gunakan data fiktif. Browser tamu di perangkat lain belum dapat mengambil undangan.
+Gunakan [panduan Studio v4](v4/Panduan-Studio-v4.md) untuk lima master, ZIP, latar per bagian dan ekspor aset. Semua perubahan katalog, harga, undangan dan transaksi hanya berlaku pada penyimpanan browser demo. Gunakan data fiktif. Browser tamu di perangkat lain belum dapat mengambil undangan.
 
 ## Membuat desain
 
@@ -25,7 +25,7 @@ Satu editor dan InvitationRenderer melayani dua jenis tampilan. Essential dan Al
 
 ## Koleksi dan pratinjau publik
 
-Enam contoh memakai ilustrasi SVG lokal yang disertakan saat build. Desain ini dapat dipakai seperti produk lain di katalog. Daftar awal ada di [collection.ts](../../frontend/src/services/mock/collection.ts). Demo menambahkan ID yang belum tersedia saat membaca penyimpanan v4. Studio menerbitkan desain sinematik dengan schema 2 dan konfigurasi permainan dengan schema 3. Unggahan tetap berupa aset raster.
+Enam contoh memakai ilustrasi SVG lokal yang disertakan saat build. Desain ini dapat dipakai seperti produk lain di katalog. Daftar awal ada di [collection.ts](../../frontend/src/services/mock/collection.ts). Demo menambahkan ID yang belum tersedia saat membaca penyimpanan v4. Studio mendukung format lama serta master baru dengan schema 4. Unggahan tetap berupa aset raster.
 
 | Desain | Acara | Paket | Alamat pratinjau |
 | --- | --- | --- | --- |
@@ -39,7 +39,7 @@ Untuk desain dengan beberapa kategori, uji jalur /categories/khitanan hingga edi
 
 ## Kontrak dan keamanan
 
-[manifest.ts](../../frontend/src/features/studio/manifest.ts) menerima schema 1 lama, schema 2 dan schema 3. Pada schema 2, family wajib cinematic untuk Essential sampai Story dan game untuk Beyond atau Infinity. Semua sembilan properti dalam [starter.json](starter.json) wajib untuk schema 2, tanpa properti tambahan. Nama 3–48 karakter, master sesuai kode paket minimum, kategori berupa ID yang dikenal, palet sage, royal atau editorial, aksen enam digit heksadesimal berawalan pagar, motion soft atau full. Asset kosong atau SHA-256 berkas yang tersedia di pustaka lokal. Manifest maksimal 4 KB saat diimpor. Contoh ditolak jika master diubah menjadi html, aset diisi URL, atau properti script ditambahkan. Browser demo hanya menerima JSON, tanpa ZIP, JS, SVG unggahan atau HTML bebas.
+[manifest.ts](../../frontend/src/features/studio/manifest.ts) menerima schema 1 sampai 4. Pada schema 2, family wajib cinematic untuk Essential sampai Story dan game untuk Beyond atau Infinity. Semua sembilan properti dalam [starter.json](starter.json) wajib untuk schema 2, tanpa properti tambahan. Nama 3–48 karakter, master sesuai kode paket minimum, kategori berupa ID yang dikenal, palet sage, royal atau editorial, aksen enam digit heksadesimal berawalan pagar, motion soft atau full. Asset kosong atau SHA-256 berkas yang tersedia di pustaka lokal. Manifest maksimal 4 KB saat diimpor. Contoh ditolak jika master diubah menjadi html, aset diisi URL, atau properti script ditambahkan. Browser demo menerima JSON dan ZIP Studio terbatas. JS, SVG unggahan dan HTML bebas ditolak.
 
 Untuk permainan, impor [game.json](game.json) atau pilih Beyond maupun Infinity di Studio. Schema 3 mewajibkan family game dan dua properti tambahan. `worldTitle` adalah nama dunia sepanjang 3–40 karakter. `start` menentukan bagian pertama yang dibuka dan hanya menerima `opening`, `schedule`, `gallery` atau `rsvp`. Jika bagian yang dipilih tidak tersedia, renderer menampilkan jadwal atau bagian aktif pertama. Desain permainan schema 2 lama tetap bisa dibuka. Saat mengeditnya di Studio, periksa nilai bawaan sebelum menerbitkan versi baru.
 

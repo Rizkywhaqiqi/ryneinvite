@@ -1,0 +1,38 @@
+{
+  "schema": 4,
+  "name": "Pixel Adventure",
+  "master": "beyond",
+  "palette": "editorial",
+  "accent": "#873e4e",
+  "category": "cat-wedding",
+  "motion": "full",
+  "asset": "",
+  "scene": "pixel",
+  "titleScale": 100,
+  "layers": {
+    "cover": {
+      "asset": "",
+      "blur": 0,
+      "glare": 0,
+      "focus": 50,
+      "zoom": 100
+    },
+    "opening": {
+      "asset": "",
+      "blur": 4,
+      "glare": 15,
+      "focus": 25,
+      "zoom": 100
+    },
+    "closing": {
+      "asset": "",
+      "blur": 2,
+      "glare": 12,
+      "focus": 90,
+      "zoom": 100
+    }
+  },
+  "family": "game",
+  "worldTitle": "Desa Senja",
+  "start": "schedule"
+}
