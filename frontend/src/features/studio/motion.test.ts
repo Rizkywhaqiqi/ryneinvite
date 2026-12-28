@@ -23,7 +23,7 @@ describe("Motion v6",()=>{
     for(const bad of [null,{},[null],[{...track,duration:299}],[{...track,delay:5001}],[{...track,left:Infinity}],[{...track,size:51}],[{...track,easing:"cubic-bezier(1,2,3,4)"}],[track,track],[{...track,frames:[neutral,{...neutral,at:100,opacity:101}]}],[{...track,frames:[{...neutral,at:20},{...neutral,at:100}]}],[{...track,frames:[neutral,{...neutral,at:50},{...neutral,at:50},{...neutral,at:100}]}]]) expect(()=>validateMotion(bad,available)).toThrow();
   });
   it("maps only bounded transforms and timing",()=>{
-    expect(keyframes(track)[1]).toEqual({offset:.5,transform:"translate(0%, -12%) rotate(6deg) scale(1)",opacity:1});
+    expect(keyframes(track)[1]).toEqual({offset:.5,easing:"ease-in-out",transform:"translate(0%, -12%) rotate(6deg) scale(1)",opacity:1});
     expect(timing(track)).toMatchObject({duration:4000,iterations:Infinity,fill:"both"});
     expect(timing({...track,repeat:"once"}).iterations).toBe(1);
   });

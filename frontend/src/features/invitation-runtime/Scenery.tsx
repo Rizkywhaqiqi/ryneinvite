@@ -2,6 +2,7 @@ import type { CSSProperties, ReactNode } from "react";
 import type { InvitationContent } from "@/types";
 import { artwork } from "../studio/manifest";
 import { backdrop, emptyLayer, type Layer } from "../studio/models";
+import { CinematicScene } from "./CinematicScene";
 import { MotionLayer } from "./MotionLayer";
 import type { Destination } from "./sections";
 import "./scenery.css";
@@ -26,6 +27,14 @@ export function Surface({
   section: Destination;
   children: ReactNode;
 }) {
+  if (c.theme.cinema)
+    return cinematic ? (
+      children
+    ) : (
+      <CinematicScene content={c} slot={section}>
+        {children}
+      </CinematicScene>
+    );
   const custom = c.backgrounds?.[section],
     theme = c.theme;
   const photo =
@@ -37,13 +46,22 @@ export function Surface({
     photo ||
     artwork(theme.layers?.[section]?.asset) ||
     (theme.scene && backdrop(theme.scene));
-  const hasMotion = theme.master === "essential" && theme.motionTracks?.some(t => t.slot === section);
+  const hasMotion =
+    theme.master === "essential" &&
+    theme.motionTracks?.some((t) => t.slot === section);
   if (
     !layer ||
     !url ||
     (cinematic && !photo && !theme.layers?.[section]?.asset)
   )
-    return hasMotion ? <div className="ry-motion-section">{children}<MotionLayer content={c} slot={section}/></div> : children;
+    return hasMotion ? (
+      <div className="ry-motion-section">
+        {children}
+        <MotionLayer content={c} slot={section} />
+      </div>
+    ) : (
+      children
+    );
   return (
     <div className="ry-surface" data-surface={section}>
       <img loading="lazy" alt="" src={url} style={position(layer)} />
@@ -88,6 +106,46 @@ export function InvitationArt({
     glare: t.glare ?? 0,
     zoom: t.zoom ?? 100,
   };
+  const letter = (
+    <div className="ry-letter">
+      <p>{open ? "Undangan" : "Hari istimewa"}</p>
+      <h1
+        data-testid={!open || scene === "aurora-film" ? "inv-title" : undefined}
+      >
+        {c.cover.title}
+      </h1>
+      <div className="ry-line" aria-hidden="true">
+        <i />
+      </div>
+      <p>{c.cover.subtitle}</p>
+      {open && (
+        <>
+          <div className="ry-guest">
+            {c.guestLabel}
+            <strong data-testid="inv-guest-name">
+              {guest || "Tamu Undangan"}
+            </strong>
+          </div>
+          <button type="button" data-testid="inv-open-btn" onClick={open}>
+            Buka Undangan
+          </button>
+        </>
+      )}
+    </div>
+  );
+  if (t.cinema)
+    return (
+      <div
+        className={
+          "ry-poster ry-cinematic " + (open ? "ry-closed" : "ry-inside")
+        }
+        style={style}
+      >
+        <CinematicScene content={c} slot={open ? "cover" : "header"}>
+          {letter}
+        </CinematicScene>
+      </div>
+    );
   return (
     <div
       className={
@@ -116,34 +174,8 @@ export function InvitationArt({
           ))}
         </div>
       )}
-      <MotionLayer content={c} slot={open ? "cover" : "header"}/>
-      <div className="ry-letter">
-        <p>{open ? "Undangan" : "Hari istimewa"}</p>
-        <h1
-          data-testid={
-            !open || scene === "aurora-film" ? "inv-title" : undefined
-          }
-        >
-          {c.cover.title}
-        </h1>
-        <div className="ry-line" aria-hidden="true">
-          <i />
-        </div>
-        <p>{c.cover.subtitle}</p>
-        {open && (
-          <>
-            <div className="ry-guest">
-              {c.guestLabel}
-              <strong data-testid="inv-guest-name">
-                {guest || "Tamu Undangan"}
-              </strong>
-            </div>
-            <button type="button" data-testid="inv-open-btn" onClick={open}>
-              Buka Undangan
-            </button>
-          </>
-        )}
-      </div>
+      <MotionLayer content={c} slot={open ? "cover" : "header"} />
+      {letter}
     </div>
   );
 }

@@ -1,3 +1,5 @@
+import { bundled } from "@/features/media/bundled";
+import { CinematicScene } from "./CinematicScene";
 import {
   useEffect,
   useRef,
@@ -70,13 +72,22 @@ export default function Lakeside({
   const vista =
     artwork(c.theme.sceneAssets?.vista) ||
     (film
-      ? "/covers/aurora-film.webp"
+      ? bundled("/covers/aurora-film.webp")
       : c.cover.image ||
         artwork(c.theme.asset) ||
-        (c.theme.scene ? backdrop(c.theme.scene) : "/covers/savana.svg"));
+        (c.theme.scene
+          ? backdrop(c.theme.scene)
+          : bundled("/covers/savana.svg")));
   const panorama =
     artwork(c.theme.sceneAssets?.panorama) ||
-    (film ? "/covers/aurora-camp.webp" : vista);
+    (film ? bundled("/covers/aurora-camp.webp") : vista);
+  const settings = useRef(c.theme.cinema?.sections);
+  useEffect(() => {
+    settings.current = c.theme.cinema?.sections;
+    const el = root.current;
+    if (el)
+      el.dispatchEvent(new el.ownerDocument.defaultView!.Event("ryne-seek"));
+  }, [c.theme.cinema?.sections]);
   useEffect(() => {
     const host = root.current!,
       stage = world.current!,
@@ -93,6 +104,12 @@ export default function Lakeside({
       dirty = true,
       last = 0,
       shown = true;
+    let manualStop = host.querySelector<HTMLElement>(".cs-host[data-progress]");
+    function seek() {
+      manualStop = host.querySelector<HTMLElement>(".cs-host[data-progress]");
+      queue();
+    }
+    host.addEventListener("ryne-seek", seek);
     function draw(ms: number) {
       frame = 0;
       if (disposed || (!shown && !reading)) return;
@@ -148,17 +165,54 @@ export default function Lakeside({
               y: 0.4 + ((index + 1) % 3) * 0.13,
               zoom: 1.08 + ((index + 1) % 3) * 0.09,
             };
-        engine.draw(
-          shotA,
-          shotB,
-          still ? (progress >= 0.5 ? 1 : 0) : progress,
-          film ? ms / 1000 : 0,
-          still,
-        );
+        function edited(
+          key: Stop,
+          base: Shot,
+          stop: HTMLElement,
+          manual?: number,
+        ) {
+          const cfg = settings.current?.[key === "intro" ? "header" : key];
+          if (!cfg || still || (!cfg.camera && !cfg.depth)) return base;
+          const rect = stop.getBoundingClientRect();
+          const progress =
+            manual ?? clamp((height - rect.top) / (height + rect.height));
+          const at = (a: number, b: number) => (a + (b - a) * progress) / 100;
+          return {
+            ...base,
+            x: cfg.camera ? at(cfg.x, cfg.endX) : base.x,
+            y: clamp(
+              (cfg.camera ? at(cfg.y, cfg.endY) : base.y) +
+                ((progress - 0.5) * cfg.depth) / 100,
+            ),
+            zoom:
+              (cfg.camera ? at(cfg.zoom, cfg.endZoom) : base.zoom) +
+              Math.abs(cfg.depth) / 100,
+          };
+        }
+        const seek = manualStop?.dataset.progress;
+        const stop = manualStop?.closest<HTMLElement>("[data-cine-stop]");
+        if (seek !== undefined && stop && !still) {
+          const key = stop.dataset.cineStop as Stop;
+          const pose = edited(
+            key,
+            film ? (shots[key] ?? camp) : lake,
+            stop,
+            Number(seek),
+          );
+          engine.draw(pose, pose, 0, Number(seek) * 8, false);
+        } else
+          engine.draw(
+            edited(fromKey, shotA, stops[index]),
+            edited(toKey, shotB, stops[index + 1] ?? stops[index]),
+            still ? (progress >= 0.5 ? 1 : 0) : progress,
+            film ? ms / 1000 : 0,
+            still,
+          );
       }
       dirty = false;
       // No continuous work for regular Story or reduced motion.
-      if (!still && film) frame = win.requestAnimationFrame(draw);
+      if (!still && film && !manualStop)
+        frame = win.requestAnimationFrame(draw);
     }
     function queue() {
       dirty = true;
@@ -190,6 +244,7 @@ export default function Lakeside({
       .catch(() => queue());
     queue();
     return () => {
+      host.removeEventListener("ryne-seek", seek);
       disposed = true;
       win.cancelAnimationFrame(frame);
       resize.disconnect();
@@ -210,6 +265,33 @@ export default function Lakeside({
       el.focus({ preventScroll: true });
     }
   }
+  const wrap = (key: Stop, children: ReactNode) =>
+    c.theme.cinema ? (
+      <CinematicScene
+        content={c}
+        film
+        reading={reading}
+        slot={key === "intro" ? "header" : key}
+      >
+        {children}
+      </CinematicScene>
+    ) : (
+      children
+    );
+  const intro = (
+    <>
+      <div className="cine-intro-copy">
+        <p>Undangan</p>
+        <h1 data-testid="inv-title">{c.cover.title}</h1>
+        <p>{c.cover.subtitle}</p>
+      </div>
+      {keys[1] && (
+        <button type="button" className="cine-next" onClick={() => go(keys[1])}>
+          Jelajahi cerita <ArrowDown size={15} />
+        </button>
+      )}
+    </>
+  );
   const index = Math.max(0, keys.indexOf(active));
   const layer = active === "intro" ? undefined : c.theme.layers?.[active];
   return (
@@ -324,20 +406,7 @@ export default function Lakeside({
             data-cine-stop="intro"
             tabIndex={-1}
           >
-            <div className="cine-intro-copy">
-              <p>Undangan</p>
-              <h1 data-testid="inv-title">{c.cover.title}</h1>
-              <p>{c.cover.subtitle}</p>
-            </div>
-            {keys[1] && (
-              <button
-                type="button"
-                className="cine-next"
-                onClick={() => go(keys[1])}
-              >
-                Jelajahi cerita <ArrowDown size={15} />
-              </button>
-            )}
+            {wrap("intro", intro)}
           </article>
           {sections.map((k) => (
             <article
@@ -350,7 +419,7 @@ export default function Lakeside({
               data-cine-stop={k}
               tabIndex={-1}
             >
-              <div className="cine-copy">{renderSection(k)}</div>
+              {wrap(k, <div className="cine-copy">{renderSection(k)}</div>)}
             </article>
           ))}
         </div>

@@ -1,3 +1,4 @@
+import { validateCinema, type Cinema } from "./cinema";
 import { validateMotion, type MotionTrack } from "./motion";
 import type { Template, InvitationContent } from "@/types";
 import { PACKAGES, CATEGORIES } from "@/config/site";
@@ -19,6 +20,7 @@ import {
 } from "./models";
 export type Manifest = {
   schema: 1 | 2 | 3 | 4 | 5 | 6;
+  cinema?: Cinema;
   motionTracks?: MotionTrack[];
   masterVersion?: "1";
   sceneAssets?: SceneAssets;
@@ -62,8 +64,12 @@ export function validate(
   available: (id: string) => unknown = artwork,
 ) {
   if (m?.schema === 6) {
-    if (m.master !== "essential") throw Error("Studio animasi v6 saat ini khusus Essential.");
+    if (!Object.hasOwn(m, "cinema") && m.master !== "essential")
+      throw Error(
+        "Manifest v6 di luar Essential harus menyertakan pengaturan sinematik.",
+      );
     validateMotion(m.motionTracks, available);
+    if (Object.hasOwn(m, "cinema")) validateCinema(m);
   }
   if (m?.schema === 5 || m?.schema === 6) {
     const spec = sceneSlots(m.scene);
@@ -126,7 +132,8 @@ export function validate(
   }
   const game =
     m?.schema === 3 ||
-    ((m?.schema === 4 || m?.schema === 5 || m?.schema === 6) && m.family === "game");
+    ((m?.schema === 4 || m?.schema === 5 || m?.schema === 6) &&
+      m.family === "game");
 
   if (
     !m ||
@@ -136,6 +143,7 @@ export function validate(
         ...(m.schema >= 4 ? ["scene", "layers", "titleScale"] : []),
         ...(m.schema >= 5 ? ["masterVersion", "sceneAssets"] : []),
         ...(m.schema === 6 ? ["motionTracks"] : []),
+        ...(m.schema === 6 && Object.hasOwn(m, "cinema") ? ["cinema"] : []),
         ...(game ? ["worldTitle", "start"] : []),
       ]
         .filter((k) => m.schema !== 1 || k !== "family")
@@ -146,7 +154,7 @@ export function validate(
         k !== "schema" &&
         !(m.schema >= 4 && ["layers", "titleScale"].includes(k)) &&
         !(m.schema >= 5 && k === "sceneAssets") &&
-        !(m.schema === 6 && k === "motionTracks") &&
+        !(m.schema === 6 && ["motionTracks", "cinema"].includes(k)) &&
         typeof v !== "string",
     ) ||
     ![1, 2, 3, 4, 5, 6].includes(m.schema) ||
@@ -175,8 +183,8 @@ export function variation(m: Manifest, version: number): Template {
   validate(m);
   const theme: InvitationContent["theme"] = {
     palette: m.palette,
-    fontHeading: "Playfair Display",
-    fontBody: "DM Sans",
+    fontHeading: m.cinema?.heading ?? "Playfair Display",
+    fontBody: m.cinema?.body ?? "DM Sans",
     accent: m.accent,
     master: m.master,
     motion: m.motion,
@@ -196,7 +204,10 @@ export function variation(m: Manifest, version: number): Template {
           sceneAssets: structuredClone(m.sceneAssets),
         }
       : {}),
-    ...(m.schema === 6 ? { motionTracks: structuredClone(m.motionTracks) } : {}),
+    ...(m.cinema ? { cinema: structuredClone(m.cinema) } : {}),
+    ...(m.schema === 6
+      ? { motionTracks: structuredClone(m.motionTracks) }
+      : {}),
     ...(m.worldTitle
       ? { worldTitle: m.worldTitle?.trim(), start: m.start }
       : {}),
@@ -224,7 +235,12 @@ export function variation(m: Manifest, version: number): Template {
       ...(m.master === "essential" ? [] : ["story", "gift", "video"]),
     ],
     themeId: m.palette,
-    defaultContent: { theme },
+    defaultContent: {
+      theme,
+      ...(m.cinema
+        ? { music: { enabled: m.cinema.audio.enabled, url: "", title: "" } }
+        : {}),
+    },
     createdAt: new Date().toISOString(),
   };
 }

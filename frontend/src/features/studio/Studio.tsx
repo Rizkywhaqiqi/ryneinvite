@@ -1,5 +1,6 @@
 import { familyFor } from "./manifest";
-import { useState, useRef } from "react";
+import {supportsCinema} from "./cinema";
+import { lazy,Suspense,useState, useRef } from "react";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { CATEGORIES, PACKAGES } from "@/config/site";
 import { studioService } from "@/services/studio";
@@ -19,9 +20,11 @@ import {
   type SceneAssets,
 } from "./assetSpec";
 
+const CinematicStudio=lazy(()=>import("./CinematicStudio"));
 const field = "block w-full rounded border bg-background p-2 mt-1";
 const button = "rounded border px-3 py-2 hover:bg-muted";
 export default function Studio() {
+  const [workspace,enter]=useState(false);
   const qc = useQueryClient();
   const [m, set] = useState<Manifest>(studioService.draft);
   const [width, resize] = useState(360);
@@ -268,6 +271,12 @@ export default function Studio() {
                 ))}
               </select>
             )}
+            {supportsCinema(m)&&<button type="button" className="rounded-lg bg-foreground text-background px-4 py-2 font-medium" disabled={!live} onClick={()=>enter(true)}>Buka Cinematic Studio</button>}
+            {workspace&&<Suspense fallback={<span role="status">Menyiapkan editor…</span>}><CinematicStudio source={m} sample={sample} guest={guest} close={()=>enter(false)} accept={(next,save)=>{
+              if(save)studioService.saveDraft(next,family);
+              load(next,family);
+              if(save){refresh(studioService.drafts());say("Draf tersimpan.")}
+            }}/></Suspense>}
             <span className="text-xs text-muted-foreground">
               {family ? "Revisi seri " + family : "Desain baru"} · Format v
               {m.schema}
@@ -331,9 +340,8 @@ export default function Studio() {
                   <select
                     className={field}
                     value={m.palette}
-                    onChange={(e) =>
-                      change({ palette: e.target.value as Manifest["palette"] })
-                    }
+                    disabled={!!m.cinema} title={m.cinema?"Atur palet di Cinematic Studio":undefined}
+                    onChange={(e) => change({palette:e.target.value as Manifest["palette"]})}
                   >
                     {["sage", "royal", "editorial"].map((s) => (
                       <option key={s}>{s}</option>
@@ -514,7 +522,7 @@ export default function Studio() {
                   </button>
                 ))}
               </div>
-              {m.master === "essential" && m.schema >= 4 && (m.schema === 6 ? (
+              {m.master === "essential" && !m.cinema && m.schema >= 4 && (m.schema === 6 ? (
                 <MotionEditor tracks={m.motionTracks!} assets={assets} change={motionTracks => change({motionTracks})} perform={perform}/>
               ) : (
                 <button type="button" className={button} onClick={()=>load({...m, schema:6, masterVersion:"1", sceneAssets:{}, motionTracks:[]},family)}>Aktifkan Motion Studio v6</button>
@@ -551,7 +559,7 @@ export default function Studio() {
                       Tingkatkan draf ke standar aset v5
                     </button>
                   )}
-                  {m.schema === 5 &&
+                  {m.schema >= 5 &&
                     Object.entries(sceneSlots(m.scene)).map(([key, s]) => (
                       <div key={key} className="my-3 border-t pt-3">
                         <p className="font-medium">

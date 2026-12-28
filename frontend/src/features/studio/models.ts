@@ -1,3 +1,4 @@
+import {bundled} from "@/features/media/bundled";
 import { destinations, type Destination } from "../invitation-runtime/sections";
 import type { Template } from "@/types";
 
@@ -13,7 +14,7 @@ export const supportsScene = (master: Template["tier"], scene?: Scene) =>
   Object.hasOwn(scenes, master) &&
   (scenes[master] === scene ||
     (master === "beyond" && scene === "aurora-film"));
-export const backdrop = (scene: Scene) => "/covers/" + scene + ".webp";
+export const backdrop = (scene: Scene) => bundled("/covers/" + scene + ".webp");
 export type Layer = {
   asset: string;
   blur: number;

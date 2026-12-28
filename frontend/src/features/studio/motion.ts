@@ -46,11 +46,11 @@ export function validateMotion(value: unknown, available: (id: string) => unknow
   return value;
 }
 export const keyframes = (t: MotionTrack): Keyframe[] => t.frames.map(f => ({
-  offset: f.at / 100,
+  offset: f.at / 100, easing:t.easing,
   transform: `translate(${f.x}%, ${f.y}%) rotate(${f.rotate}deg) scale(${f.scale / 100})`,
   opacity: f.opacity / 100,
 }));
 export const timing = (t: MotionTrack): KeyframeAnimationOptions => ({
   duration: t.duration, delay: t.delay, iterations: t.repeat === "loop" ? Infinity : 1,
-  easing: t.easing, fill: "both",
+  easing: "linear", fill: "both",
 });

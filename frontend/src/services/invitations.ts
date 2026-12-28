@@ -95,6 +95,7 @@ export const invitationService = {
     content.theme.sceneAssets = structuredClone(masterTheme?.sceneAssets);
     content.theme.layers = structuredClone(masterTheme?.layers);
     content.theme.motion = masterTheme?.motion;
+    content.theme.cinema = structuredClone(masterTheme?.cinema);
     content.theme.motionTracks = structuredClone(masterTheme?.motionTracks);
     content.theme.worldTitle = masterTheme?.worldTitle;
     content.theme.start = masterTheme?.start;
@@ -177,6 +178,7 @@ export const invitationService = {
         JSON.stringify(inv.content.theme.layers) ||
       content.theme.worldTitle !== inv.content.theme.worldTitle ||
       content.theme.start !== inv.content.theme.start ||
+      JSON.stringify(content.theme.cinema) !== JSON.stringify(inv.content.theme.cinema) ||
       JSON.stringify(content.theme.motionTracks) !== JSON.stringify(inv.content.theme.motionTracks) ||
       content.theme.motion !== inv.content.theme.motion
     )

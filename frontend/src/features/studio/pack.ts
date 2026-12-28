@@ -3,7 +3,7 @@ import { artwork, validate, type Manifest } from "./manifest";
 import { checkRatio, type SceneAssets } from "./assetSpec";
 
 const MAX = 32768;
-const manifestLimit = (m: Manifest) => m.schema === 6 ? MAX : 4096;
+const manifestLimit = (m: Manifest) => (m.schema === 6 ? MAX : 4096);
 const limit = 2_000_000;
 const decoder = new TextDecoder("utf-8", { fatal: true });
 const reject = (): never => {
@@ -31,13 +31,14 @@ function assets(m: Manifest) {
       m.asset,
       ...Object.values(m.layers ?? {}).map((x) => x.asset),
       ...Object.values(m.sceneAssets ?? {}),
-      ...(m.motionTracks ?? []).map(t => t.asset),
+      ...(m.motionTracks ?? []).map((t) => t.asset),
     ].filter(Boolean),
   );
 }
 export async function exportPack(source: Manifest) {
   const m = structuredClone(validate(source));
   const files: Record<string, Uint8Array> = {};
+  const hashes = new Map<string, string>();
   for (const id of assets(m)) {
     const uri = artwork(id)!;
     if (!uri.startsWith("data:image/webp;base64,"))
@@ -47,13 +48,17 @@ export async function exportPack(source: Manifest) {
     );
     const hash = await digest(bytes);
     files["assets/" + hash + ".webp"] = bytes;
-    if (m.asset === id) m.asset = hash;
-    for (const t of m.motionTracks ?? []) if (t.asset === id) t.asset = hash;
-    for (const k of Object.keys(m.sceneAssets ?? {}) as (keyof SceneAssets)[])
-      if (m.sceneAssets![k] === id) m.sceneAssets![k] = hash;
-    for (const v of Object.values(m.layers ?? {}))
-      if (v.asset === id) v.asset = hash;
+    hashes.set(id, hash);
   }
+  if (Object.keys(files).length > 14)
+    throw Error("ZIP memuat maksimal 14 gambar berbeda.");
+  const replace = (id: string) => hashes.get(id) ?? id;
+  m.asset = replace(m.asset);
+  for (const t of m.motionTracks ?? []) t.asset = replace(t.asset);
+  for (const k of Object.keys(m.sceneAssets ?? {}) as (keyof SceneAssets)[])
+    m.sceneAssets![k] = replace(m.sceneAssets![k]!);
+  for (const layer of Object.values(m.layers ?? {}))
+    layer.asset = replace(layer.asset);
   files["manifest.json"] = strToU8(JSON.stringify(m));
   if (files["manifest.json"].length > manifestLimit(m))
     throw Error("Manifest melebihi batas ukuran.");

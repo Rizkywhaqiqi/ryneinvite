@@ -145,3 +145,9 @@ System `GET /admin/audit-logs`, `/admin/support`, `CRUD /admin/content`, `GET/PA
 
 ### Essential motion schema 6 (frontend demo)
 Template manifest v6 adds typed `motionTracks` (see `features/studio/motion.ts` and `docs/template-system/v6/MOTION-STUDIO.md`). The published template version owns these tracks; invitation theme snapshots copy them and customer update must not modify them. Production server must independently validate the bounded shape, asset ownership and asset references, enforce tier and immutable version, and resolve authorized reusable master media. No arbitrary script or external motion asset URLs. No per-frame API calls.
+
+### Cinematic Studio schema 6
+
+The optional `cinema` block extends `motionTracks` for cinematic masters only. See [the editor contract and samples](../docs/template-system/v6/CINEMATIC-STUDIO.md). Keep legacy v6 without this block restricted to Essential. Validate exact nested fields, supported scene and family, references, track and particle counts, timing bounds, fonts, internal destinations and media ownership. No client-supplied JS, HTML, CSS or audio files in template archives. Enforce the tier limits in the server adapter independently of the inspector.
+
+Copy versioned settings into the invitation theme from the authorized published master. Reject customer changes to `theme.cinema` and `theme.motionTracks`. Resolve cover-photo bindings from the authorized invitation content. Keep guest data and QR permissions outside the master. Ignore interactions whose destination is absent from the public projection. The standalone HTML is an authoring client with local drafts and ZIP interchange only. All server access and publication must still require authorization.
