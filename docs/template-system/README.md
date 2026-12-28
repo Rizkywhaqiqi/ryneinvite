@@ -1,6 +1,6 @@
 # Panduan master dan Template Studio
 
-Gunakan [panduan Studio v4](v4/Panduan-Studio-v4.md) untuk lima master, ZIP, latar per bagian dan ekspor aset. Semua perubahan katalog, harga, undangan dan transaksi hanya berlaku pada penyimpanan browser demo. Gunakan data fiktif. Browser tamu di perangkat lain belum dapat mengambil undangan.
+Gunakan [panduan Studio v4](v4/Panduan-Studio-v4.md) untuk enam desain di lima paket, ZIP, latar per bagian dan ekspor aset. Semua perubahan katalog, harga, undangan dan transaksi hanya berlaku pada penyimpanan browser demo. Gunakan data fiktif. Browser tamu di perangkat lain belum dapat mengambil undangan.
 
 ## Membuat desain
 
@@ -21,7 +21,7 @@ Gunakan [panduan Studio v4](v4/Panduan-Studio-v4.md) untuk lima master, ZIP, lat
 | beyond | gala-emas | Tamu mengetuk bintang untuk membuka jadwal, RSVP, galeri atau bagian lain yang aktif. Mengumpulkan bintang bersifat opsional. |
 | infinity | lilin-keraton | Ketuk lokasi atau gerakkan karakter dengan tombol panah. Pendopo membuka jadwal, Gerbang membuka bagian yang memuat alamat, Pos membuka RSVP, Danau membuka buku tamu dan Galeri membuka foto jika tersedia. Kubus CSS dengan gestur geser dan empat tombol untuk judul, acara, lokasi dan pesan. Tidak menerima model GLB. |
 
-Satu editor dan InvitationRenderer melayani dua jenis tampilan. Essential dan Alive memakai halaman gulir. Story menambahkan Journey. Beyond dan Infinity memuat Game setelah sampul dibuka. Island berisi peta bintang dan Garden berisi taman. Keepsake hanya dimuat oleh Infinity. Menu game mengambil bagian yang sama dengan halaman gulir dari [sections.ts](../../frontend/src/features/invitation-runtime/sections.ts). Formulir RSVP dan ucapan mempertahankan isian saat berpindah bagian atau memilih **Lewati interaksi**. Saat modul game gagal dimuat, halaman gulir tetap tersedia. Gunakan prefers-reduced-motion dan sediakan tombol lewati. Anggaran perangkat acuan ada di [PERFORMANCE_BUDGET](../../frontend/PERFORMANCE_BUDGET.md). Pengujian browser desktop dan emulasi mobile belum mengukur ponsel kelas rendah.
+Satu editor dan InvitationRenderer melayani dua jenis tampilan. Essential dan Alive memakai halaman gulir. Story menambahkan Journey. Beyond menawarkan Aurora Lakeside dengan panorama bergerak. Desain permainan Beyond dan Infinity memuat Game setelah sampul dibuka. Island berisi peta bintang dan Garden berisi taman. Keepsake hanya dimuat oleh Infinity. Menu game mengambil bagian yang sama dengan halaman gulir dari [sections.ts](../../frontend/src/features/invitation-runtime/sections.ts). Formulir RSVP dan ucapan mempertahankan isian saat berpindah bagian atau memilih **Lewati interaksi**. Saat modul game gagal dimuat, halaman gulir tetap tersedia. Gunakan prefers-reduced-motion dan sediakan tombol lewati. Anggaran perangkat acuan ada di [PERFORMANCE_BUDGET](../../frontend/PERFORMANCE_BUDGET.md). Pengujian browser desktop dan emulasi mobile belum mengukur ponsel kelas rendah.
 
 ## Koleksi dan pratinjau publik
 
@@ -32,6 +32,7 @@ Enam contoh memakai ilustrasi SVG lokal yang disertakan saat build. Desain ini d
 | Hilal Keemasan | Khitanan | Essential | /preview/hilal |
 | Telaga Senja | Pernikahan | Alive | /preview/telaga |
 | Savana Jingga | Pernikahan | Story | /preview/savana |
+| Aurora Lakeside | Pernikahan | Beyond | /preview/aurora-lakeside |
 | Naik ke Angkasa | Ulang tahun | Beyond | /preview/angkasa |
 | Astara | Pernikahan | Infinity | /preview/astara |
 
@@ -41,7 +42,7 @@ Untuk desain dengan beberapa kategori, uji jalur /categories/khitanan hingga edi
 
 [manifest.ts](../../frontend/src/features/studio/manifest.ts) menerima schema 1 sampai 4. Pada schema 2, family wajib cinematic untuk Essential sampai Story dan game untuk Beyond atau Infinity. Semua sembilan properti dalam [starter.json](starter.json) wajib untuk schema 2, tanpa properti tambahan. Nama 3–48 karakter, master sesuai kode paket minimum, kategori berupa ID yang dikenal, palet sage, royal atau editorial, aksen enam digit heksadesimal berawalan pagar, motion soft atau full. Asset kosong atau SHA-256 berkas yang tersedia di pustaka lokal. Manifest maksimal 4 KB saat diimpor. Contoh ditolak jika master diubah menjadi html, aset diisi URL, atau properti script ditambahkan. Browser demo menerima JSON dan ZIP Studio terbatas. JS, SVG unggahan dan HTML bebas ditolak.
 
-Untuk permainan, impor [game.json](game.json) atau pilih Beyond maupun Infinity di Studio. Schema 3 mewajibkan family game dan dua properti tambahan. `worldTitle` adalah nama dunia sepanjang 3–40 karakter. `start` menentukan bagian pertama yang dibuka dan hanya menerima `opening`, `schedule`, `gallery` atau `rsvp`. Jika bagian yang dipilih tidak tersedia, renderer menampilkan jadwal atau bagian aktif pertama. Desain permainan schema 2 lama tetap bisa dibuka. Saat mengeditnya di Studio, periksa nilai bawaan sebelum menerbitkan versi baru.
+Untuk permainan, impor [game.json](game.json) atau pilih Pixel Adventure atau Little World di Studio. Schema 3 mewajibkan family game dan dua properti tambahan. `worldTitle` adalah nama dunia sepanjang 3–40 karakter. `start` menentukan bagian pertama yang dibuka dan hanya menerima `opening`, `schedule`, `gallery` atau `rsvp`. Jika bagian yang dipilih tidak tersedia, renderer menampilkan jadwal atau bagian aktif pertama. Desain permainan schema 2 lama tetap bisa dibuka. Saat mengeditnya di Studio, periksa nilai bawaan sebelum menerbitkan versi baru.
 
 Saat pelanggan mengganti desain, paket, kuota yang sudah dibeli, jadwal, foto pribadi, ukuran judul dan pengaturan foto tetap tersimpan. Palet, huruf, gerak, aset bawaan dan konfigurasi permainan mengikuti desain baru. Riwayat urungkan direset setelah pergantian desain atau paket agar pengaturan lama tidak menimpa desain baru. Tautan tamu menampilkan versi terakhir yang diterbitkan hingga pelanggan menerbitkan perubahan.
 

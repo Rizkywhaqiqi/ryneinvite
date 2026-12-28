@@ -153,7 +153,7 @@ export const PACKAGES = [
   plan(
     "beyond",
     "More than an invitation.",
-    "Ketuk bintang untuk melihat jadwal dan mengonfirmasi kehadiran. Tamu juga bisa langsung membaca undangan.",
+    "Pilih film panorama atau peta bintang interaktif. Tamu bisa langsung membuka jadwal dan konfirmasi hadir.",
     199000,
     249000,
     16,

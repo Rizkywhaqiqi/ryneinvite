@@ -109,7 +109,7 @@ export function InvitationArt({
       )}
       <div className="ry-letter">
         <p>{open ? "Undangan" : "Hari istimewa"}</p>
-        <h1 data-testid={open ? undefined : "inv-title"}>{c.cover.title}</h1>
+        <h1 data-testid={!open || scene==="aurora-film" ? "inv-title" : undefined}>{c.cover.title}</h1>
         <div className="ry-line" aria-hidden="true">
           <i />
         </div>

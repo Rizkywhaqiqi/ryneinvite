@@ -1,3 +1,5 @@
+import { cinematicBeyond } from "@/features/studio/library";
+import { variation } from "@/features/studio/manifest";
 import type { Template } from "@/types";
 
 export const collection = [
@@ -55,7 +57,15 @@ export const collection = [
 ] as const;
 
 export function illustratedTemplates(): Template[] {
-  return collection.map(
+  const film: Template = {
+    ...variation(cinematicBeyond, 1),
+    id: "ryne-aurora-lakeside",
+    slug: "aurora-lakeside",
+    version: "1.0.0",
+    featured: true,
+    createdAt: "2026-12-28T00:00:00Z",
+  };
+  const designs = collection.map<Template>(
     ([slug, name, category, tier, style, themeId, accent, second]) => ({
       id: "ryne-" + slug,
       slug,
@@ -90,4 +100,5 @@ export function illustratedTemplates(): Template[] {
       },
     }),
   );
+  return [...designs, film];
 }

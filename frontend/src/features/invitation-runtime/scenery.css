@@ -1,3 +1,4 @@
+@import "./lakeside.css";
 [data-scene] {
   container-type: inline-size;
 }
@@ -59,6 +60,7 @@
 .ry-plane img {
   object-fit: fill;
 }
+[data-scene="aurora-film"] .ry-plane img,
 .ry-photo .ry-plane img,
 .ry-game .ry-plane img {
   object-fit: cover;

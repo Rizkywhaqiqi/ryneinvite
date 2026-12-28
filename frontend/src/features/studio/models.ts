@@ -8,7 +8,11 @@ export const scenes = {
   beyond: "pixel",
   infinity: "little",
 } as const;
-export type Scene = (typeof scenes)[Template["tier"]];
+export type Scene = (typeof scenes)[Template["tier"]] | "aurora-film";
+export const supportsScene = (master: Template["tier"], scene?: Scene) =>
+  Object.hasOwn(scenes, master) &&
+  (scenes[master] === scene ||
+    (master === "beyond" && scene === "aurora-film"));
 export const backdrop = (scene: Scene) => "/covers/" + scene + ".webp";
 export type Layer = {
   asset: string;

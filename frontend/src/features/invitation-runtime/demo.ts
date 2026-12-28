@@ -58,6 +58,11 @@ export function demoContentFor(
     address: "Jl. Melati No. 12, Pontianak",
     title: cat.id === "cat-wedding" ? "Resepsi" : cat.name,
   });
+  if (t.manifest?.scene === "aurora-film" && cat.id === "cat-wedding") {
+    const reception = c.schedules[0];
+    c.schedules.unshift({...reception, id:"demo-akad", title:"Akad Nikah"});
+    Object.assign(reception,{startTime:"11:00",endTime:"14:00"});
+  }
   if (couple && t.tier !== "essential" && t.capabilities.includes("story"))
     c.story = {
       enabled: true,

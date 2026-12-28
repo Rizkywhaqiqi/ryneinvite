@@ -2,7 +2,7 @@ import type { Template, InvitationContent } from "@/types";
 import { PACKAGES, CATEGORIES } from "@/config/site";
 
 import {
-  scenes,
+  supportsScene,
   backdrop,
   slots,
   isLayer,
@@ -42,14 +42,16 @@ export function artwork(id?: string) {
     ? localStorage.getItem("ryne:art:" + id)
     : null;
 }
-export const familyFor = (master: Manifest["master"]) =>
-  master === "beyond" || master === "infinity" ? "game" : "cinematic";
+export const familyFor = (master: Manifest["master"], scene?: Scene) =>
+  (master === "beyond" && scene !== "aurora-film") || master === "infinity"
+    ? "game"
+    : "cinematic";
 export function validate(
   m: Manifest,
   available: (id: string) => unknown = artwork,
 ) {
   if (m?.schema === 4) {
-    if (!Object.hasOwn(scenes, m.master) || scenes[m.master] !== m.scene)
+    if (!supportsScene(m.master, m.scene))
       throw Error("Model tidak cocok dengan paket minimum.");
     if (
       !m.layers ||
@@ -96,7 +98,7 @@ export function validate(
         typeof v !== "string",
     ) ||
     ![1, 2, 3, 4].includes(m.schema) ||
-    (m.schema !== 1 && m.family !== familyFor(m.master)) ||
+    (m.schema !== 1 && m.family !== familyFor(m.master, m.scene)) ||
     (game &&
       (m.family !== "game" ||
         !m.worldTitle ||

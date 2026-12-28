@@ -16,6 +16,7 @@ import type { EventSchedule, InvitationContent, RsvpEntry } from "@/types";
 import { guestbookService, rsvpService } from "@/services/guests";
 
 const GuestPass=lazy(()=>import("@/features/shop/GuestPass"));
+const Film=lazy(()=>import("./Lakeside"));
 const Game=lazy(()=>import("./Game"));
 const Journey=lazy(()=>import("./Journey"));
 export type RuntimeMode = "preview" | "live";
@@ -422,7 +423,7 @@ export default function InvitationRenderer({ content: source, guestName, mode, i
   const [readDirectly,setReadDirectly]=useState(false);
   const content=useMemo(()=>mode==="preview"?guestContent(source):source,[source,mode]);
   const master=content.theme.master??"essential";
-  const game=familyFor(master)==="game";
+  const game=familyFor(master, content.theme.scene)==="game";
   const sections=visibleSections(content);
   const first = content.schedules[0];
   const art=content.cover.image || artwork(content.theme.asset);
@@ -466,10 +467,16 @@ export default function InvitationRenderer({ content: source, guestName, mode, i
 
   const render=(key:Destination)=><Surface key={key} section={key} content={content}>{renderSection(key)}</Surface>;
   return (
-    <div data-scene={t.scene} data-family={familyFor(master)} data-master={master} data-motion={content.theme.motion} data-testid="invitation-runtime" className={`${palette} relative min-h-full break-words ${compact&&!opened?"h-full overflow-hidden":""}`} style={style}>
+    <div data-scene={t.scene} data-family={familyFor(master, content.theme.scene)} data-master={master} data-motion={content.theme.motion} data-testid="invitation-runtime" className={`${palette} relative min-h-full break-words ${compact&&!opened?"h-full overflow-hidden":""}`} style={style}>
       {t.scene?<>{!opened&&<div data-testid="inv-cover" className={`ry-backdrop ${compact?"absolute":"fixed"} inset-0 z-30`}>
   <InvitationArt content={content} guest={guestName} open={()=>setOpened(true)}/></div>}
-  {opened&&<header className="ry-header"><InvitationArt content={content}/></header>}</>:<>
+  {opened&&(t.scene==="aurora-film" ? (
+    <SceneBoundary fallback={<header className="ry-header"><InvitationArt content={content}/></header>}>
+      <Suspense fallback={<p role="status" className="p-5 text-center">Menyiapkan panorama…</p>}>
+        <Film content={content} compact={compact}/>
+      </Suspense>
+    </SceneBoundary>
+  ) : <header className="ry-header"><InvitationArt content={content}/></header>)}</>:<>
   {!opened && (
         <div data-testid="inv-cover" className={`${compact ? "absolute" : "fixed"} inset-0 z-30 flex flex-col items-center overflow-y-auto bg-[#29463c] text-center text-white`}>
           {art && <img style={photoStyle} src={art} alt="" className="absolute inset-0 h-full w-full object-cover" fetchPriority="high" />}

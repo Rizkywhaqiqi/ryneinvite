@@ -91,7 +91,7 @@ export default function Studio() {
       );
       return;
     }
-    const kind = familyFor(master);
+    const kind = familyFor(master, m.scene);
     const next: Manifest = {
       ...m,
       ...patch,
@@ -182,11 +182,13 @@ export default function Studio() {
               </button>
             </div>
           </div>
-          <div className="grid grid-cols-2 gap-2 sm:grid-cols-5">
+          <div className="grid grid-cols-2 gap-2 sm:grid-cols-3 xl:grid-cols-6">
             {masters.map((x) => (
               <button
-                key={x.master}
-                data-testid={"model-" + x.master}
+                key={x.scene}
+                data-testid={
+                  "model-" + (x.scene === "pixel" ? "pixel" : x.master)
+                }
                 aria-pressed={x.scene === m.scene}
                 className="flex flex-col items-stretch overflow-hidden rounded-xl border text-left aria-pressed:ring-2 aria-pressed:ring-olive"
                 onClick={() => load(x)}
@@ -275,7 +277,7 @@ export default function Studio() {
               </label>
               <label className="block">
                 Master ·{" "}
-                {familyFor(m.master) === "game"
+                {familyFor(m.master, m.scene) === "game"
                   ? "Permainan"
                   : "Undangan sinematik"}
                 <select
@@ -345,7 +347,7 @@ export default function Studio() {
                   </select>
                 </label>
               </div>
-              {familyFor(m.master) === "game" && (
+              {familyFor(m.master, m.scene) === "game" && (
                 <fieldset className="space-y-2 rounded-lg border p-3">
                   <legend className="px-1 font-medium">Permainan</legend>
                   <label className="block">
