@@ -1,23 +1,25 @@
 # RyneInvite — Roadmap produk dan produksi template
 ## Aturan produk yang berlaku untuk pembelian baru
 
-Paket menentukan kuota dan membuka semua desain di bawahnya. Tampilan mengikuti desain pilihan. Hak transaksi lama tetap mengikuti pesanan. Essential, Alive dan Story memakai keluarga cinematic, termasuk semi-3D. Beyond dan Infinity menambahkan pilihan game dengan navigasi langsung ke informasi acara. Pengembangan 3D khusus ditunda. Semua paket memiliki musik bawaan. Unggah lagu sendiri, blur dan kilau tersedia mulai Alive.
+Paket menentukan kuota dan membuka semua desain di bawahnya. Essential sampai Beyond menggunakan cinematic; Beyond adalah film interaktif dengan formulir dalam adegan. Infinity menggunakan dunia permainan 2D/2.5D. Desain game Beyond lama tetap kompatibel. Tidak membangun 3D penuh atau server khusus tiap undangan. Musik sendiri, blur dan kilau tersedia mulai Alive.
 
-Status pengujian dan prasyarat rilis ada di [catatan integrasi](../backend/README.md).
-
-
-Status: rencana pengembangan, bukan klaim implementasi. Frontend React/TypeScript existing dipertahankan. Bagian roadmap baru ini mengungguli asumsi lama yang bertentangan pada lampiran historis di bawah.
+Acuan terbaru: [standar produk](../docs/template-system/PRODUCT-AND-ASSET-STANDARD.md), [panduan Studio v5](../docs/template-system/v5/Panduan-Studio-v5.md) dan [kontrak API](../frontend/API_CONTRACT.md).
 
 ## Progres frontend sebelum integrasi backend
 
-- [x] Beyond memiliki pilihan [Aurora Lakeside](../docs/template-system/v4/Aurora-Lakeside.json) di katalog dan Studio. Demo harga memakai panorama sinematik. Pixel Adventure tetap tersedia.
-- [x] [Studio v4](../docs/template-system/v4/Panduan-Studio-v4.md) di browser demo dengan enam desain untuk lima paket, impor dan ekspor JSON serta ZIP, pengaturan latar per bagian, draf dan riwayat versi.
+- [x] Lima contoh master yang dapat dipilih dari Studio dan demo paket.
+- [x] Story dan film Beyond mengikuti gulir, memuat informasi satu kali, menyediakan akses langsung dan mode baca.
+- [x] Little World memiliki avatar, kamera mengikuti gerak, batas jalur sederhana dan navigasi informasi. Desain game lama tetap tersedia.
+- [x] Guest Pass QR terotorisasi pada browser demo, akses sebelum sampul, simpan QR, kuota sesuai paket, tanpa kuota kunjungan ulang.
+- [x] Studio v5, prompt per master, slot panorama yang divalidasi, peta 1:1, ekspor/import ZIP, kompatibilitas v1–v4, preview tiga ukuran, variasi aset tanpa mengubah gerak.
+- [x] Dokumentasi serah terima dan contoh manifest v5.
+- [ ] Review kualitas lima master di HP fisik dan perluas koleksi variasi komersial secara bertahap.
+- [ ] Backend tahap 1: sesi, katalog/manifest immutable, database/otorisasi dan draf berversi.
+- [ ] Backend tahap 2: media, publikasi lintas perangkat, izin tamu, RSVP dan guestbook.
+- [ ] Backend tahap 3: QRIS sandbox, webhook, rekonsiliasi, entitlement dan scan QR atomik.
+- [ ] Production readiness: tes keamanan, backup/rollback, kapasitas, biaya, performa perangkat fisik dan deployment.
 
-- [x] Satu editor untuk lima paket, dua jenis tampilan, pengaturan permainan di Studio dan menu informasi langsung.
-- [x] Penyimpanan draf, pergantian desain, versi terbit, akses tamu dan kuota pesanan lama diuji di browser demo.
-- [x] Dokumentasi [kontrak layanan](../frontend/API_CONTRACT.md) dan [contoh manifest permainan](../docs/template-system/game.json).
-- [ ] Hubungkan sesi pemilik dan database, simpan draf berversi dan uji isolasi antar akun. Lanjutkan ke penyimpanan media serta publikasi yang bisa diakses lintas perangkat.
-- [ ] Verifikasi pembayaran, RSVP, penerbitan QR dan pemindaian secara atomik di server. Uji beban serta perangkat nyata sebelum peluncuran.
+Checklist frontend di atas berlaku untuk demo, bukan klaim layanan produksi. Catatan rencana lebih lama di bawah mengikuti standar produk terbaru bila bertentangan.
 
 ## Pricing & Profitability Engine — keputusan harga 28 Desember 2026
 
@@ -46,8 +48,8 @@ Keputusan produk: satu platform, template adalah produk reusable; identitas, kon
 | Ryne Essential | Rp49.000 | Rp69.000 | Layout editorial modern, motion dasar |
 | Ryne Alive | Rp99.000 | Rp129.000 | Cinematic scroll, parallax multilayer, kamera virtual 2.5D |
 | Ryne Story | Rp149.000 | Rp189.000 | Ilustrasi, karakter, scene |
-| Ryne Beyond | Rp199.000 | Rp249.000 | Interaksi, semi-game, trigger/action/state |
-| Ryne Infinity | Rp249.000 | Rp299.000 | Taman 2D dengan karakter dan lokasi interaktif |
+| Ryne Beyond | Rp199.000 | Rp249.000 | Film interaktif, trigger/action/state, formulir dalam adegan |
+| Ryne Infinity | Rp249.000 | Rp299.000 | Dunia 2D/2.5D dengan karakter, lokasi dan kamera |
 
 Mulai dengan satu master representatif per tingkat sebagai target awal, tambah master berdasarkan kebutuhan. Jumlah koleksi belum final. Lazy-load modul yang diperlukan; Essential tidak memuat engine 3D. Animasi/rendering di browser, skip/reduced motion dan fallback informasi acara. Pilihan library final berdasarkan audit dan benchmark, bukan kewajiban mengganti stack.
 

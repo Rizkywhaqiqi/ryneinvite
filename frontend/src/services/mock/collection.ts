@@ -1,4 +1,4 @@
-import { cinematicBeyond } from "@/features/studio/library";
+import { cinematicBeyond, masters } from "@/features/studio/library";
 import { variation } from "@/features/studio/manifest";
 import type { Template } from "@/types";
 
@@ -53,7 +53,16 @@ export const collection = [
     "#905160",
     "#FCD89F",
   ],
-  ["purnama","Pendopo Purnama","cat-wedding","story","Tradisional","royal","#774763","#FFDAA0"],
+  [
+    "purnama",
+    "Pendopo Purnama",
+    "cat-wedding",
+    "story",
+    "Tradisional",
+    "royal",
+    "#774763",
+    "#FFDAA0",
+  ],
 ] as const;
 
 export function illustratedTemplates(): Template[] {
@@ -100,5 +109,18 @@ export function illustratedTemplates(): Template[] {
       },
     }),
   );
-  return [...designs, film];
+  const masterDesigns = masters
+    .filter((m) => m.schema === 5 && m.master !== "beyond")
+    .map((m) => {
+      const slug = m.name.toLowerCase().replaceAll(" ", "-");
+      return {
+        ...variation(m, 1),
+        id: "ryne-" + slug,
+        slug,
+        version: "1.0.0",
+        featured: true,
+        createdAt: "2026-12-28T00:00:00Z",
+      };
+    });
+  return [...designs, film, ...masterDesigns];
 }

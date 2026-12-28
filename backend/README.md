@@ -10,6 +10,10 @@ Untuk staging privat, gunakan worker.mjs sebagai entrypoint, database D1 kosong 
 
 Paket minimum mengikuti urutan Essential, Alive, Story, Beyond, Infinity. Worker memeriksa desain dan versi saat membaca draf, sebelum checkout dan sebelum menerima konfirmasi pembayaran. Draf lama yang tidak cocok mendapat respons 409. Pengujian mencakup semua 25 pasangan paket dan desain awal. Registri ini belum mencakup semua desain dari Studio.
 
+## Serah terima frontend Studio v5
+
+Baca [kontrak API](../frontend/API_CONTRACT.md) dan [panduan Studio v5](../docs/template-system/v5/Panduan-Studio-v5.md) sebelum memasang adapter sungguhan. Registri sandbox saat ini bukan registri manifest v5; perlu sinkronisasi lima paket, versi immutable dan validasi slot di server. Tidak ada migrasi database atau deployment yang dilakukan oleh tahap frontend ini.
+
 ## Sebelum membuka penjualan
 
 Hubungkan login dan adapter frontend, samakan katalog dan versi harga server termasuk promo serta upgrade, lengkapi publikasi, izin media, batas permintaan, pemulihan pesanan tertunda, RSVP dan QR atomik. Verifikasi kontrak dengan akun sandbox termasuk retry, pembatalan dan rekonsiliasi. Uji pemulihan backup, pembatasan biaya, akses pelanggan berbeda, beban dan HP fisik. Siapkan rollback sebelum mengarahkan domain. Jangan mengaktifkan tombol simulasi atau akun demo di situs produksi.

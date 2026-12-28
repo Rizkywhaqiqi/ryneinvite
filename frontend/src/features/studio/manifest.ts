@@ -1,5 +1,12 @@
 import type { Template, InvitationContent } from "@/types";
 import { PACKAGES, CATEGORIES } from "@/config/site";
+import {
+  MASTER_VERSION,
+  sceneSlots,
+  webpSize,
+  checkRatio,
+  type SceneAssets,
+} from "./assetSpec";
 
 import {
   supportsScene,
@@ -10,7 +17,9 @@ import {
   type Scene,
 } from "./models";
 export type Manifest = {
-  schema: 1 | 2 | 3 | 4;
+  schema: 1 | 2 | 3 | 4 | 5;
+  masterVersion?: "1";
+  sceneAssets?: SceneAssets;
   scene?: Scene;
   layers?: Layers;
   titleScale?: number;
@@ -50,7 +59,29 @@ export function validate(
   m: Manifest,
   available: (id: string) => unknown = artwork,
 ) {
-  if (m?.schema === 4) {
+  if (m?.schema === 5) {
+    const spec = sceneSlots(m.scene);
+    if (
+      m.masterVersion !== MASTER_VERSION ||
+      !m.sceneAssets ||
+      Array.isArray(m.sceneAssets) ||
+      typeof m.sceneAssets !== "object"
+    )
+      throw Error("Versi master atau slot aset tidak valid.");
+    for (const [key, id] of Object.entries(m.sceneAssets)) {
+      if (
+        !Object.hasOwn(spec, key) ||
+        typeof id !== "string" ||
+        !/^[a-f0-9]{64}$/.test(id) ||
+        !available(id)
+      )
+        throw Error("Slot aset master tidak valid: " + key.slice(0, 30));
+      const value = available(id);
+      if (typeof value === "string")
+        checkRatio(key as keyof SceneAssets, ...webpSize(value));
+    }
+  }
+  if (m?.schema === 4 || m?.schema === 5) {
     if (!supportsScene(m.master, m.scene))
       throw Error("Model tidak cocok dengan paket minimum.");
     if (
@@ -74,18 +105,30 @@ export function validate(
         throw Error(
           "Latar atau aset bagian " + key.slice(0, 30) + " tidak valid.",
         );
+      if (key === "map" && m.schema === 5 && m.scene === "little") {
+        if (v.focus !== 50 || v.zoom !== 100 || v.blur !== 0 || v.glare !== 0)
+          throw Error(
+            "Geometri peta v5 harus tetap agar jalur karakter sesuai.",
+          );
+        const value = v.asset && available(v.asset);
+        if (typeof value === "string" && value)
+          checkRatio("map", ...webpSize(value));
+      }
       if (m.master === "essential" && (key !== "cover" || v.blur || v.glare))
         throw Error("Latar per bagian, efek buram dan kilau mulai Alive.");
     }
   }
-  const game = m?.schema === 3 || (m?.schema === 4 && m.family === "game");
+  const game =
+    m?.schema === 3 ||
+    ((m?.schema === 4 || m?.schema === 5) && m.family === "game");
 
   if (
     !m ||
     Object.keys(m).sort().join() !==
       [
         ...Object.keys(starter),
-        ...(m.schema === 4 ? ["scene", "layers", "titleScale"] : []),
+        ...(m.schema >= 4 ? ["scene", "layers", "titleScale"] : []),
+        ...(m.schema === 5 ? ["masterVersion", "sceneAssets"] : []),
         ...(game ? ["worldTitle", "start"] : []),
       ]
         .filter((k) => m.schema !== 1 || k !== "family")
@@ -94,10 +137,11 @@ export function validate(
     Object.entries(m).some(
       ([k, v]) =>
         k !== "schema" &&
-        !(m.schema === 4 && ["layers", "titleScale"].includes(k)) &&
+        !(m.schema >= 4 && ["layers", "titleScale"].includes(k)) &&
+        !(m.schema === 5 && k === "sceneAssets") &&
         typeof v !== "string",
     ) ||
-    ![1, 2, 3, 4].includes(m.schema) ||
+    ![1, 2, 3, 4, 5].includes(m.schema) ||
     (m.schema !== 1 && m.family !== familyFor(m.master, m.scene)) ||
     (game &&
       (m.family !== "game" ||
@@ -129,13 +173,19 @@ export function variation(m: Manifest, version: number): Template {
     master: m.master,
     motion: m.motion,
     asset: m.asset,
-    ...(m.schema === 4
+    ...(m.schema >= 4
       ? {
           ...m.layers!.cover,
           asset: m.asset,
           scene: m.scene,
           titleScale: m.titleScale,
           layers: structuredClone(m.layers),
+        }
+      : {}),
+    ...(m.schema === 5
+      ? {
+          masterVersion: m.masterVersion,
+          sceneAssets: structuredClone(m.sceneAssets),
         }
       : {}),
     ...(m.worldTitle
@@ -169,7 +219,7 @@ export function variation(m: Manifest, version: number): Template {
     createdAt: new Date().toISOString(),
   };
 }
-export async function upload(file: File) {
+export async function upload(file: File, slot?: keyof SceneAssets | "map") {
   if (
     file.size > 2_000_000 ||
     !["image/jpeg", "image/png", "image/webp"].includes(file.type)
@@ -191,6 +241,7 @@ export async function upload(file: File) {
   if (!artwork(id)) {
     const img = await createImageBitmap(file);
     try {
+      if (slot) checkRatio(slot, img.width, img.height);
       if (img.width * img.height > 16000000)
         throw Error("Resolusi melebihi 16 MP.");
       const ratio = Math.min(1, 1024 / Math.max(img.width, img.height));
@@ -208,6 +259,7 @@ export async function upload(file: File) {
       img.close();
     }
   }
+  if (slot) checkRatio(slot, ...webpSize(artwork(id)!));
   return id;
 }
 

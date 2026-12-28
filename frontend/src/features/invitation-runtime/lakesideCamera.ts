@@ -131,11 +131,12 @@ export function camera(
   canvas: HTMLCanvasElement,
   vista: HTMLImageElement,
   panorama: HTMLImageElement,
+  effects = true,
 ) {
   const ctx = canvas.getContext("2d");
   if (!ctx) return;
   const g = ctx;
-  const tree = pine(canvas.ownerDocument);
+  const tree = effects ? pine(canvas.ownerDocument) : null;
   let w = 1,
     h = 1;
   const resize = () => {
@@ -167,13 +168,13 @@ export function camera(
     g.save();
     g.globalAlpha = alpha;
     g.drawImage(img, left, top, width, height);
-    if (!still && shot.place === "lake" && zoom < 1.17) {
+    if (effects && !still && shot.place === "lake" && zoom < 1.17) {
       g.save();
       g.globalAlpha = alpha * clamp((1.17 - zoom) / 0.15);
       aurora(g, seconds, w, h);
       g.restore();
     }
-    if (!still && shot.place === "camp") {
+    if (effects && !still && shot.place === "camp") {
       const x = left + width * 0.53,
         y = top + height * 0.85;
       glow(g, x, y, height * (0.15 + 0.012 * Math.cos(seconds * 14)), 0.59);
@@ -198,19 +199,27 @@ export function camera(
     still: boolean,
   ) => {
     if (!w || !h) return;
-    const t = still ? 1 : smooth(clamp(progress * 3.2));
+    const t = still ? progress : smooth(clamp(progress));
     const push = still ? 0 : 0.053 * Math.sin(progress * Math.PI) ** 2;
     g.clearRect(0, 0, w, h);
-    if (from.place === to.place || still) {
+    if (from.place === to.place) {
       const shot = { ...to, x: mix(from.x, to.x, t), y: mix(from.y, to.y, t) };
       paint(shot, mix(from.zoom, to.zoom, t) + push, 1, seconds, still);
+    } else if (still) {
+      const shot = t === 0 ? from : to;
+      paint(shot, shot.zoom, 1, seconds, true);
     } else {
       if (t < 1) paint(from, from.zoom + 0.45 * t, 1, seconds, still);
       paint(to, to.zoom + 0.12 * (1 - t) + push, t, seconds, still);
     }
-    if (still) return;
+    if (still || !effects) return;
     // Perspective projection for near trees and strands of bulbs at the forest entrance.
-    if (from.place === "lake" && to.place === "camp" && progress < 0.4) {
+    if (
+      tree &&
+      from.place === "lake" &&
+      to.place === "camp" &&
+      progress < 0.4
+    ) {
       const travel = progress / 0.4;
       g.save();
       g.globalAlpha = Math.sin(travel * Math.PI);

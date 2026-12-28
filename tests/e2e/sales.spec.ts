@@ -161,11 +161,11 @@ test("pricing links open the chosen master, including offline artwork and 3D ges
 }) => {
   await page.goto("/pricing");
   for (const [code, slug] of [
-    ["essential", "hilal"],
-    ["alive", "telaga"],
-    ["story", "savana"],
+    ["essential", "ivory-editorial"],
+    ["alive", "pawiwahan-agung"],
+    ["story", "aurora-camping"],
     ["beyond", "aurora-lakeside"],
-    ["infinity", "astara"],
+    ["infinity", "little-world"],
   ]) {
     await expect(page.getByTestId("demo-" + code)).toHaveAttribute(
       "href",
@@ -179,16 +179,13 @@ test("pricing links open the chosen master, including offline artwork and 3D ges
     "infinity",
   );
   await frame.getByTestId("inv-open-btn").click();
-  const cube = frame.getByTestId("keepsake-cube");
-  await cube.scrollIntoViewIfNeeded();
-  const box = (await cube.boundingBox())!;
-  await page.mouse.move(box.x + box.width * 0.75, box.y + box.height / 2);
-  await page.mouse.down();
-  await page.mouse.move(box.x + box.width * 0.25, box.y + box.height / 2, {
-    steps: 8,
-  });
-  await page.mouse.up();
-  await expect(
-    frame.getByRole("button", { name: "Acara", exact: true }),
-  ).toHaveAttribute("aria-pressed", "true");
+  const character=frame.getByTestId("world-character");
+  await expect(character).toBeVisible();
+  const before=await character.getAttribute("style");
+  await frame.getByLabel("ArrowUp").click();
+  await expect(character).not.toHaveAttribute("style",before!);
+  await expect(frame.getByTestId("garden-camera")).toBeVisible();
+  await frame.getByText("Peta penuh",{exact:true}).click();
+  await frame.getByTestId("visit-rsvp").click();
+  await expect(frame.getByTestId("inv-rsvp-name")).toBeVisible();
 });

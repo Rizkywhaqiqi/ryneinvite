@@ -18,7 +18,9 @@ export function Surface({
   content: c,
   section,
   children,
+  cinematic = false,
 }: {
+  cinematic?: boolean;
   content: Content;
   section: Destination;
   children: ReactNode;
@@ -34,7 +36,12 @@ export function Surface({
     photo ||
     artwork(theme.layers?.[section]?.asset) ||
     (theme.scene && backdrop(theme.scene));
-  if (!layer || !url) return children;
+  if (
+    !layer ||
+    !url ||
+    (cinematic && !photo && !theme.layers?.[section]?.asset)
+  )
+    return children;
   return (
     <div className="ry-surface" data-surface={section}>
       <img loading="lazy" alt="" src={url} style={position(layer)} />
@@ -109,7 +116,13 @@ export function InvitationArt({
       )}
       <div className="ry-letter">
         <p>{open ? "Undangan" : "Hari istimewa"}</p>
-        <h1 data-testid={!open || scene==="aurora-film" ? "inv-title" : undefined}>{c.cover.title}</h1>
+        <h1
+          data-testid={
+            !open || scene === "aurora-film" ? "inv-title" : undefined
+          }
+        >
+          {c.cover.title}
+        </h1>
         <div className="ry-line" aria-hidden="true">
           <i />
         </div>

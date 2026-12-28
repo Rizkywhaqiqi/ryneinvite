@@ -1,5 +1,6 @@
 import { strToU8, zipSync } from "fflate";
 import { artwork, validate, type Manifest } from "./manifest";
+import { checkRatio, type SceneAssets } from "./assetSpec";
 
 const MAX = 4096;
 const limit = 2_000_000;
@@ -25,9 +26,11 @@ async function digest(data: Uint8Array<ArrayBuffer>) {
 }
 function assets(m: Manifest) {
   return new Set(
-    [m.asset, ...Object.values(m.layers ?? {}).map((x) => x.asset)].filter(
-      Boolean,
-    ),
+    [
+      m.asset,
+      ...Object.values(m.layers ?? {}).map((x) => x.asset),
+      ...Object.values(m.sceneAssets ?? {}),
+    ].filter(Boolean),
   );
 }
 export async function exportPack(source: Manifest) {
@@ -43,6 +46,8 @@ export async function exportPack(source: Manifest) {
     const hash = await digest(bytes);
     files["assets/" + hash + ".webp"] = bytes;
     if (m.asset === id) m.asset = hash;
+    for (const k of Object.keys(m.sceneAssets ?? {}) as (keyof SceneAssets)[])
+      if (m.sceneAssets![k] === id) m.sceneAssets![k] = hash;
     for (const v of Object.values(m.layers ?? {}))
       if (v.asset === id) v.asset = hash;
   }
@@ -151,7 +156,15 @@ export async function importPack(file: File) {
       new Blob([bytes], { type: "image/webp" }),
     );
     const valid = Math.max(img.width, img.height) <= 1024;
-    img.close();
+    try {
+      if (m.schema === 5 && m.scene === "little" && m.layers?.map?.asset === id)
+        checkRatio("map", img.width, img.height);
+      for (const [key, value] of Object.entries(m.sceneAssets ?? {}))
+        if (value === id)
+          checkRatio(key as keyof SceneAssets, img.width, img.height);
+    } finally {
+      img.close();
+    }
     if (!valid) reject();
     const chunks = [];
     for (let i = 0; i < bytes.length; i += 8192)

@@ -114,7 +114,7 @@ export default function Game({ content, sections, renderSection }: Props) {
           </button>
         )}
       </div>
-      {!direct && explore && (
+      {!direct && explore && content.theme.scene !== "little" && (
         <div className="px-4 text-center">
           <Suspense fallback={null}>
             <Keepsake content={content} />

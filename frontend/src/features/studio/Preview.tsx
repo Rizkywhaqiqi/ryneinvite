@@ -33,7 +33,7 @@ export function Preview({
   const template = variation(design, 0);
   const demo = demoContentFor(template);
   if (sample.trim()) demo.cover.title = sample.trim();
-  const scene = design.schema === 4;
+  const scene = design.schema >= 4;
   if (scene) {
     demo.gallery = [
       template.thumbnail,

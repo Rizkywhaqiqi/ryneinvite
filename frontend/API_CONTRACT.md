@@ -7,6 +7,16 @@ Acuan aktif ada di [roadmap](../plan/plan.md) dan [panduan implementasi](../docs
 - Satu transaksi tambahan pada Story ke atas memberi 100 QR seharga Rp15.000. Penerbitan menghabiskan satu kuota per token. RSVP, kunjungan dan jumlah anggota keluarga dipisahkan. Semua paket memperoleh arsip ringkas.
 - Versi demo v4 tidak memigrasikan data browser v3. QRIS, konfigurasi, publikasi, referral, check-in dan penjualan adalah simulasi. Belum ada endpoint produksi.
 
+## Serah terima Studio v5 dan engine
+
+Sumber kebenaran kontrak data adalah types/index.ts, manifest.ts, adapter services, dan [panduan v5](../docs/template-system/v5/Panduan-Studio-v5.md). Server katalog harus menyimpan versi template immutable: id, series, version, tier minimum, kategori, manifest (schema 5/masterVersion/sceneAssets/layers), referensi media, status, dan versi renderer kompatibel. Server memvalidasi slot, rasio, MIME melalui decode, ukuran, hash isi kanonik, kepemilikan aset, batas arsip, serta menolak skrip. Gunakan R2 privat/staging untuk upload dan aset tervalidasi beralamat hash. Jangan menerima data URL gambar dari frontend sebagai ID produksi. Ganti artwork()/upload() browser dengan resolver dan adapter media saat integrasi. Studio hanya untuk superadmin; frontend pengguna menerima manifest yang telah diproyeksikan. Jangan memasukkan identitas pelanggan ke aset master.
+
+- Model penjualan/entitlement bersumber dari pesanan yang diverifikasi server. Master, scene, camera slots, tier, dan grant tidak dapat ditimpa oleh editor pelanggan. Perubahan tema/asset yang diizinkan diproses dengan allowlist.
+- Publish menyimpan snapshot isi, media dan versi template/renderer, serta waktu kedaluwarsa yang konsisten. Gunakan optimistic concurrency, transaksi, dan audit log. Jangan terbitkan draf melalui URL preview.
+- PublicInvitationApi tetap satu jalur semua engine. resolveGuest menghasilkan name dan seats terotorisasi; respons pribadi tidak boleh masuk cache. Untuk produksi gunakan token QR opaque terikat ke undangan dan pass; putuskan pemisahan token tautan dan token pemindaian (jangan gunakan identitas atau nomor kursi sebagai rahasia). Jika dipisah, perbarui GuestAccess dan GuestPass bersama-sama. Pemindaian server memeriksa status, kapasitas, duplikasi/idempotensi dan hak operator atomik. Public RSVP dan ucapan memiliki rate limit, validasi serta moderasi; pembukaan halaman tidak mengonsumsi kuota.
+- Urutan integrasi: auth + DB + katalog/Studio → media/draf → publikasi/tamu/RSVP → checkout/webhook + QR → observability, backup, load test dan deploy. Semua efek kamera/scroll berjalan di klien tanpa panggilan per frame.
+- Adapter demo saat ini memakai localStorage/IndexedDB; browser berbeda belum berbagi draf atau katalog. Worker sandbox yang terpisah masih belum mencakup seluruh kontrak v5. Migrasikan secara bertahap dan jangan aktifkan pembayaran nyata sebelum tes sandbox lulus.
+
 ## Batas data yang harus dipertahankan saat memasang API
 
 Rute berikut merupakan rancangan untuk mengganti penyimpanan browser. Server perlu memeriksa kepemilikan, status, versi dan hak paket pada setiap tindakan. Demo belum memberikan isolasi akun di tingkat server.
