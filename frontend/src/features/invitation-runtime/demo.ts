@@ -1,34 +1,75 @@
+import { coverFor } from "@/features/studio/manifest";
 import type { InvitationContent, Template } from "@/types";
-import { buildSeed, defaultContent } from "@/services/mock/fixtures";
+import { defaultContent } from "@/services/mock/fixtures";
+import { eventFor, trialTitle, type Trial } from "@/features/sales/selection";
 
-// Demo content for template previews — derived from the seeded showcase invitation
-// with the template's own theme applied. Never touches a customer's real data.
-let cached: InvitationContent | null = null;
-
-export function demoContentFor(
-  t: Pick<
-    Template,
-    "tier" | "categoryIds" | "themeId" | "defaultContent" | "name"
-  >,
-): InvitationContent {
-  if (!cached) cached = buildSeed().invitations[0].content;
-  const cat = t.categoryIds[0];
-  const base = structuredClone(cached);
-  if (cat === "cat-khitanan" || cat === "cat-birthday") {
-    const name = cat === "cat-birthday" ? "Ulang Tahun Nara" : "Khitanan Arka";
-    base.cover.title = name;
-    base.cover.image = "";
-    base.organizer = {
-      ...defaultContent().organizer,
-      mode: "organizer",
-      organizerName: "Keluarga Aditya",
+export function baseFor(t: Template, categoryId: string): InvitationContent {
+  const c = { ...defaultContent(), ...structuredClone(t.defaultContent) };
+  const couple = ["cat-wedding", "cat-engagement"].includes(categoryId);
+  c.theme.master = t.tier;
+  c.theme.palette = t.themeId;
+  c.cover.image = t.manifest?.asset ? "" : coverFor(t, categoryId);
+  if (categoryId !== "cat-wedding") {
+    c.opening = {
+      greeting: "Dengan penuh sukacita",
+      quote:
+        "Kami mengundang Anda untuk merayakan hari istimewa ini bersama kami.",
     };
-    base.schedules = [
-      { ...base.schedules[0], title: name, venueName: "Taman Melati" },
-    ];
-    base.gallery = [];
-    base.hiddenSections = ["story", "gift"];
+    c.schedules[0].title = "Acara utama";
+    c.organizer.mode = couple ? "couple" : "organizer";
+    c.closing.message = "Terima kasih atas doa dan kehadiran Anda.";
   }
-  const theme = t.defaultContent.theme ?? base.theme;
-  return { ...base, theme: { ...theme, master: t.tier, palette: t.themeId } };
+  return c;
+}
+export function demoContentFor(
+  t: Template,
+  slug?: string | null,
+  trial?: Trial,
+): InvitationContent {
+  const cat = eventFor(t, slug);
+  const c = baseFor(t, cat.id);
+  const couple = c.organizer.mode === "couple";
+  const name =
+    cat.id === "cat-birthday"
+      ? "Nara"
+      : cat.id === "cat-khitanan"
+        ? "Arka"
+        : "";
+  c.cover.title =
+    (trial && trialTitle(trial, cat.id, cat.name)) ||
+    (couple ? "Dimas & Anisa" : cat.name + (name ? " " + name : ""));
+  if (trial?.image) c.cover.image = trial.image;
+  if (couple) {
+    c.organizer.groom.name = trial?.nameA.trim() || "Dimas";
+    c.organizer.bride.name = trial?.nameB.trim() || "Anisa";
+  } else c.organizer.organizerName = trial?.nameA.trim() || "Keluarga Aditya";
+  const date =
+    trial?.date ||
+    new Date(Date.now() + 45 * 86400000).toISOString().slice(0, 10);
+  c.cover.subtitle = new Date(date + "T00:00:00").toLocaleDateString("id-ID", {
+    weekday: "long",
+    day: "numeric",
+    month: "long",
+    year: "numeric",
+  });
+  Object.assign(c.schedules[0], {
+    date,
+    venueName: "Taman Melati",
+    address: "Jl. Melati No. 12, Pontianak",
+    title: cat.id === "cat-wedding" ? "Resepsi" : cat.name,
+  });
+  if (couple && t.tier !== "essential" && t.capabilities.includes("story"))
+    c.story = {
+      enabled: true,
+      items: [
+        {
+          id: "pertemuan",
+          title: "Pertama bertemu",
+          date: "Juli 2023",
+          text: "Satu meja di kedai kopi, dua buku yang sama. Dari sanalah percakapan kami bermula.",
+          image: "",
+        },
+      ],
+    };
+  return c;
 }

@@ -1,3 +1,5 @@
+import {useLayoutEffect} from "react";
+import {useLocation,useNavigationType} from "react-router-dom";
 import { lazy, Suspense, type ReactNode } from "react";
 import { Routes, Route, Link } from "react-router-dom";
 import PublicLayout from "@/layouts/PublicLayout";
@@ -84,6 +86,9 @@ function NotFound() {
 }
 
 export default function App() {
+  const {pathname,search}=useLocation();
+  const action=useNavigationType();
+  useLayoutEffect(()=>{if(action!=="POP")window.scrollTo(0,0)},[pathname,action]);
   return (
     <S>
       <Routes>
@@ -106,7 +111,7 @@ export default function App() {
           <Route path="/refund-policy" element={<S><RefundPolicy /></S>} />
           <Route path="*" element={<NotFound />} />
         </Route>
-        <Route path="/preview/:slug" element={<TemplatePreview />} />
+        <Route path="/preview/:slug" element={<TemplatePreview key={pathname+search} />} />
         <Route path="/render/template/:slug" element={<RenderTemplate />} />
         <Route path="/u/:slug" element={<PublicInvitation />} />
         <Route path="/login" element={<LoginPage />} />
@@ -116,15 +121,15 @@ export default function App() {
         <Route path="/logout" element={<Logout />} />
         <Route path="/checkout" element={<Checkout />} />
         <Route path="/checkout/:orderId" element={<CheckoutOrder />} />
-        <Route path="/payment/success" element={<PaymentResult kind="success" />} />
-        <Route path="/payment/pending" element={<PaymentResult kind="pending" />} />
-        <Route path="/payment/failed" element={<PaymentResult kind="failed" />} />
+        <Route path="/payment/success" element={<PaymentResult />} />
+        <Route path="/payment/pending" element={<PaymentResult />} />
+        <Route path="/payment/failed" element={<PaymentResult />} />
         <Route path="/payment/:orderId" element={<Payment />} />
         <Route path="/app/invitations/:id/editor" element={<Editor />} />
         <Route path="/app" element={<CustomerLayout />}>
           <Route index element={<S><Dashboard /></S>} />
           <Route path="invitations" element={<S><InvitationsList /></S>} />
-          <Route path="invitations/new" element={<S><CreateWizard /></S>} />
+          <Route path="invitations/new" element={<S><CreateWizard key={search} /></S>} />
           <Route path="invitations/:id" element={<S><InvitationOverview /></S>} />
           <Route path="invitations/:id/preview" element={<S><InvitationPreviewPage /></S>} />
           <Route path="invitations/:id/publish" element={<S><PublishPage /></S>} />

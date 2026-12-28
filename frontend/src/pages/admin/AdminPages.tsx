@@ -1,3 +1,4 @@
+import {labels,count} from "@/features/sales/metrics";
 import {thumbnail} from "@/features/studio/manifest";
 import Studio from "@/features/studio/Studio";
 import {AdminShop} from "@/features/shop/AdminShop";
@@ -48,6 +49,13 @@ export function AdminOverview() {
       <PageHeader eyebrow="Superadmin" title="Overview operasional" actions={
         <div className="flex border border-border" role="group" aria-label="Rentang tanggal">{RANGES.map(([v, l]) => <button key={v} type="button" onClick={() => setRange(v)} aria-pressed={range === v} data-testid={`admin-range-${v}`} className={cn("px-3 py-1.5 text-xs", range === v && "bg-foreground text-background")}>{l}</button>)}</div>
       } />
+      <section className="mb-6 rounded-xl border bg-card p-5" data-testid="sales-events">
+        <h2 className="font-heading text-xl">Aktivitas pembelian</h2>
+        <p className="mt-1 text-sm text-muted-foreground">Jumlah tindakan selama demo di browser ini, termasuk kunjungan berulang. Rentang tanggal di atas hanya untuk ringkasan operasional.</p>
+        <dl className="mt-4 grid grid-cols-2 gap-4 sm:grid-cols-4">
+          {Object.entries(labels).map(([key,label])=><div key={key}><dt className="text-xs text-muted-foreground">{label}</dt><dd className="text-2xl">{count(key as keyof typeof labels)}</dd></div>)}
+        </dl>
+      </section>
       {!d ? <Skeleton className="h-40" /> : (
         <>
           <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">

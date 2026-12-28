@@ -451,12 +451,12 @@ export default function InvitationRenderer({ content, guestName, mode, invitatio
   };
 
   return (
-    <div data-master={content.theme.master??"essential"} data-motion={content.theme.motion} data-testid="invitation-runtime" className={`${palette} relative min-h-full`} style={style}>
+    <div data-master={content.theme.master??"essential"} data-motion={content.theme.motion} data-testid="invitation-runtime" className={`${palette} relative min-h-full break-words ${compact&&!opened?"h-full overflow-hidden":""}`} style={style}>
       {!opened && (
-        <div data-testid="inv-cover" className={`${compact ? "absolute" : "fixed"} inset-0 z-30 flex flex-col items-center justify-end text-center text-white`}>
+        <div data-testid="inv-cover" className={`${compact ? "absolute" : "fixed"} inset-0 z-30 flex flex-col items-center overflow-y-auto bg-[#29463c] text-center text-white`}>
           {(art||content.cover.image) && <img src={art||content.cover.image} alt="" className="absolute inset-0 h-full w-full object-cover" fetchPriority="high" />}
           <div className="absolute inset-0 bg-gradient-to-b from-black/30 via-black/40 to-black/80" />
-          <div className="relative px-8 pb-16">
+          <div className="relative mt-auto max-w-full px-5 py-10">
             <p className="text-xs tracking-[0.3em] uppercase opacity-80">Undangan</p>
             <h1 className="mt-3 font-heading text-4xl leading-tight">{content.cover.title}</h1>
             <p className="mt-3 text-sm opacity-85">{content.cover.subtitle}</p>
@@ -472,7 +472,7 @@ export default function InvitationRenderer({ content, guestName, mode, invitatio
       )}
       <header className="relative flex min-h-[70vh] flex-col items-center justify-center overflow-hidden px-6 py-20 text-center text-white">
         {(art||content.cover.image) && <img src={art||content.cover.image} alt="" className="absolute inset-0 h-full w-full object-cover" />}
-        <div className="absolute inset-0 bg-black/45" />
+        <div className="absolute inset-0 bg-black/55" />
         {content.theme.master==="alive"&&<div className="journey-frame absolute inset-8 rounded-t-full border border-white/60" aria-hidden="true"/>}
         <div className="relative">
           <p className="text-xs tracking-[0.3em] uppercase opacity-80">The Celebration of</p>

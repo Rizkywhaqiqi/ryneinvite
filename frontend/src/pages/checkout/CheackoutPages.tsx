@@ -1,3 +1,4 @@
+import {missingDetails} from "@/features/invitations/readiness";
 import { cost,keys,extras,canAdd,planFor,type Extra } from "@/features/shop/rules";
 import { useEffect, useState } from "react";
 import { Link, Navigate, useNavigate, useParams, useSearchParams } from "react-router-dom";
@@ -38,6 +39,7 @@ export function Checkout() {
   const invId = params.get("invitation") ?? "";
   const inv = useInvitation(invId || undefined);
   const mine = useMyInvitations();
+  const missing=inv.data&&!inv.data.paid?missingDetails(inv.data.content):[];
   const [pkgOpen, setPkgOpen] = useState(false);
   // Package is chosen at the start of the wizard and stored on the invitation.
   const pkg: TierCode = effectivePackage(inv.data?.packageCode);
@@ -53,7 +55,7 @@ export function Checkout() {
   const quote = useQuery({
     queryKey: ["quote", invId,plan.price,selected,pkg, dRef, dCoupon, s?.userId],
     queryFn: () => checkoutService.quote({ invitationId:invId,extras:selected,packageCode: pkg, referralCode: dRef || undefined, couponCode: dCoupon || undefined, userId: s?.userId }),
-    enabled: !!s && !!inv.data,
+    enabled: !!s && !!inv.data && s.userId===inv.data.ownerId,
   });
   const order = useMutation({
     mutationFn: () => checkoutService.createOrder({ extras:selected,userId: s!.userId, userName: s!.name, invitationId: inv.data!.id, invitationTitle: inv.data!.title, packageCode: pkg, referralCode: quote.data?.referralApplied ? dRef : undefined, couponCode: quote.data?.couponApplied ? dCoupon : undefined }),
@@ -70,7 +72,7 @@ export function Checkout() {
             <ul className="divide-y divide-border">{mine.data!.items.filter((i) => !i.paid).map((i) => <li key={i.id}><Link to={`/checkout?invitation=${i.id}`} className="block py-3 text-sm hover:underline" data-testid={`checkout-pick-${i.id}`}>{i.title}</Link></li>)}</ul>
           )}
         </SectionCard>
-      ) : inv.isError ? <ErrorState message="Undangan tidak ditemukan." /> : inv.data?.paid && !params.has("extras") ? (
+      ) : inv.isError || (inv.data&&inv.data.ownerId!==s?.userId) ? <ErrorState message="Undangan tidak ditemukan." /> : inv.data?.paid && !params.has("extras") ? (
         <SectionCard title="Undangan sudah lunas" testId="checkout-already-paid">
           <p className="text-sm text-muted-foreground">{inv.data.title} sudah dibayar dengan paket {TIER_LABEL[pkg]}. Untuk membuka template & fitur lebih banyak, naikkan paket dengan membayar selisihnya.</p>
           <div className="mt-4 flex gap-2">
@@ -81,7 +83,9 @@ export function Checkout() {
       ) : (
         <div className="grid gap-6 lg:grid-cols-[1.4fr_1fr]">
           <div className="space-y-6">
-            <SectionCard title="Undangan" testId="checkout-invitation"><p className="font-medium">{inv.data?.title}</p><p className="text-xs text-muted-foreground">{inv.data?.templateName}</p></SectionCard>
+            <SectionCard title="Undangan" testId="checkout-invitation"><p className="font-medium">{inv.data?.title}</p><p className="text-xs text-muted-foreground">{inv.data?.templateName}</p>
+            {missing.length>0&&<p className="mt-3 text-sm">Draf bisa dibayar sekarang. Sebelum terbit, lengkapi {missing.join(", ")} di <Link className="underline" to={"/app/invitations/"+invId+"/editor"}>editor</Link>.</p>}
+            </SectionCard>
             {!inv.data?.paid&&<SectionCard title="Paket" testId="checkout-package-summary" action={<button type="button" className="text-xs text-olive underline underline-offset-4" onClick={() => setPkgOpen(true)} data-testid="checkout-change-package">Ganti paket</button>}>
               <div className="flex flex-wrap items-center gap-3">
                 <TierBadge tier={pkg} testId="checkout-package-tier" />
@@ -99,7 +103,7 @@ export function Checkout() {
                 <div><Label htmlFor="ck-cpn">Kode kupon</Label><Input id="ck-cpn" value={coupon} onChange={(e) => setCoupon(e.target.value.toUpperCase())} placeholder="KODEKUPON" className="mt-1.5 font-mono" data-testid="checkout-coupon-input" /></div>
               </div>
               {quote.data?.referralApplied && <p className="mt-3 text-xs">Kode referral diterima.</p>}{quote.data?.couponMessage && <p className="mt-3 text-xs text-warning" data-testid="checkout-code-message">{quote.data.couponMessage}</p>}
-              <p className="mt-2 text-xs text-muted-foreground">Referral memberi komisi pada pengajak. Demo: coba referral <span className="font-mono">RYNE-SITI</span> atau kupon <span className="font-mono">WEDDING10</span>.</p>
+              <p className="mt-2 text-xs text-muted-foreground">Referral memberi komisi pada pengajak. Demo: coba referral <span className="font-mono">RYNE-SITI</span> atau kupon pembelian pertama <span className="font-mono">WEDDING10</span>.</p>
             </SectionCard>}
             <SectionCard title="Metode pembayaran" testId="checkout-method">
               <label className="flex items-center gap-3 border border-olive bg-accent p-3 text-sm"><input type="radio" checked readOnly className="accent-[var(--olive)]" /><QrCode className="h-5 w-5" /><span><strong>QRIS</strong> — e-wallet & mobile banking</span></label>
@@ -107,6 +111,7 @@ export function Checkout() {
           </div>
           <aside>
             <SectionCard title="Ringkasan pesanan" testId="checkout-summary" className="lg:sticky lg:top-6">
+              {quote.isError&&<p role="alert">{quote.error.message}</p>}
               {quote.data && (
                 <dl className="space-y-2 text-sm">
                   <div className="flex justify-between"><dt>Biaya layanan</dt><dd>Rp0</dd></div><div className="flex justify-between"><dt>Paket</dt><dd data-testid="checkout-summary-package">{plan.name} · 180 hari</dd></div>
@@ -116,10 +121,10 @@ export function Checkout() {
                   <div className="flex justify-between border-t border-border pt-3 text-base font-semibold"><dt>Total bayar</dt><dd className="font-mono" data-testid="checkout-total">{formatIDR(quote.data.total)}</dd></div>
                 </dl>
               )}
-              <p className="mt-3 text-[0.7rem] text-muted-foreground">Total akhir divalidasi ulang oleh server saat pesanan dibuat.</p>
+              <p className="mt-3 text-[0.7rem] text-muted-foreground">Periksa total sebelum membuat pesanan. Pembayaran di sini hanya simulasi.</p>
               <p className="mt-3 text-xs text-muted-foreground">Pelanggan: {s?.name} · {s?.email}</p>
               <button type="button" className="mt-4 block text-xs text-olive underline underline-offset-4" onClick={() => setPkgOpen(true)} data-testid="checkout-summary-change-package">Ganti paket</button>
-              <Button className="mt-5 h-11 w-full" disabled={!inv.data || !quote.data?.total || order.isPending||referral.trim()!==dRef||coupon.trim()!==dCoupon} onClick={() => order.mutate()} data-testid="checkout-create-order">Buat pesanan & bayar</Button>
+              <Button className="mt-5 h-11 w-full" disabled={!inv.data || !quote.data?.total || (!!dCoupon&&!quote.data.couponApplied) || order.isPending||referral.trim()!==dRef||coupon.trim()!==dCoupon} onClick={() => order.mutate()} data-testid="checkout-create-order">Buat pesanan & bayar</Button>
             </SectionCard>
           </aside>
         </div>
@@ -144,28 +149,40 @@ export function Payment() {
   const qc = useQueryClient();
   const [checks, setChecks] = useState(0);
   const [now, setNow] = useState(Date.now());
-  const st = useQuery({ queryKey: ["payment", orderId], queryFn: () => checkoutService.checkStatus(orderId!), retry: false });
-  const status = st.data?.order.status;
+  const user=useSession();
+  const st=useQuery({queryKey:["payment",orderId,user?.userId],queryFn:()=>checkoutService.checkStatus(orderId!),enabled:!!user,retry:false,staleTime:0});
+  const refetch=st.refetch;
+  const status = st.data?.order.userId===user?.userId?st.data?.order.status:undefined;
   const expires = st.data?.order.expiresAt ? new Date(st.data.order.expiresAt).getTime() : 0;
   const remaining = Math.max(0, expires - now);
 
   useEffect(() => { const t = setInterval(() => setNow(Date.now()), 1000); return () => clearInterval(t); }, []);
   useEffect(() => {
-    if (status !== "pending" || checks >= CHECK_SCHEDULE.length) return;
-    const t = setTimeout(() => { if (!document.hidden) { void st.refetch(); setChecks((c) => c + 1); } }, CHECK_SCHEDULE[checks]);
-    return () => clearTimeout(t);
-  }, [status, checks, st]);
+    if(status!=="pending"||checks>=CHECK_SCHEDULE.length)return;
+    let timer:number;
+    const schedule=()=>{
+      window.clearTimeout(timer);
+      if(document.hidden)return;
+      timer=window.setTimeout(()=>{
+        void refetch();
+        setChecks(c=>c+1);
+      },CHECK_SCHEDULE[checks]);
+    };
+    schedule();
+    document.addEventListener("visibilitychange",schedule);
+    return ()=>{window.clearTimeout(timer);document.removeEventListener("visibilitychange",schedule)};
+  }, [status, checks, refetch, orderId]);
   useEffect(() => {
     if (status === "paid") nav(`/payment/success?order=${orderId}`, { replace: true });
-    if (status === "failed") nav(`/payment/failed?order=${orderId}`, { replace: true });
+
   }, [status, nav, orderId]);
 
-  const after = () => { qc.invalidateQueries({ queryKey: ["payment", orderId] }); qc.invalidateQueries({ queryKey: ["invitations"] }); qc.invalidateQueries({ queryKey: ["invitation"] }); qc.invalidateQueries({ queryKey: ["orders"] }); };
+  const after = () => { qc.invalidateQueries({ queryKey: ["payment", orderId] }); qc.invalidateQueries({ queryKey: ["invitations"] }); qc.invalidateQueries({ queryKey: ["invitation"] }); qc.invalidateQueries({ queryKey: ["orders"] }); qc.invalidateQueries({queryKey:["quote"]}); qc.invalidateQueries({queryKey:["order",orderId]}); };
   const paid = useMutation({ mutationFn: () => checkoutService.simulatePaid(orderId!), onSuccess: after, onError: (e: Error) => toast.error(e.message) });
-  const fail = useMutation({ mutationFn: () => checkoutService.simulateFailed(orderId!), onSuccess: after });
-  const retry = useMutation({ mutationFn: () => checkoutService.retry(orderId!), onSuccess: () => { setChecks(0); after(); } });
+  const fail = useMutation({ mutationFn: () => checkoutService.simulateFailed(orderId!), onSuccess: ()=>{after();nav(`/payment/failed?order=${orderId}`,{replace:true})} });
+  const retry = useMutation({ mutationFn: () => checkoutService.retry(orderId!), onError:(e:Error)=>toast.error(e.message), onSuccess: () => { setChecks(0); after(); } });
 
-  if (st.isError) return <CheckoutShell><ErrorState message="Pesanan tidak ditemukan." /></CheckoutShell>;
+  if (st.isError||(st.data&&st.data.order.userId!==user?.userId)) return <CheckoutShell><ErrorState message="Pesanan tidak ditemukan." /></CheckoutShell>;
   const o = st.data?.order;
   const mm = String(Math.floor(remaining / 60000)).padStart(2, "0");
   const ss = String(Math.floor((remaining / 1000) % 60)).padStart(2, "0");
@@ -210,14 +227,20 @@ export function Payment() {
   );
 }
 
-export function PaymentResult({ kind }: { kind: "success" | "pending" | "failed" }) {
+export function PaymentResult() {
+  const user=useSession();
   const [params] = useSearchParams();
   const orderId = params.get("order");
-  const o = useQuery({ queryKey: ["order", orderId], queryFn: () => checkoutService.getOrder(orderId!), enabled: !!orderId, retry: false });
+  const result=useQuery({queryKey:["payment",orderId,user?.userId],queryFn:()=>checkoutService.checkStatus(orderId!),enabled:!!orderId&&!!user,retry:false,staleTime:0});
+  const order=result.data?.order;
+  if(!orderId||result.isError||(order&&order.userId!==user?.userId))return <CheckoutShell><ErrorState message="Pesanan tidak ditemukan."/></CheckoutShell>;
+  if(!order||result.isFetching)return <CheckoutShell><p role="status">Memeriksa pembayaran…</p></CheckoutShell>;
+  const kind=order.status==="paid"?"success":order.status==="pending"?"pending":"failed";
+  const retryable=["pending","expired","failed"].includes(order.status);
   const cfg = {
-    success: { Icon: CheckCircle2, cls: "text-success", title: "Pembayaran berhasil (demo)", text: o.data?.addonOnly?"Kuota bertambah 100 QR. Masa aktif tetap sama.":o.data?.kind === "upgrade" ? `Paket berhasil dinaikkan (${o.data.packageName}). Template & fitur paket baru sudah terbuka di editor.` : "Status pembayaran tercatat lunas dalam simulasi. Undangan Anda kini siap dipublikasikan." },
+    success: { Icon: CheckCircle2, cls: "text-success", title: "Pembayaran berhasil (demo)", text: order.addonOnly?"Kuota bertambah 100 QR. Masa aktif tetap sama.":order.kind === "upgrade" ? `Paket berhasil dinaikkan (${order.packageName}). Template & fitur paket baru sudah terbuka di editor.` : "Status pembayaran tercatat lunas dalam simulasi. Periksa detail acara sebelum menerbitkan undangan." },
     pending: { Icon: Clock, cls: "text-warning", title: "Menunggu pembayaran", text: "Kami belum menerima konfirmasi pembayaran Anda." },
-    failed: { Icon: XCircle, cls: "text-destructive", title: "Pembayaran gagal", text: "Pembayaran tidak berhasil. Anda dapat mencoba lagi." },
+    failed: { Icon: XCircle, cls: "text-destructive", title: order.status==="expired"?"Pembayaran kedaluwarsa":order.status==="refunded"?"Dana dikembalikan":order.status==="cancelled"?"Pesanan dibatalkan":"Pembayaran gagal", text:retryable?"Anda dapat mencoba lagi.":"Lihat daftar pesanan untuk detail." },
   }[kind];
   return (
     <CheckoutShell>
@@ -225,12 +248,12 @@ export function PaymentResult({ kind }: { kind: "success" | "pending" | "failed"
         <cfg.Icon className={cn("mx-auto h-12 w-12", cfg.cls)} />
         <h1 className="mt-4 text-2xl font-semibold">{cfg.title}</h1>
         <p className="mt-2 text-sm text-muted-foreground">{cfg.text}</p>
-        {o.data && <p className="mt-4 font-mono text-sm">{o.data.number} · {formatIDR(o.data.total)} · {formatDateTime(o.data.createdAt)}</p>}
+        {order && <p className="mt-4 font-mono text-sm">{order.number} · {formatIDR(order.total)} · {formatDateTime(order.createdAt)}</p>}
         <div className="mt-6 flex flex-wrap justify-center gap-2">
-          {kind === "success" && o.data?.kind === "new" && !o.data.addonOnly && <Link to={`/app/invitations/${o.data.invitationId}/publish`} className={buttonVariants()} data-testid="result-publish-btn">Publikasikan undangan</Link>}
-          {kind==="success"&&o.data?.addonOnly&&<Link className={buttonVariants()} to={"/app/invitations/"+o.data.invitationId}>Kelola undangan</Link>}
-          {kind === "success" && o.data?.kind === "upgrade" && <Link to={`/app/invitations/${o.data.invitationId}/editor`} className={buttonVariants()} data-testid="result-editor-btn">Buka editor</Link>}
-          {kind !== "success" && orderId && <Link to={`/payment/${orderId}`} className={buttonVariants()} data-testid="result-retry-btn">Coba bayar lagi</Link>}
+          {kind === "success" && order.kind === "new" && !order.addonOnly && <Link to={`/app/invitations/${order.invitationId}/publish`} className={buttonVariants()} data-testid="result-publish-btn">Publikasikan undangan</Link>}
+          {kind==="success"&&order.addonOnly&&<Link className={buttonVariants()} to={"/app/invitations/"+order.invitationId}>Kelola undangan</Link>}
+          {kind === "success" && order.kind === "upgrade" && <Link to={`/app/invitations/${order.invitationId}/editor`} className={buttonVariants()} data-testid="result-editor-btn">Buka editor</Link>}
+          {retryable && orderId && <Link to={`/payment/${orderId}`} className={buttonVariants()} data-testid="result-retry-btn">{kind==="pending"?"Lanjut bayar":"Coba bayar lagi"}</Link>}
           <Link to="/app/orders" className={buttonVariants({ variant: "outline" })} data-testid="result-orders-btn">Lihat pesanan</Link>
         </div>
       </div>

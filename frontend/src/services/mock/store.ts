@@ -1,3 +1,4 @@
+import { illustratedTemplates } from "./collection";
 // In-memory demo store with localStorage persistence (browser persistence only for
 // non-sensitive demonstration data — no credentials, tokens, or real personal data).
 import { buildSeed, type StoreData } from "./fixtures";
@@ -20,6 +21,8 @@ function load(): StoreData {
 }
 
 export const db: StoreData = load();
+// Upgrade saved demos without replacing Studio revisions or reactivating hidden designs.
+db.templates.unshift(...illustratedTemplates().filter(t=>!db.templates.some(x=>x.id===t.id||x.slug===t.slug)));
 
 export function persist(strict=false): void {
   try {

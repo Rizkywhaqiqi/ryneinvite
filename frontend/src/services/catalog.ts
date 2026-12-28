@@ -9,7 +9,11 @@ import type { ListQuery, Paginated } from "@/types";
 
 export const categoryService = {
   list(): Promise<Category[]> {
-    return ok(CATEGORIES.filter((c) => c.status === "active").sort((a, b) => a.order - b.order));
+    return ok(
+      CATEGORIES.filter((c) => c.status === "active").sort(
+        (a, b) => a.order - b.order,
+      ),
+    );
   },
   bySlug(slug: string): Promise<Category> {
     const c = CATEGORIES.find((x) => x.slug === slug);
@@ -19,26 +23,56 @@ export const categoryService = {
 };
 
 export const templateService = {
-  list(q: ListQuery & { buy?:string;categorySlug?: string } = {}): Promise<Paginated<Template>> {
+  list(
+    q: ListQuery & { buy?: string; categorySlug?: string } = {},
+  ): Promise<Paginated<Template>> {
     let items = db.templates.filter((t) => t.status === "published");
-    if(q.buy==="fav")items=items.filter(t=>read<string[]>("fav",[]).includes(t.id))
+    if (q.buy === "fav")
+      items = items.filter((t) => read<string[]>("fav", []).includes(t.id));
     if (q.categorySlug) {
       const cat = CATEGORIES.find((c) => c.slug === q.categorySlug);
       items = cat ? items.filter((t) => t.categoryIds.includes(cat.id)) : [];
     }
-    if (q.filters?.style && q.filters.style !== "all") items = items.filter((t) => t.style === q.filters!.style);
+    if (q.filters?.style && q.filters.style !== "all")
+      items = items.filter((t) => t.style === q.filters!.style);
     if (q.filters?.color && q.filters.color !== "all") {
-      items = items.filter((t) => t.palette.some((p) => p.toLowerCase() === q.filters!.color!.toLowerCase()));
+      items = items.filter((t) =>
+        t.palette.some(
+          (p) => p.toLowerCase() === q.filters!.color!.toLowerCase(),
+        ),
+      );
     }
-    if (q.filters?.tier && q.filters.tier !== "all") items = items.filter((t) => t.tier === q.filters!.tier);
+    if (q.filters?.tier && q.filters.tier !== "all")
+      items = items.filter((t) => t.tier === q.filters!.tier);
     if (q.filters?.featured === "true") items = items.filter((t) => t.featured);
     if (q.filters?.new === "true") items = items.filter((t) => t.isNew);
-    if (q.sort === "newest") items = [...items].sort((a, b) => b.createdAt.localeCompare(a.createdAt));
-    if (q.sort === "oldest") items = [...items].sort((a, b) => a.createdAt.localeCompare(b.createdAt));
-    return ok(processList(items, { ...q, search: q.search }, ["name", "style"]));
+    if (q.sort === "newest")
+      items = [...items].sort((a, b) => b.createdAt.localeCompare(a.createdAt));
+    if (q.sort === "oldest")
+      items = [...items].sort((a, b) => a.createdAt.localeCompare(b.createdAt));
+    return ok(
+      processList(items, { ...q, search: q.search }, ["name", "style"]),
+    );
+  },
+  async published(): Promise<Template[]> {
+    const first = await templateService.list({ pageSize: 100 });
+    const items = [...first.items];
+    for (let page = 2; page <= first.totalPages; page++)
+      items.push(
+        ...(await templateService.list({ pageSize: 100, page })).items,
+      );
+    return items;
   },
   bySlug(slug: string): Promise<Template> {
-    const t = db.templates.find((x) => x.slug === slug && x.status === "published");
+    // Keep shared Studio URLs valid after a new version is published.
+    const version = db.templates.find((x) => x.slug === slug);
+    const t = version?.series
+      ? db.templates.find(
+          (x) => x.series === version.series && x.status === "published",
+        )
+      : version?.status === "published"
+        ? version
+        : undefined;
     if (!t) throw new MockApiError(404, "Template tidak ditemukan.");
     return ok(t);
   },
@@ -47,7 +81,11 @@ export const templateService = {
 // Public packages: regular price only. referralPrice never leaves the admin scope.
 export const packageService = {
   listPublic(): Promise<PackagePlan[]> {
-    return ok(PACKAGES.map(refreshPlan).filter((p) => p.status === "active").sort((a, b) => a.order - b.order));
+    return ok(
+      PACKAGES.map(refreshPlan)
+        .filter((p) => p.status === "active")
+        .sort((a, b) => a.order - b.order),
+    );
   },
 };
 

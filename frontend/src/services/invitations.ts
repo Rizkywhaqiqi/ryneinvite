@@ -1,9 +1,12 @@
+import { missingDetails } from "@/features/invitations/readiness";
+import { baseFor } from "@/features/invitation-runtime/demo";
+import { record } from "@/features/sales/metrics";
 // Invitation services — lifecycle, wizard creation, schema-driven content updates.
 import { draftExpired, expired, DAY, limit } from "@/features/shop/rules";
 import type { Invitation, InvitationContent, InvitationStatus } from "@/types";
 import { db, persist, nextId } from "./mock/store";
 import { processList } from "./mock/engine";
-import { defaultContent, uid } from "./mock/fixtures";
+import { uid } from "./mock/fixtures";
 import { MockApiError, ok } from "./api/base";
 import { slugify } from "@/lib/format";
 import type { ListQuery, Paginated } from "@/types";
@@ -60,6 +63,7 @@ export const invitationService = {
     categoryId: string;
     title: string;
     packageCode?: TierCode;
+    content?: InvitationContent;
   }): Promise<Invitation> {
     const tpl = db.templates.find((t) => t.id === input.templateId);
     if (!tpl || tpl.status !== "published")
@@ -70,11 +74,9 @@ export const invitationService = {
         `Template ${tpl.name} memerlukan paket ${TIER_LABEL[tpl.tier]}.`,
       );
     }
-    const base = defaultContent();
-    const content: InvitationContent = {
-      ...base,
-      ...structuredClone(tpl.defaultContent),
-    };
+    if (!tpl.categoryIds.includes(input.categoryId))
+      throw new MockApiError(422, "Template tidak tersedia untuk acara ini.");
+    const content = input.content ?? baseFor(tpl, input.categoryId);
     content.theme.master = tpl.tier;
     let slug = slugify(input.title) || "undangan";
     if (db.invitations.some((i) => i.slug === slug))
@@ -101,7 +103,13 @@ export const invitationService = {
       publicationHistory: [],
     };
     db.invitations.push(inv);
-    persist();
+    try {
+      persist(true);
+    } catch (e) {
+      db.invitations.pop();
+      throw e;
+    }
+    record("draft");
     return ok(inv);
   },
 
@@ -172,6 +180,15 @@ export const invitationService = {
       inv.revised = true;
     }
     if (templateChanged) {
+      const old = db.templates.find((t) => t.id === inv.templateId);
+      if (
+        old &&
+        inv.content.cover.image === baseFor(old, inv.categoryId).cover.image
+      )
+        inv.content.cover = {
+          ...inv.content.cover,
+          image: baseFor(tpl, inv.categoryId).cover.image,
+        };
       inv.templateId = tpl.id;
       inv.templateName = tpl.name;
       inv.content.theme = {
@@ -205,6 +222,10 @@ export const invitationService = {
       );
     }
     const now = new Date();
+    const missing = missingDetails(inv.content);
+    if (missing.length)
+      throw Error("Lengkapi " + missing.join(", ") + " sebelum terbit.");
+    const initial = !inv.firstPublishedAt && !inv.publishedAt;
     const first = inv.firstPublishedAt ?? inv.publishedAt ?? now.toISOString();
     const end =
       inv.expiresAt ?? new Date(Date.parse(first) + 180 * DAY).toISOString();
@@ -221,6 +242,7 @@ export const invitationService = {
       at: inv.publishedAt,
       action: "Dipublikasikan",
     });
+    if (initial) record("published");
     persist(true);
     return ok(inv);
   },

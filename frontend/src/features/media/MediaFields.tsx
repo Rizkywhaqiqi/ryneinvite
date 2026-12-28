@@ -20,7 +20,7 @@ function Media({
     setPreview(url);
     return () => URL.revokeObjectURL(url);
   }, [file]);
-  const embedded = !audio && value.startsWith("data:image/webp;base64,");
+  const embedded = !audio && (value.startsWith("data:image/webp;base64,") || value.startsWith("/covers/"));
   const src =
     preview || (embedded ? value : /^https?:\/\//i.test(value) ? value : "");
   const name = audio ? "audio" : "foto";

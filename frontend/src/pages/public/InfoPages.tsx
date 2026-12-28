@@ -1,14 +1,12 @@
+import {Savings} from "@/features/shop/Shop";
 import { useEffect, useState } from "react";
 import { Link, useSearchParams } from "react-router-dom";
 import { useQuery } from "@tanstack/react-query";
-import { toast } from "sonner";
 import { ArrowRight, Sparkles } from "lucide-react";
-import { categoryService, packageService } from "@/services/catalog";
+import { categoryService, templateService, packageService } from "@/services/catalog";
 import { PageIntro, PricingTable, FaqList, DraftNotice } from "@/components/public";
-import { buttonVariants, Button } from "@/components/ui/button";
+import { buttonVariants } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
-import { Textarea } from "@/components/ui/textarea";
-import { Label } from "@/components/ui/label";
 import { BRAND, FAQ_ITEMS } from "@/config/site";
 import { CATEGORY_ICONS } from "./Home";
 import { cn } from "@/lib/utils";
@@ -43,14 +41,20 @@ export function Categories() {
 }
 
 export function Pricing() {
+  const templates=useQuery({queryKey:["templates","published"],queryFn:templateService.published});
   const q = useQuery({ queryKey: ["packages-public"], queryFn: () => packageService.listPublic() });
   return (
     <>
       <PageIntro eyebrow="Harga" title="Harga jelas, sekali bayar per undangan." lead="Aktif 180 hari sejak pertama kali terbit. Bayar dengan QRIS, biaya layanan Rp0." />
-      <div className="mx-auto max-w-7xl px-5 pb-12 sm:px-8"><p className="mb-6">Coba <Link className="underline" to="/templates">template</Link> sebelum bayar. Bagikan ke grup atau per tamu. Tautan bisa dibuka berulang kali tanpa mengurangi kuota QR.</p>{q.data && <PricingTable plans={q.data} />}</div>
+      <div className="mx-auto max-w-7xl px-5 pb-12 sm:px-8"><p className="mb-6">Coba <Link className="underline" to="/templates">template</Link> sebelum bayar. Bagikan ke grup atau per tamu. Tautan bisa dibuka berulang kali tanpa mengurangi kuota QR.</p>{q.data && <PricingTable plans={q.data} templates={templates.data} />}</div>
       <div className="mx-auto max-w-7xl px-5 pb-20 sm:px-8">
         <h2 className="mb-6 font-heading text-2xl">Perbandingan paket</h2>
-        <div className="overflow-x-auto">
+        <div className="mb-6 grid gap-2 text-sm lg:hidden">
+          <div className="grid grid-cols-[1.5fr_1fr_1fr] font-semibold"><span>Paket</span><span>Foto</span><span>QR tamu</span></div>
+          {q.data?.map(plan=><div key={plan.id} className="grid grid-cols-[1.5fr_1fr_1fr] border-t py-3"><span>{plan.name.slice(5)}</span><span>{plan.photoLimit}</span><span>{plan.qrLimit||"Tanpa QR"}</span></div>)}
+          <p>Semua paket mencakup RSVP, buku tamu, peta, musik dan arsip Ryne Memories. Cerita, amplop digital, video dan QR check-in tersedia mulai Alive.</p>
+        </div>
+        <div className="hidden overflow-x-auto lg:block">
           <table className="w-full min-w-[810px] text-sm" data-testid="pricing-compare-table">
             <thead><tr className="border-b border-charcoal/15 text-left"><th className="py-3 font-medium">Fitur</th>{q.data?.map((p) => <th key={p.id} className="py-3 font-medium">{p.name}</th>)}</tr></thead>
             <tbody>
@@ -63,16 +67,20 @@ export function Pricing() {
             </tbody>
           </table>
         </div>
-        <p className="mt-4 text-xs text-charcoal/50">Batasan paket bersifat konfigurasi bisnis sementara dan dapat berubah.</p>
+        <p className="mt-4 text-xs text-charcoal/50">Satu QR untuk satu undangan tamu, termasuk keluarga. Jumlah orang yang datang dicatat terpisah. Kuota di atas mengikuti pengaturan demo.</p>
+        <details className="mt-6 border-y border-charcoal/15 py-5">
+          <summary className="cursor-pointer font-medium">Bandingkan biaya dengan undangan cetak</summary>
+          <Savings/>
+        </details>
       </div>
     </>
   );
 }
 
 const FEATURE_GROUPS = [
-  ["Personalisasi", ["Nama tamu di sampul undangan", "Warna, tipografi, dan urutan bagian dapat diubah", "Musik latar dengan kontrol putar/jeda", "Galeri foto, video, dan kisah perjalanan"]],
+  ["Personalisasi", ["Nama tamu di sampul undangan", "Warna, tipografi, dan urutan bagian dapat diubah", "Musik latar dengan kontrol putar/jeda", "Galeri foto di semua paket, video dan kisah perjalanan mulai Alive"]],
   ["Informasi acara", ["Beberapa jadwal & lokasi dalam satu undangan", "Peta yang dimuat saat dibutuhkan + petunjuk arah", "Hitung mundur menuju hari H", "Dress code dan kontak penyelenggara"]],
-  ["Interaksi tamu", ["RSVP dengan jumlah tamu & pilihan acara", "Buku tamu dengan moderasi", "Amplop digital & alamat kirim kado (opsional)", "Tanpa perlu akun untuk tamu"]],
+  ["Interaksi tamu", ["RSVP dengan jumlah tamu & pilihan acara", "Buku tamu dengan moderasi", "Amplop digital dan alamat kirim kado mulai Alive", "Tanpa perlu akun untuk tamu"]],
   ["Pengelolaan", ["Daftar tamu dan grup", "Tautan personal + berbagi via WhatsApp", "Ringkasan & ekspor RSVP", "Status publikasi & masa aktif"]],
 ] as const;
 
@@ -94,8 +102,9 @@ export function Features() {
 
 export function HowItWorks() {
   const steps = [
-    ["Daftar dengan Google atau email", "Masuk dengan satu klik menggunakan Google, atau gunakan kode OTP yang dikirim ke email Anda."],
+    
     ["Pilih kategori dan template", "Kategori acara menentukan bagian yang tersedia. Template menentukan tampilan awalnya."],
+    ["Coba sebelum masuk","Buka pratinjau, lalu coba nama, tanggal, dan foto. Masuk untuk menyimpan draf."],
     ["Isi dan kustomisasi", "Editor menyimpan draf secara otomatis. Anda dapat kembali kapan saja untuk melanjutkan."],
     ["Pratinjau di berbagai perangkat", "Pastikan undangan tampil baik di ponsel, tablet, dan desktop sebelum dibagikan."],
     ["Pilih paket dan bayar via QRIS", "Harga akhir dihitung saat checkout, termasuk kode referral atau kupon yang berlaku."],
@@ -111,7 +120,7 @@ export function HowItWorks() {
             <div><p className="font-heading text-xl">{t}</p><p className="mt-2 text-sm leading-relaxed text-charcoal/70">{d}</p></div>
           </li>
         ))}
-        <Link to="/register" className={cn(buttonVariants({ size: "lg" }), "mt-6 h-12 bg-charcoal px-6 text-ivory")} data-testid="how-cta">Mulai sekarang</Link>
+        <Link to="/templates" className={cn(buttonVariants({ size: "lg" }), "mt-6 h-12 bg-charcoal px-6 text-ivory")} data-testid="how-cta">Mulai sekarang</Link>
       </ol>
     </>
   );
@@ -127,7 +136,7 @@ export function ReferAndEarn() {
         {[
           ["Dapatkan kode Anda", "Kode dan tautan referral otomatis tersedia di dashboard begitu Anda mendaftar."],
           ["Bagikan ke teman", "Teman Anda dapat memasukkan kode referral saat checkout."],
-          ["Cairkan komisi", "Komisi tercatat setelah pembayaran terverifikasi dan dapat dicairkan ke rekening bank Anda."],
+          ["Cairkan komisi", "Lihat pencatatan komisi setelah pembayaran terverifikasi. Pencairan di versi demo hanya simulasi."],
         ].map(([t, d], i) => (
           <div key={t} className="border-t-2 border-olive pt-6">
             <p className="font-heading text-4xl text-olive">{i + 1}</p>
@@ -154,15 +163,30 @@ export function Faq() {
 }
 
 const HELP_TOPICS = [
-  ["Memulai", ["Membuat akun dengan Google", "Masuk dengan kode OTP email", "Membuat undangan pertama"]],
-  ["Editor", ["Mengatur jadwal & lokasi", "Menambahkan galeri dan musik", "Menyembunyikan atau mengurutkan bagian"]],
-  ["Tamu & RSVP", ["Menambahkan tamu dan grup", "Membagikan tautan personal via WhatsApp", "Mengekspor data RSVP"]],
-  ["Pembayaran", ["Membayar dengan QRIS", "Status pembayaran tertunda", "Menggunakan kode referral atau kupon"]],
+  ["Memulai", [
+    ["Bagaimana cara mencoba desain?", "Buka katalog, pilih jenis acara lalu tekan Pratinjau. Nama dan tanggal bisa dicoba tanpa login. Masuk untuk menyimpan draf."],
+    ["Bagaimana cara masuk?", "Pilih Google atau email. Gunakan data fiktif dan kode OTP yang tercantum di layar selama demo."],
+    ["Kapan masa aktif dimulai?", "Draf dan undangan yang telah dibayar tetapi belum terbit belum memakai masa aktif. Masa 180 hari dihitung sejak pertama terbit."],
+  ]],
+  ["Editor",[
+    ["Bagaimana mengatur jadwal dan lokasi?", "Di editor, buka bagian jadwal. Isi tanggal, jam, nama tempat, alamat dan tautan peta. Tambahkan jadwal terpisah untuk lokasi lain."],
+    ["Bagaimana menambahkan foto?", "Di galeri, pilih foto hingga 10 MB per berkas. Jika penyimpanan browser penuh, kurangi ukuran gambar. Batas jumlah foto mengikuti paket."],
+    ["Bagaimana menyimpan arsip?", "Setelah lunas, buka Ringkasan undangan lalu pilih Unduh Ryne Memories. ZIP berisi ringkasan offline dan rekap. Simpan di tempat pribadi karena ada data tamu."],
+  ]],
+  ["Tamu dan RSVP",[
+    ["Bisakah saya mengirim lewat WhatsApp?", "Setelah terbit, salin tautan umum dari Ringkasan untuk grup. Untuk nama personal, gunakan menu Tamu. Tautan demo hanya bekerja di browser asal."],
+    ["Apa bedanya RSVP dan QR check-in?",FAQ_ITEMS[1].a],
+    ["Apa yang terjadi jika QR habis?",FAQ_ITEMS[2].a],
+  ]],
+  ["Pembayaran",[
+    ["Mengapa status QRIS masih tertunda?", "Buka pesanan lalu pilih Cek status pembayaran. Jangan membayar dua kali. Di mode demo, gunakan Simulasikan lunas tanpa mentransfer uang."],
+    ["Bagaimana memakai kupon dan referral?","Masukkan satu kupon di checkout dan periksa total akhir. Kode referral memberi komisi kepada pengajak. Kode tersebut tidak mengurangi harga."],
+    ["Bagaimana menerbitkan setelah pembayaran?", "Pilih Publikasikan undangan, periksa informasi acara, lalu konfirmasi. Membayar saja belum menerbitkan undangan."],
+  ]],
 ] as const;
-
 export function Help() {
   const [q, setQ] = useState("");
-  const filtered = HELP_TOPICS.map(([t, items]) => [t, items.filter((i) => i.toLowerCase().includes(q.toLowerCase()))] as const).filter(([, i]) => i.length > 0);
+  const filtered = HELP_TOPICS.map(([t, items]) => [t, items.filter((i) => [t,...i].join(" ").toLowerCase().includes(q.trim().toLowerCase()))] as const).filter(([, i]) => i.length > 0);
   return (
     <>
       <PageIntro eyebrow="Pusat bantuan" title="Bagaimana kami dapat membantu?" />
@@ -172,7 +196,7 @@ export function Help() {
           {filtered.map(([t, items]) => (
             <section key={t}>
               <h2 className="font-heading text-xl">{t}</h2>
-              <ul className="mt-3 divide-y divide-charcoal/10 border-y border-charcoal/10 text-sm">{items.map((i) => <li key={i} className="py-3">{i}</li>)}</ul>
+              <ul className="mt-3 divide-y divide-charcoal/10 border-y border-charcoal/10 text-sm">{items.map((i) => <li key={i[0]} className="py-3"><details><summary className="cursor-pointer font-medium">{i[0]}</summary><p className="mt-2 leading-relaxed">{i[1]}</p></details></li>)}</ul>
             </section>
           ))}
           {filtered.length === 0 && <p className="text-sm text-charcoal/60">Topik tidak ditemukan. <Link to="/contact" className="text-olive underline">Hubungi kami</Link>.</p>}
@@ -183,24 +207,13 @@ export function Help() {
 }
 
 export function Contact() {
-  const [sent, setSent] = useState(false);
-  return (
-    <>
-      <PageIntro eyebrow="Kontak" title="Kirimkan pertanyaan Anda." lead={`Tim kami membalas melalui email ${BRAND.supportEmail} pada hari kerja.`} />
-      <div className="mx-auto max-w-2xl px-5 pb-20 sm:px-8">
-        {sent ? (
-          <p className="border border-success/30 bg-success/10 p-5 text-sm text-success" data-testid="contact-success">Pesan tercatat (mode demonstrasi — tidak ada email yang dikirim).</p>
-        ) : (
-          <form className="space-y-5" onSubmit={(e) => { e.preventDefault(); setSent(true); toast.success("Pesan terkirim (demo)"); }} data-testid="contact-form">
-            <div><Label htmlFor="c-name">Nama</Label><Input id="c-name" required className="mt-1.5 h-11 bg-white" data-testid="contact-name" /></div>
-            <div><Label htmlFor="c-email">Email</Label><Input id="c-email" type="email" required className="mt-1.5 h-11 bg-white" data-testid="contact-email" /></div>
-            <div><Label htmlFor="c-msg">Pesan</Label><Textarea id="c-msg" required rows={5} className="mt-1.5 bg-white" data-testid="contact-message" /></div>
-            <Button type="submit" size="lg" className="h-11 bg-charcoal text-ivory" data-testid="contact-submit">Kirim pesan</Button>
-          </form>
-        )}
-      </div>
-    </>
-  );
+  return <>
+    <PageIntro eyebrow="Kontak" title="Ada yang ingin ditanyakan?" lead="Sertakan nama desain atau nomor pesanan agar kami bisa membantu. Jangan kirim kata sandi, kode OTP atau data tamu."/>
+    <div className="mx-auto max-w-7xl space-y-4 px-5 pb-20 sm:px-8">
+      <a className="block text-lg underline" data-testid="contact-email" href={"mailto:"+BRAND.supportEmail}>{BRAND.supportEmail}</a>
+      <Link to="/help" className={buttonVariants({variant:"outline"})}>Buka pusat bantuan</Link>
+    </div>
+  </>;
 }
 
 export function About() {
@@ -245,8 +258,8 @@ export const Privacy = () => (
   <Legal title="Kebijakan Privasi" sections={[
     ["Data yang dikumpulkan", "Nama, email, data undangan, serta data tamu yang dimasukkan oleh pengguna. [DRAF]"],
     ["Penggunaan data", "Data digunakan untuk menyediakan layanan undangan, RSVP, buku tamu, dan pembayaran."],
-    ["Data tamu", "Data RSVP dan ucapan tamu hanya dapat diakses oleh pemilik undangan dan tidak dibagikan kepada pihak ketiga untuk pemasaran."],
-    ["Penyimpanan", "Data disimpan pada infrastruktur penyedia cloud dengan kontrol akses yang sesuai."],
+    ["Data tamu", "Rekap RSVP ditujukan untuk pemilik undangan. Nama dan ucapan yang tampil di buku tamu dapat dibaca pengunjung undangan."],
+    ["Penyimpanan", "Demo menyimpan data pada browser ini, termasuk percobaan desain selama sesi dan hitungan aktivitas tanpa nama. Gunakan data fiktif."],
     ["Hak pengguna", "Pengguna dapat meminta akses, koreksi, atau penghapusan data melalui tim dukungan."],
   ]} />
 );

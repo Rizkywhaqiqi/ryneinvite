@@ -1,0 +1,27 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 600 840" fill="none">
+<defs>
+ <linearGradient id="sky" x2="0" y2="1"><stop stop-color="#47655a"/><stop offset=".43" stop-color="#e4cc9d"/><stop offset="1" stop-color="#fbdbab"/></linearGradient>
+ <linearGradient id="lake" x2="0" y2="1"><stop stop-color="#92aa92"/><stop offset=".54" stop-color="#345e53"/><stop offset="1" stop-color="#112f2a"/></linearGradient>
+ <path id="leaf" d="M0 0Q-35 -21 -9 -80Q22 -30 0 0Z" fill="currentColor" stroke="#e4d3a6" stroke-width="1.1"/>
+ <g id="branch" stroke="#d4bd85" stroke-width="1.5"><path d="M0 0Q-80 -119 34 -267"/>
+ <use href="#leaf" transform="translate(-20 -53) rotate(62)"/><use href="#leaf" transform="translate(-24 -85) rotate(-48)"/><use href="#leaf" transform="translate(-23 -112) rotate(61)"/><use href="#leaf" transform="translate(-14 -162) rotate(-37)"/><use href="#leaf" transform="translate(-6 -188) rotate(64)"/><use href="#leaf" transform="translate(11 -227) rotate(-13)"/><use href="#leaf" transform="translate(29 -258) rotate(46)"/></g>
+ <g id="birds" stroke="#364f49" stroke-width="3"><path d="M0 0q17 -4 26 9q2 -13 19 -18M53 -22q10 -3 17 5q1 -8 14 -13"/></g>
+ <filter id="grain"><feTurbulence type="fractalNoise" baseFrequency=".62" numOctaves="3" stitchTiles="stitch"/></filter>
+</defs>
+<path fill="url(#sky)" d="M0 0h600v840H0z"/>
+<circle cx="300" cy="269" r="112" fill="#fff1c7"/>
+<g stroke="#f8de9c" stroke-width="1.5"><circle cx="300" cy="269" r="127"/><circle cx="300" cy="269" r="144" stroke-dasharray="1 9" stroke-width="9"/></g>
+<use href="#birds" x="350" y="213"/><use href="#birds" transform="translate(234 248) scale(.54)"/>
+<path fill="#a8aa85" d="M0 280Q120 228 235 315T600 240V530H0"/>
+<path fill="#758e79" d="M0 230C157 245 210 394 323 329S530 289 600 222V500H0"/>
+<path fill="#41695b" d="M0 220Q60 350 267 371Q473 331 600 257V450H0"/>
+<path fill="url(#lake)" d="M0 368H600V840H0z"/>
+<path stroke="#ead5a3" stroke-width="2.5" d="M117 384h237m-107 8h185m-199 17h91m-140 12h182m-87 14h144m-201 17h98m-177 21h188m-61 22h106m-204 32h123"/>
+<path fill="#244b42" d="M0 302Q33 370 196 389L0 431M600 278Q523 367 383 419L600 436"/>
+<path fill="#12392f" d="M0 615Q198 653 308 840H0M600 535Q523 669 365 840H600"/>
+<g color="#22483c"><use href="#branch" transform="translate(9 738) rotate(16) scale(1.35)"/><use href="#branch" transform="translate(588 724) scale(-1.3 1.3) rotate(9)"/></g>
+<g color="#50725e"><use href="#branch" transform="translate(1 846) rotate(29)"/><use href="#branch" transform="translate(614 854) scale(-1 1) rotate(32)"/></g>
+<g color="#112f29"><use href="#branch" transform="translate(98 877) rotate(49) scale(.8)"/><use href="#branch" transform="translate(510 899) scale(-.9 .9) rotate(55)"/></g>
+<path filter="url(#grain)" opacity=".16" d="M0 0h600v840H0z"/>
+<path stroke="#f4deaa" opacity=".8" stroke-width="2" d="M28 812V298a272 272 0 0 1 544 0V812Z"/>
+</svg>

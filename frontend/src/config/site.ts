@@ -34,7 +34,7 @@ export const CATEGORIES: Category[] = [
   name,
   thumbnail,
   description: "Undangan untuk " + name.toLowerCase(),
-  icon: i < 2 ? "Heart" : "Calendar",
+  icon: i < 2 ? "Heart" : key==="birthday"?"Cake":key==="khitanan"?"MoonStar":"Calendar",
   status: "active",
   order: i + 1,
   schemaId: i < 2 ? "couple" : "organizer",
@@ -210,7 +210,7 @@ export const FAQ_ITEMS = [
   },
   {
     q: "Bagaimana cara membuat undangan?",
-    a: "Pilih paket, jenis acara dan template. Isi detail acara lalu periksa pratinjau.",
+    a: "Buka demo desain, coba nama dan tanggal, lalu masuk untuk menyimpan draf. Anda juga bisa memulai dari pilihan paket.",
   },
   {
     q: "Kapan undangan dapat dibagikan?",
@@ -222,7 +222,7 @@ export const FAQ_ITEMS = [
   },
   {
     q: "Bisakah saya mengganti paket?",
-    a: "Sebelum pembayaran, pilih paket yang mendukung template Anda. Setelah lunas, Anda dapat naik paket dengan membayar selisih harga.",
+    a: "Sebelum pembayaran, pilih paket yang mendukung template Anda. Setelah lunas, Anda dapat naik paket dengan membayar selisih harga reguler. Masa aktif tetap sama.",
   },
   {
     q: "Di mana saya melihat kehadiran tamu?",

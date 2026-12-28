@@ -1,3 +1,4 @@
+import { record } from "@/features/sales/metrics";
 // Checkout + payment services. ALL amounts, discounts, and payment states in
 // production must be validated by the backend — the frontend is never authoritative.
 // QRIS here is a clearly-labeled demonstration placeholder, never a real payment QR.
@@ -135,6 +136,7 @@ function computeUpgrade(
 
 function pushOrderWithPayment(order: Order) {
   db.orders.push(order);
+  if (order.kind === "new" && !order.addonOnly) record("order");
   const payment: Payment = {
     id: nextId("pay"),
     orderId: order.id,
@@ -148,6 +150,22 @@ function pushOrderWithPayment(order: Order) {
   persist();
 }
 
+function couponLimit(code: string, userId?: string) {
+  const coupon = db.coupons.find((c) => c.code === code);
+  if (!coupon) return "Kupon tidak tersedia.";
+  const paid = db.orders.filter(
+    (o) => o.status === "paid" && o.userId === userId,
+  );
+  if (coupon.newCustomersOnly && paid.length)
+    return "Kupon hanya berlaku untuk pembelian pertama.";
+  if (
+    coupon.perUserLimit > 0 &&
+    paid.filter((o) => o.couponCode === code).length >= coupon.perUserLimit
+  )
+    return "Batas pemakaian kupon akun ini sudah tercapai.";
+  if (coupon.usedCount >= coupon.usageLimit) return "Kuota kupon telah habis.";
+  return "";
+}
 function computeQuote(input: QuoteInput): QuoteResult {
   const item = db.invitations.find((i) => i.id === input.invitationId);
   const pkg = item
@@ -183,6 +201,7 @@ function computeQuote(input: QuoteInput): QuoteResult {
     const coupon = db.coupons.find(
       (c) => c.code === (input.couponCode ?? "").trim().toUpperCase(),
     );
+    const reason = coupon ? couponLimit(coupon.code, input.userId) : "";
     if (
       !coupon ||
       coupon.status !== "active" ||
@@ -192,8 +211,8 @@ function computeQuote(input: QuoteInput): QuoteResult {
       couponMessage = "Kode kupon tidak valid.";
     } else if (!coupon.packages.includes(pkg.code)) {
       couponMessage = "Kupon tidak berlaku untuk paket ini.";
-    } else if (coupon.usedCount >= coupon.usageLimit) {
-      couponMessage = "Kuota kupon telah habis.";
+    } else if (reason) {
+      couponMessage = reason;
     } else if (amount < coupon.minPurchase) {
       couponMessage = `Minimal pembelian Rp ${coupon.minPurchase.toLocaleString("id-ID")}.`;
     } else {
@@ -271,6 +290,8 @@ function createOrderSync(input: {
     );
   }
   const quote = computeQuote(input);
+  if (input.couponCode && !quote.couponApplied)
+    throw Error(quote.couponMessage || "Periksa kupon.");
   if (!quote.total) throw Error("Pilih tambahan QR terlebih dahulu.");
   // A new checkout replaces any earlier unpaid order for this invitation.
   for (const o of db.orders)
@@ -374,6 +395,11 @@ function ops() {
             o.packageCode !== item.packageCode))
       )
         throw Error("Pesanan berubah, silakan checkout ulang.");
+      if (o.couponCode) {
+        const reason = couponLimit(o.couponCode, o.userId);
+        if (reason) throw Error(reason + " Silakan buat pesanan baru.");
+      }
+      if (o.kind === "new" && !o.addonOnly) record("paid");
       o.status = "paid";
       p.status = "paid";
       p.paidAt = now;
