@@ -110,7 +110,7 @@ test("five public prices and master previews", async ({ page }) => {
       key,
     );
     await page.getByTestId("inv-open-btn").click();
-    if (key === "story") await page.getByText(/Adegan berikutnya/).click();
+    if (key === "story") await page.getByLabel("Adegan berikutnya").click();
     if (key === "beyond")
       for (const n of [1, 2, 3]) await page.getByLabel("Bintang " + n).click();
     if (key === "infinity")
@@ -266,9 +266,13 @@ test("QR packages, invitation garden and bundled song", async ({ page }) => {
   );
   const garden = page.getByTestId("garden");
   await garden.getByText("Pendopo").click();
-  await expect(garden).toContainText("Resepsi");
-  await garden.getByText("Gerbang").click();
-  await expect(garden).toContainText("Pontianak");
+  await expect(page.getByTestId("inv-section-schedule")).toContainText(
+    "Resepsi",
+  );
+  await garden.getByRole("button", { name: "Gerbang", exact: true }).click();
+  await expect(page.getByTestId("inv-section-schedule")).toContainText(
+    "Pontianak",
+  );
   await expect(page.locator("audio")).toHaveAttribute("src", "/taman.mp3");
   await page.getByText("Lewati interaksi").click();
   await expect(garden).toHaveCount(0);

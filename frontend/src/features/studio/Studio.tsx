@@ -10,6 +10,13 @@ import { LayerControls } from "./LayerControls";
 import { TIER_LABEL } from "../packages/tiers";
 import { importPack, exportPack } from "./pack";
 import { artwork, upload, validate, type Manifest } from "./manifest";
+import {
+  checkRatio,
+  webpSize,
+  promptFor,
+  sceneSlots,
+  type SceneAssets,
+} from "./assetSpec";
 
 const field = "block w-full rounded border bg-background p-2 mt-1";
 const button = "rounded border px-3 py-2 hover:bg-muted";
@@ -31,7 +38,10 @@ export default function Studio() {
   const [undo, remember] = useState<{ m: Manifest; family: string }[]>([]);
   const [redo, forward] = useState<typeof undo>([]);
   const layer = m.layers?.[slot] ?? emptyLayer;
-  const v4 = m.schema === 4;
+  const v4 = m.schema >= 4;
+  const [assetTheme, setAssetTheme] = useState("");
+  const [prompt, setPrompt] = useState("");
+  const fixedMap = m.schema === 5 && m.scene === "little" && slot === "map";
   const selected = slot === "cover" ? m.asset : layer.asset;
   let live: Manifest | undefined;
   let problem = "";
@@ -46,6 +56,7 @@ export default function Studio() {
       forward([]);
     }
     set(next);
+    setPrompt("");
     select(series);
     preview(undefined);
     say("");
@@ -57,7 +68,10 @@ export default function Studio() {
     change({ layers });
   }
   function setImage(asset: string) {
-    if (slot === "cover") change({ asset });
+    if (fixedMap) {
+      if (asset) checkRatio("map", ...webpSize(artwork(asset)!));
+      editLayer({ ...emptyLayer, asset });
+    } else if (slot === "cover") change({ asset });
     else editLayer({ asset });
   }
   async function download() {
@@ -97,7 +111,7 @@ export default function Studio() {
       ...patch,
       master,
       family: kind,
-      schema: v4 ? 4 : kind === "game" ? 3 : 2,
+      schema: v4 ? m.schema : kind === "game" ? 3 : 2,
     };
     if (kind === "game") {
       const reset = patch.master !== undefined;
@@ -113,6 +127,7 @@ export default function Studio() {
     remember([...undo.slice(-39), { m, family }]);
     forward([]);
     set(next);
+    setPrompt("");
     preview(undefined);
     say("");
   }
@@ -431,11 +446,18 @@ export default function Studio() {
                   )}
                   {m.layers?.[slot] ? (
                     <>
-                      <LayerControls
-                        value={layer}
-                        change={editLayer}
-                        effects={m.master !== "essential"}
-                      />
+                      {fixedMap ? (
+                        <p className="text-xs">
+                          Peta 1:1. Posisi dan skala dikunci agar jalan serta
+                          interaksi tetap sesuai.
+                        </p>
+                      ) : (
+                        <LayerControls
+                          value={layer}
+                          change={editLayer}
+                          effects={m.master !== "essential"}
+                        />
+                      )}
                       {slot !== "cover" && (
                         <button
                           className="underline"
@@ -464,7 +486,10 @@ export default function Studio() {
                   accept="image/png,image/jpeg,image/webp"
                   onChange={(e) => {
                     const f = e.target.files?.[0];
-                    if (f) void perform(async () => setImage(await upload(f)));
+                    if (f)
+                      void perform(async () =>
+                        setImage(await upload(f, fixedMap ? "map" : undefined)),
+                      );
                     e.target.value = "";
                   }}
                 />
@@ -478,7 +503,7 @@ export default function Studio() {
                     key={id}
                     aria-pressed={selected === id}
                     className="aria-pressed:ring-2"
-                    onClick={() => setImage(id)}
+                    onClick={() => void perform(() => setImage(id))}
                   >
                     <img
                       src={artwork(id)!}
@@ -488,6 +513,143 @@ export default function Studio() {
                   </button>
                 ))}
               </div>
+              {v4 && (
+                <details
+                  className="rounded-lg border p-3"
+                  data-testid="asset-pack-studio"
+                >
+                  <summary className="cursor-pointer font-medium">
+                    Asset Pack & prompt AI
+                  </summary>
+                  <p className="mt-2 text-xs text-muted-foreground">
+                    Gerak dan posisi kamera tetap. Ganti aset sesuai slot
+                    master. Untuk mekanisme baru, buat master berversi melalui
+                    kode.
+                  </p>
+                  {m.schema === 4 && (
+                    <button
+                      type="button"
+                      className={button + " mt-3"}
+                      onClick={() =>
+                        load(
+                          {
+                            ...m,
+                            schema: 5,
+                            masterVersion: "1",
+                            sceneAssets: {},
+                          },
+                          family,
+                        )
+                      }
+                    >
+                      Tingkatkan draf ke standar aset v5
+                    </button>
+                  )}
+                  {m.schema === 5 &&
+                    Object.entries(sceneSlots(m.scene)).map(([key, s]) => (
+                      <div key={key} className="my-3 border-t pt-3">
+                        <p className="font-medium">
+                          {s.label} · {s.width}:{s.height}
+                        </p>
+                        <p className="text-xs text-muted-foreground">
+                          {s.description}
+                        </p>
+                        <img
+                          alt={s.label}
+                          className="my-2 max-h-40 w-full rounded object-contain"
+                          src={
+                            artwork(
+                              m.sceneAssets?.[key as keyof SceneAssets],
+                            ) ||
+                            (key === "vista"
+                              ? "/covers/aurora-film.webp"
+                              : "/covers/aurora-camp.webp")
+                          }
+                        />
+                        <label
+                          className={button + " inline-block cursor-pointer"}
+                        >
+                          Ganti {s.label}
+                          <input
+                            aria-label={"Ganti " + s.label}
+                            type="file"
+                            accept="image/jpeg,image/png,image/webp"
+                            className="sr-only"
+                            onChange={(e) => {
+                              const f = e.target.files?.[0];
+                              if (f)
+                                void perform(async () =>
+                                  change({
+                                    sceneAssets: {
+                                      ...m.sceneAssets,
+                                      [key]: await upload(
+                                        f,
+                                        key as keyof SceneAssets,
+                                      ),
+                                    },
+                                  }),
+                                );
+                              e.target.value = "";
+                            }}
+                          />
+                        </label>
+                        {m.sceneAssets?.[key as keyof SceneAssets] && (
+                          <button
+                            className={button}
+                            onClick={() => {
+                              const next = { ...m.sceneAssets };
+                              delete next[key as keyof SceneAssets];
+                              change({ sceneAssets: next });
+                            }}
+                          >
+                            Pulihkan ilustrasi
+                          </button>
+                        )}
+                      </div>
+                    ))}
+                  <label className="mt-3 block">
+                    Tema aset baru
+                    <input
+                      value={assetTheme}
+                      onChange={(e) => {
+                        setAssetTheme(e.target.value);
+                        setPrompt("");
+                      }}
+                      className={field}
+                      placeholder="Misal taman sakura"
+                    />
+                  </label>
+                  <button
+                    type="button"
+                    className={button + " mt-2"}
+                    onClick={() => setPrompt(promptFor(m, assetTheme))}
+                  >
+                    Buat prompt AI
+                  </button>
+                  {prompt && (
+                    <>
+                      <textarea
+                        className={field}
+                        rows={8}
+                        readOnly
+                        aria-label="Prompt penggantian aset"
+                        value={prompt}
+                      />
+                      <button
+                        className={button + " mt-2"}
+                        onClick={() =>
+                          perform(async () => {
+                            await navigator.clipboard.writeText(prompt);
+                            say("Prompt disalin.");
+                          })
+                        }
+                      >
+                        Salin prompt
+                      </button>
+                    </>
+                  )}
+                </details>
+              )}
               <div className="flex flex-wrap gap-2">
                 <button
                   className={button}

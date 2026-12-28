@@ -42,17 +42,12 @@ test("five v4 masters load, publish, and lead to the guest runtime", async ({
       "data-scene",
       m.scene,
     );
-    await expect(preview.locator(".ry-letter")).toHaveCSS(
-      "animation-name",
-      "none",
-    );
+    await expect(preview.getByTestId("invitation-runtime")).toBeVisible();
     await s.getByText("Lihat sampul").click();
     await preview.getByTestId("inv-open-btn").click();
     if (i === 2) {
-      await preview.getByText("Adegan berikutnya").click();
-      await expect(preview.getByTestId("aurora-story")).toContainText(
-        "Resepsi",
-      );
+      await preview.getByTestId("visit-schedule").click();
+      await expect(preview.getByTestId("inv-section-schedule")).toContainText("Resepsi");
     }
     if (i === 3) await preview.getByLabel(/Bintang 2/).click();
     if (i === 4) {
@@ -62,7 +57,7 @@ test("five v4 masters load, publish, and lead to the guest runtime", async ({
         .getByText("Pos", { exact: true })
         .click();
     }
-    if (i >= 2) await preview.getByText("Lewati interaksi").click();
+    if (i >= 3) await preview.getByText("Lewati interaksi").click();
     await expect(preview.getByTestId("inv-section-schedule")).toBeVisible();
     await expect(preview.getByTestId("inv-rsvp-name")).toBeVisible();
     await s.getByText("Validasi & tinjau").click();
@@ -179,9 +174,9 @@ test("Beyond panorama supports manual viewing, same-tier Pixel and JSON validati
   await expect(frame.getByTestId("lakeside")).toBeVisible();
   await expect(frame.getByLabel("Jeda film")).toHaveCount(0);
   await frame.getByLabel("Adegan berikutnya").click();
-  await expect(frame.getByTestId("film-caption")).toContainText("Ar-Rum");
-  await frame.getByRole("button", { name: "RSVP", exact: true }).click();
-  await expect(frame.getByTestId("inv-rsvp-name")).toBeInViewport();
+  await expect(frame.getByTestId("inv-section-opening")).toContainText("Ar-Rum");
+  await frame.getByTestId("visit-rsvp").click();
+  await expect(frame.getByTestId("inv-rsvp-name")).toBeVisible();
   await s.getByTestId("model-pixel").click();
   await expect(frame.getByTestId("game-world")).toBeVisible();
   const file = "../docs/template-system/v4/Aurora-Lakeside.json";
@@ -199,25 +194,55 @@ test("Beyond panorama supports manual viewing, same-tier Pixel and JSON validati
     });
   await expect(s.getByText("Terbitkan desain")).toBeDisabled();
 });
-test("Beyond plays, pauses and jumps directly to both events", async ({
-  page,
-}) => {
-  await page.emulateMedia({ reducedMotion: "no-preference" });
-  await page.goto("/render/template/aurora-lakeside");
-  await page.getByTestId("inv-open-btn").click();
-  await page.getByLabel("Jeda film").click();
-  await expect(page.getByLabel("Lanjutkan film")).toBeVisible();
-  const next = page.getByLabel("Adegan berikutnya");
-  for (const text of ["Ar-Rum", "Anisa", "Dimas", "Akad Nikah", "Resepsi"]) {
-    await next.click();
-    await expect(page.getByTestId("film-caption")).toContainText(text);
-  }
-  await page.getByLabel("Lanjutkan film").click();
-  await page
-    .getByRole("button", { name: "Jadwal & lokasi", exact: true })
-    .click();
-  const schedule = page.getByTestId("inv-section-schedule");
-  await expect(schedule).toBeInViewport();
-  await expect(schedule).toContainText("Akad Nikah");
-  await expect(schedule).toContainText("Resepsi");
+test("Beyond follows scroll, renders each section once and preserves RSVP",async({page})=>{
+ await page.emulateMedia({reducedMotion:"no-preference"});
+ await page.goto("/render/template/aurora-lakeside");
+ await page.getByTestId("inv-open-btn").click();
+ const world=page.getByTestId("lakeside");
+ await expect(world).toHaveAttribute("data-experience","interactive-film");
+ await expect(page.getByLabel("Jeda film")).toHaveCount(0);
+ await expect(world).toHaveAttribute("data-active","intro");
+ await page.evaluate(()=>window.scrollBy(0,innerHeight));
+ await expect(world).not.toHaveAttribute("data-active","intro");
+ await page.getByTestId("visit-schedule").click();
+ const schedule=page.getByTestId("inv-section-schedule");
+ await expect(schedule).toBeInViewport();
+ await expect(schedule).toContainText("Akad Nikah");
+ await expect(schedule).toContainText("Resepsi");
+ await expect(schedule).toHaveCount(1);
+ for(const k of ["opening","couple","closing","rsvp","guestbook"])await expect(page.getByTestId("inv-section-"+k)).toHaveCount(1);
+ await page.getByTestId("visit-rsvp").click();
+ await page.getByTestId("inv-rsvp-name").fill("Tamu Uji");
+ await page.getByTestId("visit-schedule").click();
+ await page.getByTestId("visit-rsvp").click();
+ await expect(page.getByTestId("inv-rsvp-name")).toHaveValue("Tamu Uji");
+ await page.getByRole("button",{name:"Mode baca",exact:true}).click();
+ await expect(world).toHaveAttribute("data-reading","true");
+ await expect(schedule).toHaveCount(1);
+ await expect(page.getByTestId("inv-rsvp-name")).toHaveValue("Tamu Uji");
+});
+test("v5 asset prompt, slot ratio and round-trip pack",async({page})=>{
+ const s=await studio(page);
+ await s.getByTestId("model-beyond").click();
+ const pack=s.getByTestId("asset-pack-studio");
+ await pack.getByText("Asset Pack & prompt AI").click();
+ await pack.getByPlaceholder("Misal taman sakura").fill("Sakura");
+ await pack.getByText("Buat prompt AI").click();
+ await expect(pack.getByLabel("Prompt penggantian aset")).toHaveValue(/Sakura/);
+ await expect(pack.getByLabel("Prompt penggantian aset")).toHaveValue(/1774/);
+ const png=async(w:number,h:number)=>Buffer.from(await page.evaluate(({w,h})=>{const c=document.createElement("canvas");c.width=w;c.height=h;c.getContext("2d")!.fillRect(0,0,w,h);return c.toDataURL("image/png").split(",")[1]}, {w,h}),"base64");
+ const input=pack.getByLabel("Ganti Dunia perkemahan");
+ await input.setInputFiles({name:"wrong.png",mimeType:"image/png",buffer:await png(800,800)});
+ await expect(s.getByText(/rasio harus/)).toBeVisible();
+ await input.setInputFiles({name:"correct.png",mimeType:"image/png",buffer:await png(1024,512)});
+ await expect(pack.getByRole("img",{name:"Dunia perkemahan"})).toHaveAttribute("src",/^data:image\/webp/);
+ const downloaded=page.waitForEvent("download");
+ await s.getByText("Ekspor ZIP",{exact:true}).click();
+ const zip=await downloaded;
+ await s.getByTestId("model-essential").click();
+ await page.evaluate(()=>{for(const k of Object.keys(localStorage))if(k.startsWith("ryne:art:"))localStorage.removeItem(k)});
+ await s.getByLabel("Impor paket").setInputFiles({name:"restored.zip",mimeType:"application/zip",buffer:readFileSync((await zip.path())!)});
+ await expect(s.getByText(/Impor berhasil/)).toBeVisible();
+ await s.getByText("Validasi & tinjau").click();
+ await expect(s.getByText("Terbitkan desain")).toBeEnabled();
 });

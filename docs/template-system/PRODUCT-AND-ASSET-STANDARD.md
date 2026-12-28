@@ -38,10 +38,12 @@ Tujuan: ubah identitas visual tanpa mengubah struktur, motion, kamera, navigasi 
 
 Output: Asset Pack kompatibel, aset sesuai slot, thumbnail, metadata tema/palet dan laporan kesesuaian. Validasi dengan Studio sebelum publikasi; keluaran AI bukan bukti kompatibilitas.
 
-## Roadmap Studio (belum diimplementasikan sebagai standar baru)
-- [ ] Audit master/renderer lama dan selaraskan klasifikasi Beyond menjadi interactive film; pertahankan kompatibilitas undangan lama.
-- [ ] Replace Assets tanpa perubahan motion.
-- [ ] Generate AI Prompt otomatis dari manifest aktual.
+## Roadmap Studio dan status frontend v5
+
+Lihat [panduan implementasi v5](v5/Panduan-Studio-v5.md). Implementasi browser demo mencakup klasifikasi film Beyond, penggantian aset, prompt, slot rasio terpilih, ZIP, preview dan QR cepat. Checklist berikut menandai target lanjutan yang belum sepenuhnya terpenuhi; tidak menjanjikan ketersediaan produksi.
+- [x] Audit master/renderer lama dan selaraskan klasifikasi Beyond menjadi interactive film; pertahankan kompatibilitas undangan lama.
+- [x] Replace Assets tanpa perubahan motion.
+- [x] Generate AI Prompt otomatis dari manifest aktual.
 - [ ] Import Asset Pack ZIP dengan validasi versi, slot, format, dimensi, ukuran, transparansi, keamanan arsip dan aset.
 - [ ] Preview semua adegan, viewport mobile/tablet/desktop, titik kamera ekstrem, hotspot dan formulir.
 - [ ] Create New Master untuk perubahan mekanisme, dengan versioning dan rollback; pin versi undangan terpublikasi.
@@ -49,3 +51,4 @@ Output: Asset Pack kompatibel, aset sesuai slot, thumbnail, metadata tema/palet 
 - [ ] Efek visual client-side, tidak ada request server per scroll/frame; lazy load, kompresi, hentikan animasi saat tidak terlihat.
 
 Target koleksi usulan: satu master matang per paket, sepuluh variasi aset per master (50 template); bukan komitmen jumlah atau status selesai. Prioritaskan kualitas lima master sebelum memperbanyak aset.
+

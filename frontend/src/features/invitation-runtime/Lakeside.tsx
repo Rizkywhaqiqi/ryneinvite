@@ -1,332 +1,358 @@
 import {
   useEffect,
-  useMemo,
   useRef,
   useState,
   type CSSProperties,
+  type ReactNode,
 } from "react";
 import {
+  ArrowDown,
   ChevronLeft,
   ChevronRight,
-  Pause,
-  Play,
-  RotateCcw,
+  Menu,
+  X,
 } from "lucide-react-upstream";
 import type { InvitationContent } from "@/types";
 import { camera, camp, lake, type Shot } from "./lakesideCamera";
-import { fmtDate, zone } from "./time";
-import { visibleSections, type Destination } from "./sections";
+import { destinations, type Destination } from "./sections";
+import { artwork } from "../studio/manifest";
+import { backdrop } from "../studio/models";
 
-type Chapter = {
-  label: string;
-  title: string;
-  lines: string[];
-  shot: Shot;
-  duration: number;
-};
-function chapters(c: InvitationContent) {
-  const list: Chapter[] = [
-    {
-      label: "Undangan",
-      title: c.cover.title,
-      lines: [c.cover.subtitle],
-      shot: lake,
-      duration: 5200,
-    },
-  ];
-  if (c.opening.quote || c.opening.greeting)
-    list.push({
-      label: "",
-      title: "",
-      lines: [c.opening.quote || c.opening.greeting],
-      shot: { ...lake, x: 0.56, y: 0.63, zoom: 1.54 },
-      duration: 10500,
-    });
-  const { bride, groom, organizerName } = c.organizer;
-  const people = [bride, groom].filter((person) => person.name);
-  if (people.length) {
-    people.forEach((person) =>
-      list.push({
-        label: "",
-        title: person.name,
-        lines: [person.parents],
-        shot: {
-          ...camp,
-          x: person === bride ? 0.377 : 0.462,
-          y: 0.42,
-          zoom: 1.3,
-        },
-        duration: 6200,
-      }),
-    );
-  } else
-    list.push({
-      label: "",
-      title: organizerName || c.cover.title,
-      lines: [],
-      shot: camp,
-      duration: 6000,
-    });
-  for (const [i, s] of c.schedules.entries()) {
-    list.push({
-      label: "Catat tanggalnya",
-      title: s.title,
-      lines: [
-        fmtDate(s.date),
-        s.startTime &&
-          s.startTime +
-            (s.endTime ? " – " + s.endTime : "") +
-            " " +
-            zone(s.timezone).label,
-        s.venueName,
-        s.address,
-      ],
-      shot: { ...camp, x: i % 2 ? 0.89 : 0.117, zoom: 1.08 },
-      duration: 8200,
-    });
-  }
-  list.push({
-    label: "",
-    title: c.cover.title,
-    lines: [c.cover.subtitle],
-    shot: camp,
-    duration: 5600,
-  });
-  list.push({
-    label: "",
-    title: c.closing.message ? "Terima kasih" : c.cover.title,
-    lines: [c.closing.message],
-    shot: lake,
-    duration: 8300,
-  });
-  return list;
-}
-
-export default function Lakeside({
-  content,
-  compact,
-}: {
+type Stop = Destination | "intro";
+type Props = {
   content: InvitationContent;
-  compact: boolean;
-}) {
+  sections: Destination[];
+  renderSection: (key: Destination) => ReactNode;
+};
+const shots: Partial<Record<Stop, Shot>> = {
+  intro: lake,
+  opening: { ...lake, x: 0.56, y: 0.63, zoom: 1.4 },
+  couple: { ...camp, x: 0.42, y: 0.43, zoom: 1.12 },
+  story: { ...camp, x: 0.46, y: 0.52, zoom: 1.2 },
+  schedule: { ...camp, x: 0.13, y: 0.5, zoom: 1.04 },
+  countdown: { ...camp, x: 0.87, y: 0.47, zoom: 1.08 },
+  gallery: { ...camp, x: 0.87, y: 0.5, zoom: 1.04 },
+  rsvp: { ...camp, x: 0.78, y: 0.5, zoom: 1.04 },
+  guestbook: { ...camp, x: 0.13, y: 0.5, zoom: 1.04 },
+  closing: lake,
+};
+const interactive = new Set<Stop>([
+  "schedule",
+  "gallery",
+  "rsvp",
+  "gift",
+  "contact",
+  "guestbook",
+]);
+const names: Record<Stop, string> = {
+  ...destinations,
+  intro: "Awal cerita",
+  rsvp: "RSVP",
+};
+const clamp = (n: number) => Math.max(0, Math.min(1, n));
+
+/** Sections own the data exactly once. The scenery follows their physical scroll positions. */
+export default function Lakeside({
+  content: c,
+  sections,
+  renderSection,
+}: Props) {
   const root = useRef<HTMLDivElement>(null);
+  const world = useRef<HTMLDivElement>(null);
   const canvas = useRef<HTMLCanvasElement>(null);
-  const fill = useRef<HTMLDivElement>(null);
-  const elapsed = useRef(0);
-  const slides = useMemo(() => chapters(content), [content]);
-  const [index, setIndex] = useState(0);
-  const [paused, setPaused] = useState(false);
-  const [reduced, reduce] = useState(true);
-  const [done, finish] = useState(false);
-  const [ready, load] = useState(false);
-  const [onscreen, show] = useState(true);
-  const [missing, fail] = useState(false);
-  const cameraRef = useRef<ReturnType<typeof camera>>(undefined);
-  const current = Math.min(index, slides.length - 1);
-  const active = slides[current];
-  const previous = useRef<Shot>(lake);
-  const still = reduced || content.theme.motion === "soft";
-  const playing = !paused && !still && !done && ready && onscreen;
-  function go(target: number) {
-    elapsed.current = 0;
-    previous.current = paused ? slides[target].shot : active.shot;
-    setIndex(target);
-    finish(false);
-  }
+  const rail = useRef<HTMLDivElement>(null);
+  const [active, setActive] = useState<Stop>("intro");
+  const [menu, setMenu] = useState(false);
+  const [reading, setReading] = useState(false);
+  const keys: Stop[] = ["intro", ...sections];
+  const signature = keys.join("|");
+  const film = c.theme.scene === "aurora-film";
+  const vista =
+    artwork(c.theme.sceneAssets?.vista) ||
+    (film
+      ? "/covers/aurora-film.webp"
+      : c.cover.image ||
+        artwork(c.theme.asset) ||
+        (c.theme.scene ? backdrop(c.theme.scene) : "/covers/savana.svg"));
+  const panorama =
+    artwork(c.theme.sceneAssets?.panorama) ||
+    (film ? "/covers/aurora-camp.webp" : vista);
   useEffect(() => {
-    const el = canvas.current!;
-    const view = el.ownerDocument.defaultView!;
-    const media = view.matchMedia("(prefers-reduced-motion: reduce)");
-    const update = () => reduce(media.matches);
-    update();
-    media.addEventListener("change", update);
-    const observer = new view.IntersectionObserver(
-      ([entry]) => show(entry.isIntersecting),
-      { threshold: 0.15 },
+    const host = root.current!,
+      stage = world.current!,
+      cv = canvas.current!;
+    const win = host.ownerDocument.defaultView!;
+    const reduced = win.matchMedia("(prefers-reduced-motion: reduce)");
+    const stops = Array.from(
+      host.querySelectorAll<HTMLElement>("[data-cine-stop]"),
     );
-    observer.observe(el);
-    const vista = new view.Image(),
-      panorama = new view.Image();
-    vista.src = "/covers/aurora-film.webp";
-    panorama.src = "/covers/aurora-camp.webp";
-    let live = true;
-    Promise.all([vista.decode(), panorama.decode()])
-      .then(() => {
-        if (!live) return;
-        cameraRef.current = camera(el, vista, panorama);
-        if (!cameraRef.current) fail(true);
-        else load(true);
-      })
-      .catch(() => {
-        if (live) fail(true);
-      });
-    return () => {
-      live = false;
-      observer.disconnect();
-      media.removeEventListener("change", update);
-    };
-  }, []);
-  useEffect(() => {
-    const scene = cameraRef.current;
-    if (!scene || !ready) return;
-    const el = canvas.current!,
-      view = el.ownerDocument.defaultView!;
-    let frame = 0,
-      last = 0;
-    const start = slides
-      .slice(0, current)
-      .reduce((ms, s) => ms + s.duration, 0);
-    const draw = () => {
-      const progress = Math.min(1, elapsed.current / active.duration);
-      scene.draw(
-        previous.current,
-        active.shot,
-        progress,
-        (start + elapsed.current) / 1000,
-        still,
-      );
-      if (fill.current)
-        fill.current.style.transform =
-          "scaleX(" + (current + (still ? 1 : progress)) / slides.length + ")";
-    };
-    const observer = new view.ResizeObserver(() => {
-      scene.resize();
-      draw();
-    });
-    observer.observe(el);
-    scene.resize();
-    draw();
-    const tick = (time: number) => {
-      if (!last) last = time;
-      if (time - last >= 32) {
-        elapsed.current += Math.min(time - last, 80);
-        last = time;
-        draw();
-        if (elapsed.current >= active.duration) {
-          if (current === slides.length - 1) finish(true);
-          else {
-            previous.current = active.shot;
-            elapsed.current = 0;
-            setIndex(current + 1);
-          }
-          return;
+    const ims = [new win.Image(), new win.Image()];
+    let disposed = false,
+      frame = 0,
+      engine: ReturnType<typeof camera>,
+      dirty = true,
+      last = 0,
+      shown = true;
+    function draw(ms: number) {
+      frame = 0;
+      if (disposed || (!shown && !reading)) return;
+      if (ms - last < 32 && !dirty) {
+        frame = win.requestAnimationFrame(draw);
+        return;
+      }
+      last = ms;
+      const box = stage.getBoundingClientRect();
+      const height = reading ? win.innerHeight : box.height;
+      const marker = reading ? height * 0.45 : box.top + height * 0.45;
+      const rect = host.getBoundingClientRect();
+      if (
+        rect.bottom <= 0 ||
+        rect.top >= win.innerHeight ||
+        host.ownerDocument.hidden
+      )
+        return;
+      let index = 0,
+        progress = 0;
+      for (let i = 1; i < stops.length; i++) {
+        const y = stops[i].getBoundingClientRect().top;
+        if (y <= marker) index = i;
+        else {
+          progress = clamp(1 - (y - marker) / Math.max(1, height * 0.7));
+          break;
         }
       }
-      frame = view.requestAnimationFrame(tick);
-    };
-    if (playing) frame = view.requestAnimationFrame(tick);
+      if (progress >= 0.5 && index < stops.length - 1)
+        setActive(stops[index + 1].dataset.cineStop as Stop);
+      else setActive(stops[index]?.dataset.cineStop as Stop);
+      if (rail.current)
+        rail.current.style.transform =
+          "scaleX(" + (index + progress) / Math.max(1, stops.length - 1) + ")";
+      const fromKey = stops[index]?.dataset.cineStop as Stop;
+      const toKey = stops[Math.min(index + 1, stops.length - 1)]?.dataset
+        .cineStop as Stop;
+      const still = reading || reduced.matches || c.theme.motion === "soft";
+      const from = shots[fromKey] ?? camp,
+        to = shots[toKey] ?? camp;
+      if (!reading && engine && (dirty || (!still && film))) {
+        const shotA = film
+          ? from
+          : {
+              ...lake,
+              y: 0.4 + (index % 3) * 0.13,
+              zoom: 1.08 + (index % 3) * 0.09,
+            };
+        const shotB = film
+          ? to
+          : {
+              ...lake,
+              y: 0.4 + ((index + 1) % 3) * 0.13,
+              zoom: 1.08 + ((index + 1) % 3) * 0.09,
+            };
+        engine.draw(
+          shotA,
+          shotB,
+          still ? (progress >= 0.5 ? 1 : 0) : progress,
+          film ? ms / 1000 : 0,
+          still,
+        );
+      }
+      dirty = false;
+      // No continuous work for regular Story or reduced motion.
+      if (!still && film) frame = win.requestAnimationFrame(draw);
+    }
+    function queue() {
+      dirty = true;
+      if (!frame) frame = win.requestAnimationFrame(draw);
+    }
+    const resize = new win.ResizeObserver(() => {
+      engine?.resize();
+      queue();
+    });
+    resize.observe(stage);
+    const observer = new win.IntersectionObserver(([entry]) => {
+      shown = entry.isIntersecting;
+      if (shown) queue();
+    });
+    observer.observe(stage);
+    win.addEventListener("scroll", queue, true);
+    win.addEventListener("resize", queue);
+    host.ownerDocument.addEventListener("visibilitychange", queue);
+    reduced.addEventListener("change", queue);
+    ims[0].src = vista;
+    ims[1].src = panorama;
+    Promise.all(ims.map((i) => i.decode()))
+      .then(() => {
+        if (disposed) return;
+        engine = camera(cv, ims[0], ims[1], film);
+        engine?.resize();
+        queue();
+      })
+      .catch(() => queue());
+    queue();
     return () => {
-      view.cancelAnimationFrame(frame);
+      disposed = true;
+      win.cancelAnimationFrame(frame);
+      resize.disconnect();
       observer.disconnect();
+      win.removeEventListener("scroll", queue, true);
+      win.removeEventListener("resize", queue);
+      host.ownerDocument.removeEventListener("visibilitychange", queue);
+      reduced.removeEventListener("change", queue);
     };
-  }, [active, current, playing, ready, slides, still]);
-  const sections = visibleSections(content);
-  function jump(key: Destination) {
-    setPaused(true);
-    const node = root.current?.parentElement?.querySelector<HTMLElement>(
-      '[data-testid="inv-section-' + key + '"]',
+  }, [signature, vista, panorama, film, reading, c.theme.motion]);
+  function go(key: Stop) {
+    setMenu(false);
+    const el = root.current?.querySelector<HTMLElement>(
+      '[data-cine-stop="' + key + '"]',
     );
-    if (node) {
-      node.tabIndex = -1;
-      node.focus({ preventScroll: true });
-      node.scrollIntoView({ block: "start", behavior: "instant" });
+    if (el) {
+      el.scrollIntoView({ block: "start", behavior: "instant" });
+      el.focus({ preventScroll: true });
     }
   }
-  const fallback = sections.includes("schedule")
-    ? "schedule"
-    : sections.find((k) => k !== "rsvp");
-  const mainStyle = {
-    "--film-size": (content.theme.titleScale ?? 100) / 100,
-  } as CSSProperties;
+  const index = Math.max(0, keys.indexOf(active));
+  const layer = active === "intro" ? undefined : c.theme.layers?.[active];
   return (
     <div
       ref={root}
+      className="cine-world"
       data-testid="lakeside"
-      className={"lake-stage" + (compact ? " lake-compact" : "")}
-      style={mainStyle}
+      data-experience={film ? "interactive-film" : "story"}
+      data-reading={reading}
+      data-active={active}
+      style={
+        {
+          "--cine-vista": "url(" + JSON.stringify(vista) + ")",
+          "--cine-title": (c.theme.titleScale ?? 100) / 100,
+        } as CSSProperties
+      }
     >
-      <div
-        className="lake-aperture"
-        data-still={still}
-        data-playing={playing}
-        data-place={active.shot.place}
-      >
-        <canvas ref={canvas} aria-hidden="true" />
-        <div className="lake-vignette" aria-hidden="true" />
-        <h1 className="sr-only" data-testid="inv-title">
-          {content.cover.title}
-        </h1>
-        <div className="lake-control">
-          <button
-            type="button"
-            aria-label="Adegan sebelumnya"
-            disabled={!current}
-            onClick={() => go(current - 1)}
-          >
-            <ChevronLeft size={18} />
-          </button>
-          <span>
-            {current + 1} / {slides.length}
-          </span>
-          <button
-            type="button"
-            aria-label="Adegan berikutnya"
-            disabled={current === slides.length - 1}
-            onClick={() => go(current + 1)}
-          >
-            <ChevronRight size={18} />
-          </button>
-          {!still && ready && (
+      <div ref={world} className="cine-scenery" aria-hidden="true">
+        <canvas
+          ref={canvas}
+          style={{
+            filter: layer?.blur ? "blur(" + layer.blur + "px)" : undefined,
+          }}
+        />
+        <div className="cine-shade" />
+        {!!layer?.glare && (
+          <div className="cine-glare" style={{ opacity: layer.glare / 100 }} />
+        )}
+      </div>
+      <div className="cine-path">
+        <nav className="cine-nav" aria-label="Menu adegan">
+          <div className="cine-nav-line">
             <button
               type="button"
-              aria-label={
-                done ? "Putar ulang" : paused ? "Lanjutkan film" : "Jeda film"
-              }
+              aria-label="Adegan sebelumnya"
+              disabled={index === 0}
+              onClick={() => go(keys[index - 1])}
+            >
+              <ChevronLeft size={19} />
+            </button>
+            <span aria-live="off">{names[active]}</span>
+            <button
+              type="button"
+              aria-label="Adegan berikutnya"
+              disabled={index === keys.length - 1}
+              onClick={() => go(keys[index + 1])}
+            >
+              <ChevronRight size={19} />
+            </button>
+            <button
+              type="button"
+              aria-label={menu ? "Tutup menu" : "Buka menu adegan"}
+              aria-expanded={menu}
+              onClick={() => setMenu(!menu)}
+            >
+              {menu ? <X size={19} /> : <Menu size={19} />}
+            </button>
+          </div>
+          <div className="cine-rail" aria-hidden="true">
+            <div ref={rail} />
+          </div>
+          <div className="cine-shortcuts">
+            {sections.includes("schedule") && (
+              <button
+                type="button"
+                data-testid="visit-schedule"
+                onClick={() => go("schedule")}
+              >
+                Jadwal & lokasi
+              </button>
+            )}
+            {sections.includes("rsvp") && (
+              <button
+                type="button"
+                data-testid="visit-rsvp"
+                onClick={() => go("rsvp")}
+              >
+                RSVP
+              </button>
+            )}
+            <button
+              type="button"
               onClick={() => {
-                if (done) go(0);
-                setPaused(!done && !paused);
+                setMenu(false);
+                setReading(!reading);
               }}
             >
-              {done ? (
-                <RotateCcw size={15} />
-              ) : paused ? (
-                <Play size={15} />
-              ) : (
-                <Pause size={15} />
-              )}
+              {reading ? "Kembali ke adegan" : "Mode baca"}
             </button>
+          </div>
+          {menu && (
+            <div className="cine-menu">
+              {keys.map((k) => (
+                <button
+                  type="button"
+                  key={k}
+                  aria-current={active === k ? "location" : undefined}
+                  data-testid={
+                    k === "schedule" || k === "rsvp" ? undefined : "visit-" + k
+                  }
+                  onClick={() => go(k)}
+                >
+                  {names[k]}
+                </button>
+              ))}
+            </div>
           )}
-        </div>
-        <div className="lake-bar" aria-hidden="true">
-          <div ref={fill} />
-        </div>
-        <div
-          key={current}
-          data-testid="film-caption"
-          className="lake-words"
-          data-intro={current === 0}
-          aria-live={playing ? "off" : "polite"}
-        >
-          {active.label && <small>{active.label}</small>}
-          {active.title && <h2>{active.title}</h2>}
-          {active.lines.map((line, i) => line && <p key={i}>{line}</p>)}
-        </div>
-        <div className="lake-links">
-          {missing && (
-            <p role="status">
-              Panorama tidak tersedia. Geser ke bawah untuk membaca undangan.
-            </p>
-          )}
-          {fallback && (
-            <button type="button" onClick={() => jump(fallback)}>
-              {fallback === "schedule" ? "Jadwal & lokasi" : "Baca undangan"}
-            </button>
-          )}
-          {sections.includes("rsvp") && (
-            <button type="button" onClick={() => jump("rsvp")}>
-              RSVP
-            </button>
-          )}
+        </nav>
+        <div className="cine-scenes">
+          <article
+            className="cine-stop cine-intro"
+            data-cine-stop="intro"
+            tabIndex={-1}
+          >
+            <div className="cine-intro-copy">
+              <p>Undangan</p>
+              <h1 data-testid="inv-title">{c.cover.title}</h1>
+              <p>{c.cover.subtitle}</p>
+            </div>
+            {keys[1] && (
+              <button
+                type="button"
+                className="cine-next"
+                onClick={() => go(keys[1])}
+              >
+                Jelajahi cerita <ArrowDown size={15} />
+              </button>
+            )}
+          </article>
+          {sections.map((k) => (
+            <article
+              key={k}
+              className={
+                "cine-stop cine-" +
+                k +
+                (interactive.has(k) ? " cine-interaction" : "")
+              }
+              data-cine-stop={k}
+              tabIndex={-1}
+            >
+              <div className="cine-copy">{renderSection(k)}</div>
+            </article>
+          ))}
         </div>
       </div>
     </div>

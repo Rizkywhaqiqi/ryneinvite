@@ -143,7 +143,7 @@ export const PACKAGES = [
   plan(
     "story",
     "Every moment tells a story.",
-    "Ceritakan hari bahagia Anda lewat ilustrasi yang berganti seperti adegan film.",
+    "Jelajahi cerita melalui ilustrasi dan gerak kamera yang mengikuti guliran tamu.",
     149000,
     189000,
     12,
@@ -153,7 +153,7 @@ export const PACKAGES = [
   plan(
     "beyond",
     "More than an invitation.",
-    "Pilih film panorama atau peta bintang interaktif. Tamu bisa langsung membuka jadwal dan konfirmasi hadir.",
+    "Film interaktif dengan kamera, cahaya dan partikel lebih hidup. Sentuh objek, buka jadwal dan isi RSVP di dalam adegan.",
     199000,
     249000,
     16,

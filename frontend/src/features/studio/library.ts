@@ -8,7 +8,9 @@ const entries = [
   ["infinity", "Little World", "sage", "#356551"],
 ] as const;
 export const cinematicBeyond: Manifest = {
-  schema: 4,
+  schema: 5,
+  masterVersion: "1",
+  sceneAssets: {},
   name: "Aurora Lakeside",
   master: "beyond",
   scene: "aurora-film",
@@ -27,7 +29,10 @@ export const cinematicBeyond: Manifest = {
 };
 export const masters: Manifest[] = entries.map<Manifest>(
   ([master, name, palette, accent]) => ({
-    schema: 4,
+    schema: master === "beyond" ? 4 : 5,
+    ...(master === "beyond"
+      ? {}
+      : { masterVersion: "1" as const, sceneAssets: {} }),
     name,
     master,
     palette,

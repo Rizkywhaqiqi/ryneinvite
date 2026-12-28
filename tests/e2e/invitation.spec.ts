@@ -152,8 +152,11 @@ test("public view omits hidden data, guest access is per invitation and repeatab
   for (let n = 0; n < 2; n++) {
     await page.goto("/u/" + first.slug + "?g=" + token);
     await expect(page.getByTestId("inv-guest-name")).toHaveText(name);
-    await page.getByTestId("inv-open-btn").click();
+    await page.getByTestId("guest-pass-open").click();
     await expect(page.getByAltText("QR kehadiran")).toBeVisible();
+    await page.getByLabel("Tutup QR").click();
+    await page.getByTestId("inv-open-btn").click();
+    await expect(page.getByTestId("guest-pass-open")).toBeVisible();
     await expect(page.getByTestId("inv-section-contact")).toHaveCount(0);
     await expect(page.getByTestId("inv-section-gift")).toHaveCount(0);
     await expect(page.getByTestId("inv-section-schedule")).toContainText("WIT");
@@ -161,7 +164,7 @@ test("public view omits hidden data, guest access is per invitation and repeatab
   await page.goto("/u/" + other + "?g=" + token);
   await expect(page.getByTestId("inv-guest-name")).toHaveText("Tamu Undangan");
   await page.getByTestId("inv-open-btn").click();
-  await expect(page.getByAltText("QR kehadiran")).toHaveCount(0);
+  await expect(page.getByTestId("guest-pass-open")).toHaveCount(0);
 });
 
 test("Studio game sample, validation, missing destination fallback and publish", async ({

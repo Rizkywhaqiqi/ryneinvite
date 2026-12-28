@@ -7,6 +7,10 @@ Acuan aktif ada di [roadmap](../plan/plan.md) dan [panduan implementasi](../docs
 - Satu transaksi tambahan pada Story ke atas memberi 100 QR seharga Rp15.000. Penerbitan menghabiskan satu kuota per token. RSVP, kunjungan dan jumlah anggota keluarga dipisahkan. Semua paket memperoleh arsip ringkas.
 - Versi demo v4 tidak memigrasikan data browser v3. QRIS, konfigurasi, publikasi, referral, check-in dan penjualan adalah simulasi. Belum ada endpoint produksi.
 
+## Serah terima v5
+
+Frontend memiliki lima master awal, adegan Story/Beyond yang mengikuti gulir (tanpa salinan badan undangan), mode baca, QR cepat bagi tamu valid di paket berhak, peta Little World dengan avatar/kamera serta Studio Asset Pack v5. Panduan dan contoh ada di [Studio v5](../docs/template-system/v5/Panduan-Studio-v5.md). Integrasi berikutnya memakai adapter layanan yang ada. Status ini tidak menyatakan siap jual: data masih lokal, autentikasi dan checkout simulasi, integrasi server, pengujian perangkat nyata dan seluruh gate produksi belum selesai.
+
 ## Siap untuk integrasi frontend
 
 Editor, pratinjau, Studio dan halaman tamu berbagi aturan tampilan. [Kontrak layanan](API_CONTRACT.md) mencatat pemisahan data draf, hasil terbit dan akses personal. Pengujian [invitation.spec.ts](../tests/e2e/invitation.spec.ts) meliputi ganti desain, penyimpanan gagal, kunjungan berulang, tampilan saat game gagal dimuat, kontrol gerak, mode tablet dan pengaturan Studio.
