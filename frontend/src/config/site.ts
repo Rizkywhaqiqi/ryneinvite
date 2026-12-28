@@ -51,6 +51,7 @@ export function refreshPlan(p: PackagePlan) {
       ? p.qrLimit.toLocaleString("id-ID") + " QR tamu"
       : "Tanpa QR check-in",
     "RSVP dan buku tamu",
+    p.code === "essential" ? "Musik bawaan template" : "Musik bawaan dan upload lagu sendiri (direncanakan)",
     "Ryne Memories",
     ...(p.entitlements.video ? ["Cerita, hadiah dan video"] : []),
   ];
@@ -67,7 +68,7 @@ function plan(
   qrLimit: number,
   order: number,
 ): PackagePlan {
-  const extra = qrLimit > 0;
+  const extra = order >= 2;
   const p: PackagePlan = {
     id: "pkg-" + code,
     code,
@@ -92,7 +93,7 @@ function plan(
     entitlements: {
       customization: true,
       maps: true,
-      qr: extra,
+      qr: qrLimit > 0,
       archive: true,
       story: extra,
       gift: extra,
@@ -130,23 +131,23 @@ export const PACKAGES = [
     99000,
     129000,
     8,
-    100,
+    0,
     2,
   ),
   plan(
     "story",
     "Every moment tells a story.",
-    "Ilustrasi yang berganti adegan.",
+    "Perjalanan sinematik 2.5D dengan ilustrasi multiadegan.",
     149000,
     189000,
     12,
-    250,
+    100,
     3,
   ),
   plan(
     "beyond",
     "More than an invitation.",
-    "Cerita interaktif dengan permainan singkat.",
+    "Cerita interaktif dengan motion, parallax dan permainan singkat.",
     199000,
     249000,
     16,
@@ -156,7 +157,7 @@ export const PACKAGES = [
   plan(
     "infinity",
     "An unforgettable experience.",
-    "Objek 3D yang bisa diputar dan dijelajahi.",
+    "Konsep dunia permainan 2D/2.5D dengan eksplorasi bebas (dalam pengembangan).",
     249000,
     299000,
     20,
@@ -198,11 +199,11 @@ export const FAQ_ITEMS = [
   },
   {
     q: "Apa bedanya RSVP dan QR check-in?",
-    a: "RSVP adalah konfirmasi rencana hadir. QR untuk mencatat kedatangan di lokasi, mulai dari Alive. Satu QR bisa untuk satu keluarga. Jika empat orang datang dengan satu QR, kuota berkurang satu saat QR dibuat dan kehadiran tercatat empat orang. Memindai ulang tidak memakai kuota tambahan.",
+    a: "RSVP adalah konfirmasi rencana hadir. QR untuk mencatat kedatangan di lokasi, mulai dari Story. Satu QR bisa untuk satu keluarga. Jika empat orang datang dengan satu QR, kuota berkurang satu saat QR dibuat dan kehadiran tercatat empat orang. Memindai ulang tidak memakai kuota tambahan.",
   },
   {
     q: "Kalau kuota QR habis?",
-    a: "Undangan tetap bisa dibuka dan QR lama tetap berlaku. Tambah 100 QR seharga Rp15.000 dari dashboard. Pengguna Essential perlu naik paket terlebih dahulu.",
+    a: "Undangan tetap bisa dibuka dan QR lama tetap berlaku. Tambah 100 QR seharga Rp15.000 dari dashboard. Pengguna Essential dan Alive perlu naik ke Story terlebih dahulu.",
   },
   {
     q: "Apa saja yang bisa saya simpan?",
