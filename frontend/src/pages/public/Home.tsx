@@ -56,7 +56,7 @@ export default function Home() {
                 Lihat Template
               </Link>
             </div>
-            <p className="mt-6 text-xs text-charcoal/50">Draf gratis 14 hari · Bayar saat siap terbit · Tamu tidak perlu mendaftar</p>
+            <p className="mt-6 text-xs text-charcoal/50">Draf gratis · Bayar saat siap terbit · Tamu tidak perlu mendaftar</p>
           </div>
 
           {/* Interactive invitation preview */}
@@ -181,7 +181,7 @@ export default function Home() {
         <div className="flex flex-col justify-center">
           <p className="label-caps">Refer &amp; Earn</p>
           <h2 className="mt-3 font-heading text-3xl tracking-tight sm:text-4xl">Rekomendasikan, lalu dapatkan komisi.</h2>
-          <p className="mt-4 max-w-lg text-sm leading-relaxed text-charcoal/70">Setiap pelanggan otomatis memiliki kode referral — tanpa pendaftaran affiliate terpisah dan tanpa harus membeli lebih dulu. Teman Anda mendapat harga khusus, Anda mendapat komisi yang dapat dicairkan ke rekening bank.</p>
+          <p className="mt-4 max-w-lg text-sm leading-relaxed text-charcoal/70">Setiap pelanggan otomatis memiliki kode referral — tanpa pendaftaran affiliate terpisah dan tanpa harus membeli lebih dulu. Komisi dihitung dari harga paket yang dibayar setelah diskon.</p>
           <Link to="/refer-and-earn" className={cn(buttonVariants({ variant: "outline" }), "mt-6 w-fit border-charcoal/25 bg-transparent")} data-testid="home-referral-cta">Pelajari program</Link>
         </div>
       </section>

@@ -50,7 +50,7 @@ export default function Templates() {
             ))}
           </div>
         )}
-        <div className="mb-4 flex flex-wrap gap-2">{[["all","Semua"],["single","Satuan"],["package","Paket"],["cheap","Satuan ≤ Rp50.000"],["fav","Favorit"]].map(([k,v])=><button key={k} aria-pressed={buy===k} className="rounded-full border px-4 py-2 text-sm aria-pressed:bg-charcoal aria-pressed:text-ivory" onClick={()=>{setBuy(k);setPage(1)}}>{v}</button>)}</div>
+        <div className="mb-4 flex flex-wrap gap-2">{[["all","Semua"],["fav","Favorit"]].map(([k,v])=><button key={k} aria-pressed={buy===k} className="rounded-full border px-4 py-2 text-sm aria-pressed:bg-charcoal aria-pressed:text-ivory" onClick={()=>{setBuy(k);setPage(1)}}>{v}</button>)}</div>
         <div className="flex flex-col gap-3 border-y border-charcoal/10 py-4 lg:flex-row lg:items-center" data-testid="catalog-filters">
           <SearchInput value={search} onChange={(v) => { setSearch(v); setPage(1); }} placeholder="Cari template..." testId="catalog-search" />
           <Select value={style} onValueChange={(v) => { setStyle(v); setPage(1); }}>

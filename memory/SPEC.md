@@ -1,3 +1,16 @@
+# RyneInvite · Frontend lima paket
+
+Acuan aktif ada di [roadmap](../plan/plan.md) dan [panduan implementasi](../docs/template-system/README.md). Bagian lama di bawah disimpan sebagai referensi historis.
+
+- PackagePlan memakai essential, alive, story, beyond dan infinity. Harga peluncuran, reguler, akhir kampanye, kuota dan revisi disimpan bersama pesanan. Angka kuota menengah dan HPP masih simulasi. Tidak ada biaya layanan. Naik paket membayar selisih reguler.
+- Pembayaran membuka publikasi. firstPublishedAt menandai awal 180 hari dan expiresAt tidak berubah saat publikasi ulang, upgrade maupun pembelian kuota. Draft belum memiliki kebijakan retensi final.
+- Satu transaksi tambahan pada Alive ke atas memberi 100 QR seharga Rp15.000. Penerbitan menghabiskan satu kuota per token. RSVP, kunjungan dan jumlah anggota keluarga dipisahkan. Semua paket memperoleh arsip ringkas.
+- Versi demo v4 tidak memigrasikan data browser v3. QRIS, konfigurasi, publikasi, referral, check-in dan penjualan adalah simulasi. Belum ada endpoint produksi.
+
+---
+
+## Referensi historis sebelum lima paket
+
 # RyneInvite — Living Spec
 
 Bahasa Indonesia self-service digital invitation SaaS (PT RYNEPROJECT CREATIVE LABS). **Frontend-only phase**:

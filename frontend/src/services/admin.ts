@@ -1,9 +1,12 @@
 // Superadmin services. Frontend guards are for demonstration only —
 // production authorization MUST be enforced server-side.
 import type {
-  AuditLog, Campaign, Coupon, Order, PackagePlan, Promotion, Template, User, Withdrawal, WithdrawalStatus, ContentBlock,
+  Campaign, Coupon, PackagePlan, Promotion, Template, User, WithdrawalStatus, ContentBlock,
 } from "@/types";
-import { PACKAGES } from "@/config/site";
+import {defaultContent} from "./mock/fixtures";
+const defaultTheme=()=>defaultContent().theme;
+import {estimate} from "@/features/shop/rules";
+import { refreshPlan, PACKAGES } from "@/config/site";
 import { db, persist, nextId } from "./mock/store";
 import { processList } from "./mock/engine";
 import { MockApiError, ok } from "./api/base";
@@ -113,7 +116,9 @@ export const adminService = {
     if (input.id) {
       const t = db.templates.find((x) => x.id === input.id);
       if (!t) throw new MockApiError(404, "Template tidak ditemukan.");
+      if(t.series)throw Error("Gunakan Template Studio untuk menerbitkan versi baru.");
       Object.assign(t, input);
+      t.defaultContent.theme={...defaultTheme(),...t.defaultContent.theme,master:t.tier};
       audit("Memperbarui template", t.id, `${t.name} v${t.version} — status ${t.status}`);
       persist();
       return ok(t);
@@ -121,9 +126,9 @@ export const adminService = {
     const t: Template = {
       id: nextId("tpl"), slug: input.name.toLowerCase().replace(/\s+/g, "-"), name: input.name,
       version: "0.1.0", categoryIds: input.categoryIds ?? [], thumbnail: input.thumbnail ?? "",
-      style: input.style ?? "Modern", palette: input.palette ?? ["#20241F"], tier: input.tier ?? "basic",
+      style: input.style ?? "Modern", palette: input.palette ?? ["#20241F"], tier: input.tier ?? "essential",
       featured: false, isNew: true, status: "draft", capabilities: input.capabilities ?? ["rsvp", "guestbook"],
-      themeId: "editorial", defaultContent: {}, createdAt: new Date().toISOString(),
+      themeId: "editorial", defaultContent: {theme:{...defaultTheme(),palette:"editorial",master:input.tier??"essential"}}, createdAt: new Date().toISOString(),
     };
     db.templates.push(t);
     audit("Membuat template", t.id, t.name);
@@ -137,12 +142,19 @@ export const adminService = {
   savePackage(code: string, patch: Partial<PackagePlan>) {
     const p = packages.find((x) => x.code === code);
     if (!p) throw new MockApiError(404, "Paket tidak ditemukan.");
-    const next={...p,...patch}
- if([next.price,next.referralPrice,next.photoLimit,next.activePeriodMonths,next.storageMb].some(n=>!Number.isSafeInteger(n)||n<=0)||next.referralPrice>next.price||next.referralPrice<next.price*.8||next.price<49000||next.activePeriodMonths>36||next.photoLimit>100||packages.some(x=>x.code!==code && (x.price-next.price)*(x.order-next.order)<=0))throw Error("Periksa urutan harga, diskon maksimal 20%, batas 100 foto dan 36 bulan.")
- next.features=[next.photoLimit+" foto galeri",...next.features.slice(1)]
- localStorage.setItem("ryne:plan:"+code,JSON.stringify(next))
- Object.assign(p,next);
-    audit("Memperbarui paket", p.id, `${p.name}: harga Rp ${p.price.toLocaleString("id-ID")}, referral Rp ${p.referralPrice.toLocaleString("id-ID")}`);
+    const next=refreshPlan({...p,...patch,revision:p.revision+1});
+    const {launchPrice, regularPrice, commission, voucherCap, hpp, qrLimit, photoLimit}=next;
+    if([launchPrice,regularPrice,photoLimit,qrLimit,commission,voucherCap,hpp].some(n=>!Number.isSafeInteger(n)||n<0) ||
+       launchPrice<1 || regularPrice<launchPrice || photoLimit<6 || photoLimit>20 ||
+       (code==="essential" ? qrLimit!==0 : qrLimit<100) || voucherCap>10 ||
+       packages.some(x=>x.code!==code && ((x.regularPrice-regularPrice)*(x.order-next.order)<=0 || (x.launchPrice-launchPrice)*(x.order-next.order)<=0 ||
+         (x.price-next.price)*(x.order-next.order)<=0)))
+      throw Error("Periksa urutan harga, batas foto, QR dan voucher maksimal 10%.");
+    if(estimate(launchPrice-Math.floor(launchPrice*voucherCap/100),hpp,commission).margin<0.5)
+      throw Error("Profit Guard · margin simulasi di bawah 50%.");
+    localStorage.setItem("ryne:plan:"+code,JSON.stringify(next));
+    Object.assign(p,next);
+    audit("Memperbarui paket", p.id, p.name+" v"+p.revision+" · "+launchPrice+" / "+regularPrice);
     persist();
     return ok(p);
   },

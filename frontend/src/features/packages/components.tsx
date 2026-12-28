@@ -77,8 +77,7 @@ export function PackageCard({
     >
       <span className="font-heading text-2xl">{p.name}</span>
       <strong>
-        {formatIDR(p.price)} · {p.activePeriodMonths} bulan
-      </strong>
+        {formatIDR(p.price)} · 180 hari sejak terbit</strong><span className="text-sm">{p.experience}</span>
       <span>{templateCount} template</span>
       {p.features.map((f) => (
         <span key={f} className="text-sm">
@@ -107,7 +106,7 @@ export function PackageDialog({
     qc = useQueryClient(),
     nav = useNavigate();
   const current = effectivePackage(inv?.packageCode);
-  const options = inv?.single ? TIER_ORDER.filter(c=>TIER_ORDER.indexOf(c)>=TIER_ORDER.indexOf(current)&&(!inv.paid||packageByCode(c).price>credit(inv))) : inv?.paid
+  const options = inv?.paid
     ? higherTiers(current)
     : TIER_ORDER.filter((t) => t !== current);
   const change = useMutation({
@@ -142,7 +141,7 @@ export function PackageDialog({
         <DialogTitle>{inv?.paid ? "Naik paket" : "Ganti paket"}</DialogTitle>
         <DialogDescription>
           {inv?.paid
-            ? "Kredit sesuai harga dasar yang dibayar setelah diskon, tanpa tambahan. Masa aktif dihitung dari pembayaran pertama."
+            ? "Bayar selisih harga reguler. Masa aktif dan tautan tetap sama."
             : "Pilih paket yang mendukung template saat ini."}
         </DialogDescription>
         {isError
@@ -162,9 +161,9 @@ export function PackageDialog({
                     >
                       {p.name} ·{" "}
                       {formatIDR(
-                        inv.paid ? p.price-credit(inv) : p.price,
+                        inv.paid ? p.regularPrice-credit(inv) : p.price,
                       )}{" "}
-                      · {p.activePeriodMonths} bulan
+                      · {inv.paid?"masa aktif tetap":"180 hari"}
                     </Button>
                   );
                 })}

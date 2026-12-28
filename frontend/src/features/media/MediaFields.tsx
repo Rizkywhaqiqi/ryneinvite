@@ -20,7 +20,9 @@ function Media({
     setPreview(url);
     return () => URL.revokeObjectURL(url);
   }, [file]);
-  const src = preview || (/^https?:\/\//i.test(value) ? value : "");
+  const embedded = !audio && value.startsWith("data:image/webp;base64,");
+  const src =
+    preview || (embedded ? value : /^https?:\/\//i.test(value) ? value : "");
   const name = audio ? "audio" : "foto";
   return (
     <div className="space-y-2">
@@ -29,26 +31,67 @@ function Media({
         aria-label={"URL " + name}
         type="url"
         placeholder="https://"
-        value={value}
+        value={embedded ? "" : value}
         onChange={(e) => {
           setFile(undefined);
           onChange(e.target.value);
         }}
       />
-      {value && !/^https?:\/\//i.test(value) && (
+      {value && !embedded && !/^https?:\/\//i.test(value) && (
         <p role="alert">Gunakan alamat HTTP atau HTTPS.</p>
       )}
       <label className="block text-xs">
-        Pratinjau lokal saja. Gunakan URL untuk menyimpan {name}.
+        {audio
+          ? "Pratinjau lokal saja. Gunakan URL untuk menyimpan audio."
+          : "Pilih foto hingga 10 MB. Hasil kompresi disimpan di browser ini."}
         <input
           className="mt-2 block w-full"
           type="file"
           accept={audio ? "audio/*" : "image/*"}
           onChange={(e) => {
-            const input=e.target.files?.[0];if(input&&!audio){
- if(input.size>12000000){alert("Foto maksimal 12 MB");return}
- void createImageBitmap(input).then(async bitmap=>{const scale=Math.min(1,1600/Math.max(bitmap.width,bitmap.height));const canvas=document.createElement("canvas");canvas.width=Math.max(1,Math.round(bitmap.width*scale));canvas.height=Math.max(1,Math.round(bitmap.height*scale));canvas.getContext("2d")!.drawImage(bitmap,0,0,canvas.width,canvas.height);bitmap.close();canvas.toBlob(b=>{if(b)setFile(new File([b],"foto.webp",{type:b.type}))},"image/webp",0.82)}).catch(()=>alert("Foto tidak dapat dibaca"))
- }else setFile(input);
+            const input = e.target.files?.[0];
+            if (input && !audio) {
+              if (input.size > 10000000) {
+                alert("Foto maksimal 10 MB");
+                return;
+              }
+              void createImageBitmap(input)
+                .then(async (bitmap) => {
+                  const scale = Math.min(
+                    1,
+                    1600 / Math.max(bitmap.width, bitmap.height),
+                  );
+                  const canvas = document.createElement("canvas");
+                  canvas.width = Math.max(1, Math.round(bitmap.width * scale));
+                  canvas.height = Math.max(
+                    1,
+                    Math.round(bitmap.height * scale),
+                  );
+                  canvas
+                    .getContext("2d")!
+                    .drawImage(bitmap, 0, 0, canvas.width, canvas.height);
+                  bitmap.close();
+                  canvas.toBlob(
+                    (b) => {
+                      if (!b || b.type !== "image/webp" || b.size > 400000) {
+                        alert(
+                          "Foto masih terlalu besar. Pilih foto lebih kecil.",
+                        );
+                        return;
+                      }
+                      const reader = new FileReader();
+                      reader.onload = () => {
+                        setFile(undefined);
+                        onChange(String(reader.result));
+                      };
+                      reader.readAsDataURL(b);
+                    },
+                    "image/webp",
+                    0.76,
+                  );
+                })
+                .catch(() => alert("Foto tidak dapat dibaca"));
+            } else setFile(input);
             e.target.value = "";
           }}
         />
@@ -63,7 +106,12 @@ function Media({
             alt="Pratinjau foto"
           />
         ))}
-      {file&&!audio&&<a className="block underline" href={preview} download="foto.webp">Unduh foto terkompresi · {Math.ceil(file.size/1024)} KB</a>}{file && (
+      {embedded && (
+        <Button type="button" variant="outline" onClick={() => onChange("")}>
+          Hapus foto
+        </Button>
+      )}
+      {file && (
         <Button
           type="button"
           size="sm"
@@ -120,7 +168,10 @@ export function GalleryField({
           <ImageField value={url} onChange={setUrl} testId={testId + "-url"} />
           <Button
             type="button"
-            disabled={!/^https?:\/\//i.test(url) || !URL.canParse(url)}
+            disabled={
+              !url.startsWith("data:image/webp;base64,") &&
+              (!/^https?:\/\//i.test(url) || !URL.canParse(url))
+            }
             onClick={() => {
               onChange([...value, url.trim()]);
               setUrl("");

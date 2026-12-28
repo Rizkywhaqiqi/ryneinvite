@@ -6,8 +6,8 @@ import { PACKAGES } from "@/config/site";
 
 export type TierCode = PackagePlan["code"];
 
-export const TIER_ORDER: TierCode[] = ["basic", "premium", "exclusive"];
-export const TIER_LABEL: Record<TierCode, string> = { basic: "Basic", premium: "Premium", exclusive: "Exclusive" };
+export const TIER_ORDER: TierCode[] = ["essential", "alive", "story", "beyond", "infinity"];
+export const TIER_LABEL: Record<TierCode, string> = { essential: "Essential", alive: "Alive", story:"Story", beyond:"Beyond", infinity: "Infinity" };
 
 export const tierRank = (code: TierCode) => TIER_ORDER.indexOf(code);
 
@@ -18,10 +18,10 @@ export const canUseTemplate = (pkg: TierCode, t: Pick<Template, "tier">) => canU
 
 export const packageByCode = (code: TierCode): PackagePlan => PACKAGES.find((p) => p.code === code)!;
 
-/** Effective package for gating: unpaid drafts without a package are treated as Basic. */
-export const effectivePackage = (code: TierCode | null | undefined): TierCode => code ?? "basic";
+/** Effective package for gating: unpaid drafts without a package are treated as Essential. */
+export const effectivePackage = (code: TierCode | null | undefined): TierCode => code ?? "essential";
 
 export const higherTiers = (code: TierCode) => TIER_ORDER.filter((c) => tierRank(c) > tierRank(code));
 
 /** Upgrade price = regular price difference. */
-export const upgradeDiff = (from: TierCode, to: TierCode) => Math.max(0, packageByCode(to).price - packageByCode(from).price);
+export const upgradeDiff = (from: TierCode, to: TierCode) => Math.max(0, packageByCode(to).regularPrice - packageByCode(from).regularPrice);

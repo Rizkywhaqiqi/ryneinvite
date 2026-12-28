@@ -1,3 +1,5 @@
+import {thumbnail} from "@/features/studio/manifest";
+import Studio from "@/features/studio/Studio";
 import {AdminShop} from "@/features/shop/AdminShop";
 import { useState, type ReactNode } from "react";
 import { Link, useParams, useNavigate } from "react-router-dom";
@@ -13,12 +15,12 @@ import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@
 import { Dialog, DialogContent, DialogFooter, DialogHeader, DialogTitle, DialogDescription } from "@/components/ui/dialog";
 import { PageHeader, StatusBadge, StatBlock, SectionCard, ConfirmDialog, SearchInput, Pagination, EmptyState, Skeleton } from "@/components/shared";
 import { adminService } from "@/services/admin";
-import { settingsService } from "@/services/settings";
+
 import { CATEGORIES } from "@/config/site";
 import { useDebounced } from "@/hooks/useDebounced";
 import { formatDate, formatDateTime, formatIDR } from "@/lib/format";
 import { cn } from "@/lib/utils";
-import type { Campaign, Coupon, Promotion, WithdrawalStatus, PackagePlan, OrderKind } from "@/types";
+import type { WithdrawalStatus, PackagePlan, OrderKind } from "@/types";
 import { OrderKindBadge } from "@/features/packages/components";
 import { TierBadge } from "@/features/packages/TierBadge";
 import { TIER_LABEL, TIER_ORDER, type TierCode } from "@/features/packages/tiers";
@@ -179,10 +181,11 @@ export function AdminTemplates() {
   const rows = (q.data ?? []).filter((t) => tier === "all" || t.tier === tier);
   return (
     <>
+      <Studio/>
       <PageHeader title="Manajemen template" description="Paket minimum menentukan paket mana yang dapat memakai template." actions={<Link to="/admin/templates/new" className={buttonVariants()} data-testid="admin-template-new">Template baru</Link>} />
       <div className="mb-4 flex gap-1.5 overflow-x-auto">{(["all", ...TIER_ORDER] as const).map((k) => <button key={k} type="button" onClick={() => setTier(k)} aria-pressed={tier === k} data-testid={`admin-templates-filter-${k}`} className={cn("shrink-0 border px-3 py-1.5 text-xs", tier === k ? "border-foreground bg-foreground text-background" : "border-border")}>{k === "all" ? `Semua (${q.data?.length ?? 0})` : `${TIER_LABEL[k]} (${(q.data ?? []).filter((t) => t.tier === k).length})`}</button>)}</div>
       <DataTable testId="admin-templates-table" rows={rows} cols={[
-        { h: "Template", c: (t) => <Link to={`/admin/templates/${t.id}`} className="flex items-center gap-3 hover:underline" data-testid={`admin-template-link-${t.id}`}>{t.thumbnail && <img src={`${t.thumbnail}&w=80`} alt="" className="h-10 w-8 object-cover" />}<span className="font-medium">{t.name}</span></Link> },
+        { h: "Template", c: (t) => <Link to={t.series?"/admin/templates":`/admin/templates/${t.id}`} className="flex items-center gap-3 hover:underline" data-testid={`admin-template-link-${t.id}`}>{t.thumbnail && <img src={thumbnail(t,80)} alt="" className="h-10 w-8 object-cover" />}<span className="font-medium">{t.name}</span></Link> },
         { h: "Paket minimum", c: (t) => <TierBadge tier={t.tier} testId={`admin-template-tier-${t.id}`} /> },
         { h: "Versi", c: (t) => <span className="font-mono text-xs">{t.version}</span>, hide: true },
         { h: "Kategori", c: (t) => t.categoryIds.length, hide: true },
@@ -199,7 +202,7 @@ export function AdminTemplateForm() {
   const isNew = !id;
   const q = useQuery({ queryKey: ["admin-template", id], queryFn: () => adminService.template(id!), enabled: !isNew });
   const [form, setForm] = useState<{ name: string; style: string; thumbnail: string; categoryIds: string[]; status: "draft" | "published" | "archived"; version: string; tier: TierCode } | null>(null);
-  const f = form ?? (q.data ? { name: q.data.name, style: q.data.style, thumbnail: q.data.thumbnail, categoryIds: q.data.categoryIds, status: q.data.status, version: q.data.version, tier: q.data.tier } : { name: "", style: "Modern", thumbnail: "", categoryIds: [], status: "draft" as const, version: "0.1.0", tier: "basic" as TierCode });
+  const f = form ?? (q.data ? { name: q.data.name, style: q.data.style, thumbnail: q.data.thumbnail, categoryIds: q.data.categoryIds, status: q.data.status, version: q.data.version, tier: q.data.tier } : { name: "", style: "Modern", thumbnail: "", categoryIds: [], status: "draft" as const, version: "0.1.0", tier: "essential" as TierCode });
   const save = useMutation({ mutationFn: () => adminService.saveTemplate({ ...(id ? { id } : {}), ...f }), onSuccess: (t) => { qc.invalidateQueries({ queryKey: ["admin-templates"] }); qc.invalidateQueries({ queryKey: ["templates"] }); toast.success("Template disimpan"); if (isNew) nav(`/admin/templates/${t.id}`); } });
   return (
     <>
@@ -212,8 +215,8 @@ export function AdminTemplateForm() {
             <div><Label htmlFor="t-thumb">URL thumbnail (WebP)</Label><Input id="t-thumb" value={f.thumbnail} onChange={(e) => setForm({ ...f, thumbnail: e.target.value })} className="mt-1" /></div>
             <fieldset><legend className="text-sm font-medium">Kompatibilitas kategori</legend><div className="mt-2 grid grid-cols-2 gap-2">{CATEGORIES.map((c) => <label key={c.id} className="flex items-center gap-2 text-sm"><Checkbox checked={f.categoryIds.includes(c.id)} onCheckedChange={(on) => setForm({ ...f, categoryIds: on ? [...f.categoryIds, c.id] : f.categoryIds.filter((x) => x !== c.id) })} />{c.name}</label>)}</div></fieldset>
             <fieldset><legend className="text-sm font-medium">Paket minimum</legend>
-              <div className="mt-2 flex gap-1.5" role="radiogroup">{TIER_ORDER.map((k) => <button key={k} type="button" role="radio" aria-checked={f.tier === k} onClick={() => setForm({ ...f, tier: k })} data-testid={`admin-template-tier-option-${k}`} className={cn("border px-3 py-1.5 text-xs", f.tier === k ? "border-foreground bg-foreground text-background" : "border-border")}>{TIER_LABEL[k]}</button>)}</div>
-              <p className="mt-1.5 text-xs text-muted-foreground">Basic: semua paket · Premium: Premium & Exclusive · Exclusive: hanya Exclusive. Undangan lama tetap memakai template-nya.</p>
+              <div className="mt-2 flex flex-wrap gap-1.5" role="radiogroup">{TIER_ORDER.map((k) => <button key={k} type="button" role="radio" aria-checked={f.tier === k} onClick={() => setForm({ ...f, tier: k })} data-testid={`admin-template-tier-option-${k}`} className={cn("border px-3 py-1.5 text-xs", f.tier === k ? "border-foreground bg-foreground text-background" : "border-border")}>{TIER_LABEL[k]}</button>)}</div>
+              <p className="mt-1.5 text-xs text-muted-foreground">Tersedia untuk paket yang dipilih dan semua tingkat di atasnya. Undangan lama tetap memakai template-nya.</p>
             </fieldset>
             <div className="flex gap-1.5">{(["draft", "published", "archived"] as const).map((s) => <button key={s} type="button" onClick={() => setForm({ ...f, status: s })} aria-pressed={f.status === s} data-testid={`admin-template-status-${s}`} className={cn("border px-3 py-1.5 text-xs", f.status === s ? "border-foreground bg-foreground text-background" : "border-border")}>{s}</button>)}</div>
             <Button onClick={() => save.mutate()} disabled={!f.name.trim()} data-testid="admin-template-save">Simpan</Button>
@@ -248,10 +251,10 @@ export function AdminPackages() {
   const save = useMutation({ mutationFn: () => adminService.savePackage(edit!.code, edit!), onSuccess: () => { setEdit(null); qc.invalidateQueries(); toast.success("Paket diperbarui — pesanan historis tidak berubah"); } });
   return (
     <>
-      <PageHeader title="Paket & harga" description="Konfigurasi terbatas: harga referral tidak pernah tampil di publik." />
+      <PageHeader title="Paket & harga" description="Harga peluncuran berlaku hingga tanggal yang dipilih. Kosongkan untuk periode terbuka. Pesanan menyimpan ketentuan saat checkout." />
       <DataTable testId="admin-packages-table" rows={q.data ?? []} cols={[
-        { h: "Paket", c: (p) => <span className="font-medium">{p.name}</span> }, { h: "Reguler", c: (p) => <span className="font-mono text-xs">{formatIDR(p.price)}</span> },
-        { h: "Referral", c: (p) => <span className="font-mono text-xs">{formatIDR(p.referralPrice)}</span> }, { h: "Aktif", c: (p) => `${p.activePeriodMonths} bln`, hide: true },
+        { h: "Paket", c: (p) => <span className="font-medium">{p.name}</span> }, { h: "Saat ini", c: (p) => <span className="font-mono text-xs">{formatIDR(p.price)}</span> },
+        { h: "Reguler", c: (p) => <span className="font-mono text-xs">{formatIDR(p.regularPrice)}</span> }, { h: "Kuota", c: (p) => `${p.qrLimit} QR`, hide: true },
         { h: "Foto", c: (p) => p.photoLimit, hide: true }, { h: "Status", c: (p) => <StatusBadge status={p.status === "active" ? "active" : "hidden"} /> },
         { h: "", c: (p) => <Button size="xs" variant="outline" onClick={() => setEdit({ ...p })} data-testid={`admin-package-edit-${p.code}`}>Edit</Button> },
       ]} />
@@ -260,10 +263,10 @@ export function AdminPackages() {
         <DialogContent data-testid="admin-package-dialog">
           <DialogHeader><DialogTitle>Edit paket {edit?.name}</DialogTitle></DialogHeader>
           {edit && <div className="grid grid-cols-2 gap-3">
-            {([["price", "Harga reguler"], ["referralPrice", "Harga referral"], ["activePeriodMonths", "Masa aktif (bln)"], ["photoLimit", "Batas foto"], ["storageMb", "Penyimpanan (MB)"], ["order", "Urutan"]] as const).map(([k, l]) => (
+            {([["launchPrice","Harga peluncuran"], ["regularPrice","Harga reguler"],["commission","Komisi (%)"],["voucherCap","Batas voucher (%)"],["hpp","Estimasi total biaya (Rp)"],["qrLimit","QR tamu"],["photoLimit","Foto galeri"]] as const).map(([k, l]) => (
               <div key={k}><Label htmlFor={`pk-${k}`}>{l}</Label><Input id={`pk-${k}`} type="number" value={edit[k]} onChange={(e) => setEdit({ ...edit, [k]: Number(e.target.value) })} className="mt-1 font-mono" data-testid={`admin-package-${k}`} /></div>
             ))}
-            <label className="col-span-2 flex items-center gap-2 text-sm"><Checkbox checked={edit.status === "active"} onCheckedChange={(c) => setEdit({ ...edit, status: c ? "active" : "hidden" })} />Tampilkan di katalog publik</label>
+            <label>Akhir promo<Input type="datetime-local" value={edit.launchEnd} onChange={e=>setEdit({...edit,launchEnd:e.target.value})}/></label>{save.error&&<p role="alert" className="col-span-2 text-sm">{save.error.message}</p>}<label className="col-span-2 flex items-center gap-2 text-sm"><Checkbox checked={edit.status === "active"} onCheckedChange={(c) => setEdit({ ...edit, status: c ? "active" : "hidden" })} />Tampilkan di katalog publik</label>
           </div>}
           <DialogFooter><Button variant="outline" onClick={() => setEdit(null)}>Batal</Button><Button onClick={() => save.mutate()} data-testid="admin-package-save">Simpan</Button></DialogFooter>
         </DialogContent>

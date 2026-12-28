@@ -1,4 +1,5 @@
-import { offer,singlePrice } from "@/features/shop/rules";
+import {thumbnail} from "@/features/studio/manifest";
+
 import { useMemo, useState } from "react";
 import { useNavigate, useSearchParams } from "react-router-dom";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
@@ -23,7 +24,7 @@ import type { Invitation, InvitationContent, Template } from "@/types";
 
 const STEPS = ["Paket", "Jenis acara", "Template", "Info dasar", "Lokasi", "Pratinjau", "Checkout"];
 const CHECKOUT_STEP = 6;
-const DRAFT_KEY = "ryneinvite_wizard_draft_v2";
+const DRAFT_KEY = "v4-ryneinvite_wizard_draft_v2";
 
 interface Draft { step: number; packageCode: TierCode | ""; categoryId: string; templateSlug: string; title: string; nameA: string; nameB: string; date: string; venue: string; address: string; invitationId: string | null }
 
@@ -41,7 +42,7 @@ export default function CreateWizard() {
   const nav = useNavigate();
   const qc = useQueryClient();
   const s = useSession()!;
-  const [d, setD] = useState<Draft>(()=>{const draft=loadDraft(params.get("template"));const code=params.get("plan");return code==="basic"||code==="premium"||code==="exclusive"?{...loadDraft(""),step:1,packageCode:code}:draft});
+  const [d, setD] = useState<Draft>(()=>{const draft=loadDraft(params.get("template"));const code=params.get("plan");return code==="essential"||code==="alive"||code==="story"||code==="beyond"||code==="infinity"?{...loadDraft(""),step:1,packageCode:code}:draft});
   const [maxStep, setMaxStep] = useState(d.step);
   const [error, setError] = useState("");
   const update = (patch: Partial<Draft>) => setD((prev) => { const n = { ...prev, ...patch }; try { sessionStorage.setItem(DRAFT_KEY, JSON.stringify(n)); } catch { /* noop */ } return n; });
@@ -49,11 +50,10 @@ export default function CreateWizard() {
   const cats = useQuery({ queryKey: ["categories"], queryFn: () => categoryService.list() });
   const tpls = useQuery({ queryKey: ["templates", "all"], queryFn: () => templateService.list({ pageSize: 200 }) });
   const plans = useQuery({ queryKey: ["packages-public"], queryFn: () => packageService.listPublic() });
-  const single=params.get("buy")==="single"&&!!params.get("template")&&params.get("template")===d.templateSlug
- const all = (tpls.data?.items??[]).filter(t=>offer(t).mode!==(single?"package":"single"));
+  const all=tpls.data?.items??[];
   const tpl = all.find((t) => t.slug === d.templateSlug);
-  const pkgCode: TierCode = d.packageCode || tpl?.tier || "premium";
-  const pkg = single&&tpl?{...packageByCode(pkgCode),name:"Satuan",price:singlePrice(tpl),activePeriodMonths:offer(tpl).months,photoLimit:offer(tpl).photos}:packageByCode(pkgCode);
+  const pkgCode: TierCode = d.packageCode || tpl?.tier || "alive";
+  const pkg=packageByCode(pkgCode);
   const categoryId = d.categoryId || tpl?.categoryIds[0] || "";
   const couple = ["cat-wedding", "cat-engagement"].includes(categoryId);
   const forCategory = all.filter((t) => !categoryId || t.categoryIds.includes(categoryId));
@@ -86,9 +86,9 @@ export default function CreateWizard() {
       let inv: Invitation;
       if (d.invitationId) {
         // Re-entry after going back: package/template changes are free while unpaid.
-        inv = await invitationService.updateDraftSetup(d.invitationId, { single,packageCode: pkgCode, templateId: tpl!.id });
+        inv = await invitationService.updateDraftSetup(d.invitationId, { packageCode: pkgCode, templateId: tpl!.id });
       } else {
-        inv = await invitationService.create({ ownerId: s.userId, ownerName: s.name, templateId: tpl!.id, categoryId, title: d.title,single, packageCode: pkgCode });
+        inv = await invitationService.create({ ownerId: s.userId, ownerName: s.name, templateId: tpl!.id, categoryId, title: d.title, packageCode: pkgCode });
       }
       return invitationService.updateContent(inv.id, buildContent(inv.content));
     },
@@ -104,7 +104,7 @@ export default function CreateWizard() {
     return "";
   };
 
-  const go = async (to: number) => { if(single&&to<3){nav("/templates/"+d.templateSlug);return}
+  const go = async (to: number) => {
     if (to > d.step) {
       for (let st = d.step; st < to; st++) {
         const e = validateStep(st);
@@ -141,7 +141,7 @@ export default function CreateWizard() {
     <div key={t.id} className={cn("group border-2 p-2 transition-[border-color,opacity] duration-200", d.templateSlug === t.slug && !isLocked ? "border-olive" : "border-transparent")} data-testid={`wizard-template-tile-${t.slug}`}>
       <button type="button" disabled={isLocked} onClick={() => update({ templateSlug: t.slug, categoryId })} aria-pressed={d.templateSlug === t.slug} data-testid={`wizard-template-${t.slug}`} className="block w-full text-left disabled:cursor-default">
         <div className="relative overflow-hidden">
-          <img src={`${t.thumbnail}&w=480`} alt="" className={cn("aspect-[4/3] w-full object-cover transition-[filter,transform] duration-300", isLocked ? "brightness-[0.82] saturate-[0.7]" : "group-hover:scale-[1.02]")} loading="lazy" />
+          <img src={thumbnail(t,480)} alt="" className={cn("aspect-[4/3] w-full object-cover transition-[filter,transform] duration-300", isLocked ? "brightness-[0.82] saturate-[0.7]" : "group-hover:scale-[1.02]")} loading="lazy" />
           <span className="absolute top-2 left-2"><TierBadge tier={t.tier} locked={isLocked} testId={`wizard-template-tier-${t.slug}`} /></span>
           {isLocked && <span className="absolute inset-0 flex items-center justify-center"><span className="flex h-9 w-9 items-center justify-center rounded-full bg-charcoal/75 text-ivory"><Lock className="h-4 w-4" /></span></span>}
         </div>
@@ -173,10 +173,10 @@ export default function CreateWizard() {
 
       {d.step > 0 && (
         <div className="mb-6 flex flex-wrap items-center gap-3 border border-border bg-card px-4 py-2.5 text-sm" data-testid="wizard-package-chip">
-          <span className="text-muted-foreground">{single?"Satuan · "+tpl?.name:"Paket"}</span>{!single&&<TierBadge tier={pkgCode} />}
+          <span className="text-muted-foreground">Paket</span><TierBadge tier={pkgCode} />
           <span className="font-mono" data-testid="wizard-package-chip-price">{formatIDR(pkg.price)}</span>
-          <span className="text-xs text-muted-foreground">{pkg.activePeriodMonths} bulan · {pkg.photoLimit} foto</span>
-          <button type="button" className="ml-auto text-xs text-olive underline underline-offset-4" onClick={() => single?nav("/templates/"+d.templateSlug):void go(0)} data-testid="wizard-change-package">Ganti paket</button>
+          <span className="text-xs text-muted-foreground">180 hari · {pkg.photoLimit} foto</span>
+          <button type="button" className="ml-auto text-xs text-olive underline underline-offset-4" onClick={() => void go(0)} data-testid="wizard-change-package">Ganti paket</button>
         </div>
       )}
 

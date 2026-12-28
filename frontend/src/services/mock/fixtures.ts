@@ -1,9 +1,9 @@
 import type {
   AuditLog, Coupon, FeatureFlag, Guest, GuestbookEntry, GiftAccount, GiftAddress,
-  Invitation, InvitationContent, Order, PackagePlan, Payment, Promotion, Campaign,
+  Invitation, InvitationContent, Order, Payment, Promotion, Campaign,
   ReferralRecord, RsvpEntry, StoryItem, Template, User, Withdrawal, ContentBlock, EventSchedule,
 } from "@/types";
-import { DEFAULT_FEATURE_FLAGS, COUPLE_IMAGE } from "@/config/site";
+import { PACKAGES, DEFAULT_FEATURE_FLAGS, COUPLE_IMAGE } from "@/config/site";
 
 const DAY = 24 * 60 * 60 * 1000;
 const iso = (offsetDays: number) => new Date(Date.now() + offsetDays * DAY).toISOString();
@@ -96,16 +96,16 @@ export interface StoreData {
 
 const U = (id: string) => `https://images.unsplash.com/photo-${id}?crop=entropy&cs=srgb&fm=jpg&q=80`;
 const PX = (id: string) => `https://images.pexels.com/photos/${id}/pexels-photo-${id}.jpeg?auto=compress&cs=tinysrgb`;
-// Additional wedding templates spread across tiers: simplest → Basic, most luxurious → Exclusive.
+// Additional wedding templates spread across tiers: simplest → Essential, most luxurious → Infinity.
 const WEDDING_EXTRA: [string, string, string, Template["tier"], Template["themeId"], string, string[], string, number, boolean][] = [
-  ["tpl-linen", "linen-sederhana", "Linen Sederhana", "basic", "editorial", "Minimalis", ["#D8C5A9", "#FAF8F3"], U("1732649124686-3bab54f79aa3"), 12, false],
-  ["tpl-putih", "putih-klasik", "Putih Klasik", "basic", "editorial", "Klasik", ["#20241F", "#FAF8F3"], U("1758825178518-ca48833a6c57"), 40, false],
-  ["tpl-taman", "taman-hijau", "Taman Hijau", "basic", "sage", "Botani", ["#68765A", "#F4F3EC"], PX("11650086"), 55, false],
-  ["tpl-senja", "senja-romantis", "Senja Romantis", "premium", "sage", "Modern", ["#C46B7A", "#FDF3F4"], U("1632528011905-54e2464961f4"), 20, false],
-  ["tpl-kebun", "kebun-raya", "Kebun Raya", "premium", "sage", "Botani", ["#2F5D50", "#F4EFE2"], U("1561593367-66c79c2294e6"), 75, false],
-  ["tpl-kristal", "kristal-ballroom", "Kristal Ballroom", "premium", "royal", "Klasik", ["#41586B", "#F2F5F7"], U("1502635385003-ee1e6a1a742d"), 95, false],
-  ["tpl-gala", "gala-emas", "Gala Emas", "exclusive", "royal", "Klasik", ["#C9A24B", "#1E1B16"], U("1519225421980-715cb0215aed"), 8, true],
-  ["tpl-keraton", "lilin-keraton", "Lilin Keraton", "exclusive", "royal", "Tradisional", ["#B08A4F", "#1E1B16"], PX("10970554"), 130, false],
+  ["tpl-linen", "linen-sederhana", "Linen Sederhana", "essential", "editorial", "Minimalis", ["#D8C5A9", "#FAF8F3"], U("1732649124686-3bab54f79aa3"), 12, false],
+  ["tpl-putih", "putih-klasik", "Putih Klasik", "essential", "editorial", "Klasik", ["#20241F", "#FAF8F3"], U("1758825178518-ca48833a6c57"), 40, false],
+  ["tpl-taman", "taman-hijau", "Taman Hijau", "essential", "sage", "Botani", ["#68765A", "#F4F3EC"], PX("11650086"), 55, false],
+  ["tpl-senja", "senja-romantis", "Senja Romantis", "story", "sage", "Modern", ["#C46B7A", "#FDF3F4"], U("1632528011905-54e2464961f4"), 20, false],
+  ["tpl-kebun", "kebun-raya", "Kebun Raya", "alive", "sage", "Botani", ["#2F5D50", "#F4EFE2"], U("1561593367-66c79c2294e6"), 75, false],
+  ["tpl-kristal", "kristal-ballroom", "Kristal Ballroom", "alive", "royal", "Klasik", ["#41586B", "#F2F5F7"], U("1502635385003-ee1e6a1a742d"), 95, false],
+  ["tpl-gala", "gala-emas", "Gala Emas", "beyond", "royal", "Klasik", ["#C9A24B", "#1E1B16"], U("1519225421980-715cb0215aed"), 8, true],
+  ["tpl-keraton", "lilin-keraton", "Lilin Keraton", "infinity", "royal", "Tradisional", ["#B08A4F", "#1E1B16"], PX("10970554"), 130, false],
 ];
 
 export function buildSeed(): StoreData {
@@ -127,7 +127,7 @@ export function buildSeed(): StoreData {
       id: "tpl-botanical", slug: "botanical-elegance", name: "Botanical Elegance", version: "1.2.0",
       categoryIds: ["cat-wedding", "cat-engagement"],
       thumbnail: "https://images.unsplash.com/photo-1721176487015-5408ae0e9bc2?crop=entropy&cs=srgb&fm=jpg&q=80",
-      style: "Botani", palette: ["#68765A", "#F4F3EC"], tier: "premium", featured: true, isNew: false,
+      style: "Botani", palette: ["#68765A", "#F4F3EC"], tier: "alive", featured: true, isNew: false,
       status: "published", capabilities: ["music", "video", "story", "rsvp", "guestbook", "gift"],
       themeId: "sage", createdAt: iso(-200),
       defaultContent: { theme: { palette: "sage", fontHeading: "Playfair Display", fontBody: "DM Sans", accent: "#68765A" } },
@@ -136,7 +136,7 @@ export function buildSeed(): StoreData {
       id: "tpl-royal", slug: "royal-heritage", name: "Royal Heritage", version: "1.0.3",
       categoryIds: ["cat-wedding"],
       thumbnail: "https://images.unsplash.com/photo-1667353931393-7cf46f3d0649?crop=entropy&cs=srgb&fm=jpg&q=80",
-      style: "Klasik", palette: ["#C9A24B", "#1E1B16"], tier: "exclusive", featured: true, isNew: false,
+      style: "Klasik", palette: ["#C9A24B", "#1E1B16"], tier: "infinity", featured: true, isNew: false,
       status: "published", capabilities: ["music", "video", "story", "rsvp", "guestbook", "gift"],
       themeId: "royal", createdAt: iso(-180),
       defaultContent: { theme: { palette: "royal", fontHeading: "Playfair Display", fontBody: "DM Sans", accent: "#C9A24B" } },
@@ -145,7 +145,7 @@ export function buildSeed(): StoreData {
       id: "tpl-editorial", slug: "modern-editorial", name: "Modern Editorial", version: "1.1.0",
       categoryIds: ["cat-wedding", "cat-business", "cat-formal", "cat-education"],
       thumbnail: "https://images.unsplash.com/photo-1632610992723-82d7c212f6d7?crop=entropy&cs=srgb&fm=jpg&q=80",
-      style: "Modern", palette: ["#20241F", "#FAF8F3"], tier: "basic", featured: true, isNew: true,
+      style: "Modern", palette: ["#20241F", "#FAF8F3"], tier: "essential", featured: true, isNew: true,
       status: "published", capabilities: ["rsvp", "guestbook"],
       themeId: "editorial", createdAt: iso(-25),
       defaultContent: { theme: { palette: "editorial", fontHeading: "Playfair Display", fontBody: "DM Sans", accent: "#20241F" } },
@@ -154,7 +154,7 @@ export function buildSeed(): StoreData {
       id: "tpl-serene", slug: "serene-minimalis", name: "Serene Minimalis", version: "1.0.0",
       categoryIds: ["cat-birthday", "cat-aqiqah", "cat-khitanan", "cat-custom"],
       thumbnail: "https://images.unsplash.com/photo-1541700513212-79f419c0221d?crop=entropy&cs=srgb&fm=jpg&q=80",
-      style: "Minimalis", palette: ["#D8C5A9", "#FAF8F3"], tier: "basic", featured: false, isNew: true,
+      style: "Minimalis", palette: ["#D8C5A9", "#FAF8F3"], tier: "essential", featured: false, isNew: true,
       status: "published", capabilities: ["rsvp", "guestbook"],
       themeId: "editorial", createdAt: iso(-18),
       defaultContent: { theme: { palette: "editorial", fontHeading: "Playfair Display", fontBody: "DM Sans", accent: "#B08A4F" } },
@@ -163,7 +163,7 @@ export function buildSeed(): StoreData {
       id: "tpl-blossom", slug: "blossom-ceria", name: "Blossom Ceria", version: "1.0.1",
       categoryIds: ["cat-birthday", "cat-khitanan"],
       thumbnail: "https://images.unsplash.com/photo-1530103862676-de8c9debad1d?crop=entropy&cs=srgb&fm=jpg&q=80",
-      style: "Modern", palette: ["#C46B7A", "#FDF3F4"], tier: "premium", featured: false, isNew: false,
+      style: "Modern", palette: ["#C46B7A", "#FDF3F4"], tier: "alive", featured: false, isNew: false,
       status: "published", capabilities: ["music", "rsvp", "guestbook"],
       themeId: "sage", createdAt: iso(-90),
       defaultContent: { theme: { palette: "sage", fontHeading: "Playfair Display", fontBody: "DM Sans", accent: "#C46B7A" } },
@@ -172,7 +172,7 @@ export function buildSeed(): StoreData {
       id: "tpl-summit", slug: "summit-professional", name: "Summit Professional", version: "1.0.2",
       categoryIds: ["cat-business", "cat-education", "cat-formal"],
       thumbnail: "https://images.unsplash.com/photo-1505373877841-8d25f7d46678?crop=entropy&cs=srgb&fm=jpg&q=80",
-      style: "Modern", palette: ["#41586B", "#F2F5F7"], tier: "exclusive", featured: false, isNew: false,
+      style: "Modern", palette: ["#41586B", "#F2F5F7"], tier: "infinity", featured: false, isNew: false,
       status: "published", capabilities: ["rsvp", "guestbook"],
       themeId: "editorial", createdAt: iso(-110),
       defaultContent: { theme: { palette: "editorial", fontHeading: "DM Sans", fontBody: "DM Sans", accent: "#41586B" } },
@@ -181,7 +181,7 @@ export function buildSeed(): StoreData {
       id: "tpl-nur", slug: "nur-lentera", name: "Nur Lentera", version: "1.0.0",
       categoryIds: ["cat-religious", "cat-aqiqah"],
       thumbnail: "https://images.unsplash.com/photo-1564769625905-50e93615e769?crop=entropy&cs=srgb&fm=jpg&q=80",
-      style: "Tradisional", palette: ["#2F5D50", "#F4EFE2"], tier: "basic", featured: false, isNew: false,
+      style: "Tradisional", palette: ["#2F5D50", "#F4EFE2"], tier: "essential", featured: false, isNew: false,
       status: "published", capabilities: ["rsvp", "guestbook"],
       themeId: "sage", createdAt: iso(-70),
       defaultContent: { theme: { palette: "sage", fontHeading: "Playfair Display", fontBody: "DM Sans", accent: "#2F5D50" } },
@@ -190,7 +190,7 @@ export function buildSeed(): StoreData {
       id: "tpl-kanvas", slug: "kanvas-personal", name: "Kanvas Personal", version: "0.9.0-draft",
       categoryIds: ["cat-custom"],
       thumbnail: "https://images.unsplash.com/photo-1492684223066-81342ee5ff30?crop=entropy&cs=srgb&fm=jpg&q=80",
-      style: "Modern", palette: ["#B08A4F", "#FAF8F3"], tier: "premium", featured: false, isNew: true,
+      style: "Modern", palette: ["#B08A4F", "#FAF8F3"], tier: "alive", featured: false, isNew: true,
       status: "draft", capabilities: ["rsvp", "guestbook"],
       themeId: "editorial", createdAt: iso(-4),
       defaultContent: {},
@@ -198,12 +198,18 @@ export function buildSeed(): StoreData {
     ...WEDDING_EXTRA.map(([id, slug, name, tier, themeId, style, palette, img, ago, featured]): Template => ({
       id, slug, name, version: "1.0.0", categoryIds: ["cat-wedding", "cat-engagement"], thumbnail: img,
       style, palette, tier, featured, isNew: ago < 30, status: "published",
-      capabilities: tier === "basic" ? ["music", "rsvp", "guestbook"] : ["music", "video", "story", "rsvp", "guestbook", "gift"],
+      capabilities: tier === "essential" ? ["music", "rsvp", "guestbook"] : ["music", "video", "story", "rsvp", "guestbook", "gift"],
       themeId, createdAt: iso(-ago),
       defaultContent: { theme: { palette: themeId, fontHeading: "Playfair Display", fontBody: "DM Sans", accent: palette[0] } },
     })),
   ];
 
+  for(const t of templates){
+    if(["tpl-linen","tpl-taman","tpl-senja","tpl-gala","tpl-keraton"].includes(t.id))
+      t.categoryIds.push("cat-khitanan","cat-birthday");
+    t.defaultContent.theme={...(t.defaultContent.theme??defaultContent().theme),palette:t.themeId,
+      accent:t.palette[0],master:t.tier,motion:"full",asset:""};
+  }
   // --- inv-001: undangan pernikahan Budi & Ayu (published) ---
   const acc1: GiftAccount = { id: "gift-a1", bank: "BCA", holder: "Budi Santoso", number: "1234567890", note: "Transfer a.n. Budi Santoso", hidden: false };
   const acc2: GiftAccount = { id: "gift-a2", bank: "Mandiri", holder: "Ayu Kartika", number: "9876543210", note: "", hidden: false };
@@ -249,7 +255,7 @@ export function buildSeed(): StoreData {
     {
       id: "inv-001", ownerId: "usr-001", ownerName: "Budi Santoso", templateId: "tpl-botanical", templateName: "Botanical Elegance",
       categoryId: "cat-wedding", title: "Pernikahan Budi & Ayu", slug: "pernikahan-budi-ayu",
-      status: "published", paid: true, packageCode: "premium", content: inv1Content, views: 834,
+      status: "published", paid: true, packageCode: "alive", content: inv1Content, views: 834,
       createdAt: iso(-40), updatedAt: iso(-2), publishedAt: iso(-30), expiresAt: iso(150), firstPaidAt: iso(-40),
       publicationHistory: [{ at: iso(-30), action: "Dipublikasikan" }],
     },
@@ -262,17 +268,17 @@ export function buildSeed(): StoreData {
     {
       id: "inv-003", ownerId: "usr-004", ownerName: "Andi Wijaya", templateId: "tpl-royal", templateName: "Royal Heritage",
       categoryId: "cat-wedding", title: "Pernikahan Andi & Sari", slug: "pernikahan-andi-sari",
-      status: "published", paid: true, packageCode: "exclusive",
+      status: "published", paid: true, packageCode: "infinity",
       content: { ...defaultContent(), cover: { title: "Pernikahan Andi & Sari", subtitle: formatDateId(dateOnly(60)), image: IMG.g2 }, organizer: { ...defaultContent().organizer, bride: { name: "Sari Puspita", parents: "Putri dari Bpk. Sugeng & Ibu Lily", instagram: "@saripuspita", photo: IMG.g3 }, groom: { name: "Andi Wijaya", parents: "Putra dari Bpk. Wijaya & Ibu Sri", instagram: "@andiwijaya", photo: IMG.g4 }, mode: "couple" }, schedules: [{ ...sch1, id: "sch-3a", title: "Resepsi", date: dateOnly(60), venueName: "Balai Kartini", address: "Jl. Gatot Subroto Kav. 37, Jakarta" }], gallery: [IMG.g2, IMG.g5] },
-      views: 1204, createdAt: iso(-70), updatedAt: iso(-10), publishedAt: iso(-65), expiresAt: iso(300), firstPaidAt: iso(-68),
+      views: 1204, createdAt: iso(-70), updatedAt: iso(-10), publishedAt: iso(-65), expiresAt: iso(115), firstPaidAt: iso(-68),
       publicationHistory: [{ at: iso(-65), action: "Dipublikasikan" }],
     },
     {
       id: "inv-004", ownerId: "usr-005", ownerName: "Maya Putri", templateId: "tpl-blossom", templateName: "Blossom Ceria",
       categoryId: "cat-birthday", title: "Ulang Tahun ke-25 Maya", slug: "ultah-25-maya",
-      status: "published", paid: true, packageCode: "basic",
+      status: "published", paid: true, packageCode: "essential",
       content: { ...defaultContent(), cover: { title: "Ulang Tahun ke-25", subtitle: "Mari rayakan bersama!", image: IMG.party }, organizer: { ...defaultContent().organizer, mode: "organizer", organizerName: "Maya Putri", organizerDesc: "Aku mengundangmu untuk merayakan ulang tahunku yang ke-25" }, schedules: [{ ...sch1, id: "sch-4a", title: "Pesta Ulang Tahun", date: dateOnly(15), startTime: "18:00", endTime: "21:00", venueName: "Cafe Kopi Kina", address: "Jl. Kemang Raya No. 8, Jakarta" }] },
-      views: 312, createdAt: iso(-20), updatedAt: iso(-5), publishedAt: iso(-18), expiresAt: iso(70), firstPaidAt: iso(-20),
+      views: 312, createdAt: iso(-20), updatedAt: iso(-5), publishedAt: iso(-18), expiresAt: iso(162), firstPaidAt: iso(-20),
       publicationHistory: [{ at: iso(-18), action: "Dipublikasikan" }],
     },
     {
@@ -300,7 +306,12 @@ export function buildSeed(): StoreData {
     ["Keluarga Hj. Aminah", "Keluarga", "pending", 0],
     ["Fikri Ramadhan", "Teman Kampus", "attending", 2],
   ];
-  const guests: Guest[] = guestNames.map(([name, group, st, count], i) => ({
+  for(const i of invitations){
+    const template=templates.find(t=>t.id===i.templateId);
+    if(template)i.content.theme={...i.content.theme,master:template.tier};
+    if(i.paid)i.terms=structuredClone(PACKAGES.find(p=>p.code===i.packageCode));
+  }
+  const guests: Guest[] = guestNames.map(([name, group, st], i) => ({
     id: `gst-${String(i + 1).padStart(3, "0")}`, invitationId: "inv-001", name, group,
     phone: i % 3 === 0 ? `+62 81${(22 + i).toString().padStart(9, "0")}` : "",
     note: st === "attending" && i === 0 ? "Membawa oleh-oleh" : "",
@@ -341,17 +352,17 @@ export function buildSeed(): StoreData {
   }));
 
   const orders: Order[] = [
-    { id: "ord-1001", number: "RYN-2026-0001", kind: "new", fromPackageCode: null, userId: "usr-001", userName: "Budi Santoso", invitationId: "inv-001", invitationTitle: "Pernikahan Budi & Ayu", packageCode: "premium", packageName: "Premium", amount: 150000, referralDiscount: 37500, couponDiscount: 0, total: 112500, referralCode: "RYNE-DEWI", couponCode: null, status: "paid", createdAt: iso(-40), expiresAt: null },
-    { id: "ord-1002", number: "RYN-2026-0002", kind: "new", fromPackageCode: null, userId: "usr-006", userName: "Rizky Pratama", invitationId: "inv-005", invitationTitle: "Lamaran Rizky & Nadia", packageCode: "premium", packageName: "Premium", amount: 150000, referralDiscount: 0, couponDiscount: 0, total: 150000, referralCode: null, couponCode: null, status: "pending", createdAt: iso(-0.2), expiresAt: iso(0.1) },
-    { id: "ord-1003", number: "RYN-2026-0003", kind: "new", fromPackageCode: null, userId: "usr-005", userName: "Maya Putri", invitationId: "inv-004", invitationTitle: "Ulang Tahun ke-25 Maya", packageCode: "basic", packageName: "Basic", amount: 100000, referralDiscount: 25000, couponDiscount: 0, total: 75000, referralCode: "RYNE-BUDI", couponCode: null, status: "paid", createdAt: iso(-20), expiresAt: null },
-    { id: "ord-1004", number: "RYN-2026-0004", kind: "new", fromPackageCode: null, userId: "usr-004", userName: "Andi Wijaya", invitationId: "inv-003", invitationTitle: "Pernikahan Andi & Sari", packageCode: "premium", packageName: "Premium", amount: 150000, referralDiscount: 0, couponDiscount: 50000, total: 100000, referralCode: null, couponCode: "GRATIS50K", status: "paid", createdAt: iso(-68), expiresAt: null },
-    { id: "ord-1005", number: "RYN-2026-0005", kind: "new", fromPackageCode: null, userId: "usr-007", userName: "Fajar Nugroho", invitationId: "inv-005", invitationTitle: "Lamaran Rizky & Nadia", packageCode: "basic", packageName: "Basic", amount: 100000, referralDiscount: 0, couponDiscount: 0, total: 100000, referralCode: null, couponCode: null, status: "failed", createdAt: iso(-2), expiresAt: null },
-    { id: "ord-1006", number: "RYN-2026-0006", kind: "new", fromPackageCode: null, userId: "usr-008", userName: "Dewi Lestari", invitationId: "inv-004", invitationTitle: "Ulang Tahun ke-25 Maya", packageCode: "premium", packageName: "Premium", amount: 150000, referralDiscount: 0, couponDiscount: 0, total: 150000, referralCode: null, couponCode: null, status: "paid", createdAt: iso(-9), expiresAt: null },
-    { id: "ord-1007", number: "RYN-2026-0007", kind: "new", fromPackageCode: null, userId: "usr-009", userName: "Galih Saputra", invitationId: "inv-003", invitationTitle: "Pernikahan Andi & Sari", packageCode: "basic", packageName: "Basic", amount: 100000, referralDiscount: 25000, couponDiscount: 0, total: 75000, referralCode: "RYNE-BUDI", couponCode: null, status: "paid", createdAt: iso(-1), expiresAt: null },
+    { id: "ord-1001", number: "RYN-2026-0001", kind: "new", fromPackageCode: null, userId: "usr-001", userName: "Budi Santoso", invitationId: "inv-001", invitationTitle: "Pernikahan Budi & Ayu", packageCode: "alive", packageName: "Alive", amount: 150000, referralDiscount: 37500, couponDiscount: 0, total: 112500, referralCode: "RYNE-DEWI", couponCode: null, status: "paid", createdAt: iso(-40), expiresAt: null },
+    { id: "ord-1002", number: "RYN-2026-0002", kind: "new", fromPackageCode: null, userId: "usr-006", userName: "Rizky Pratama", invitationId: "inv-005", invitationTitle: "Lamaran Rizky & Nadia", packageCode: "alive", packageName: "Alive", amount: 150000, referralDiscount: 0, couponDiscount: 0, total: 150000, referralCode: null, couponCode: null, status: "pending", createdAt: iso(-0.2), expiresAt: iso(0.1) },
+    { id: "ord-1003", number: "RYN-2026-0003", kind: "new", fromPackageCode: null, userId: "usr-005", userName: "Maya Putri", invitationId: "inv-004", invitationTitle: "Ulang Tahun ke-25 Maya", packageCode: "essential", packageName: "Essential", amount: 100000, referralDiscount: 25000, couponDiscount: 0, total: 75000, referralCode: "RYNE-BUDI", couponCode: null, status: "paid", createdAt: iso(-20), expiresAt: null },
+    { id: "ord-1004", number: "RYN-2026-0004", kind: "new", fromPackageCode: null, userId: "usr-004", userName: "Andi Wijaya", invitationId: "inv-003", invitationTitle: "Pernikahan Andi & Sari", packageCode: "alive", packageName: "Alive", amount: 150000, referralDiscount: 0, couponDiscount: 50000, total: 100000, referralCode: null, couponCode: "GRATIS50K", status: "paid", createdAt: iso(-68), expiresAt: null },
+    { id: "ord-1005", number: "RYN-2026-0005", kind: "new", fromPackageCode: null, userId: "usr-007", userName: "Fajar Nugroho", invitationId: "inv-005", invitationTitle: "Lamaran Rizky & Nadia", packageCode: "essential", packageName: "Essential", amount: 100000, referralDiscount: 0, couponDiscount: 0, total: 100000, referralCode: null, couponCode: null, status: "failed", createdAt: iso(-2), expiresAt: null },
+    { id: "ord-1006", number: "RYN-2026-0006", kind: "new", fromPackageCode: null, userId: "usr-008", userName: "Dewi Lestari", invitationId: "inv-004", invitationTitle: "Ulang Tahun ke-25 Maya", packageCode: "alive", packageName: "Alive", amount: 150000, referralDiscount: 0, couponDiscount: 0, total: 150000, referralCode: null, couponCode: null, status: "paid", createdAt: iso(-9), expiresAt: null },
+    { id: "ord-1007", number: "RYN-2026-0007", kind: "new", fromPackageCode: null, userId: "usr-009", userName: "Galih Saputra", invitationId: "inv-003", invitationTitle: "Pernikahan Andi & Sari", packageCode: "essential", packageName: "Essential", amount: 100000, referralDiscount: 25000, couponDiscount: 0, total: 75000, referralCode: "RYNE-BUDI", couponCode: null, status: "paid", createdAt: iso(-1), expiresAt: null },
   ];
 
-  // Upgrade order example: Andi upgraded Premium → Exclusive (pays the regular-price difference).
-  orders.push({ id: "ord-1008", number: "RYN-2026-0008", kind: "upgrade", fromPackageCode: "premium", userId: "usr-004", userName: "Andi Wijaya", invitationId: "inv-003", invitationTitle: "Pernikahan Andi & Sari", packageCode: "exclusive", packageName: "Premium → Exclusive", amount: 100000, referralDiscount: 0, couponDiscount: 0, total: 100000, referralCode: null, couponCode: null, status: "paid", createdAt: iso(-50), expiresAt: null });
+  // Upgrade order example: Andi upgraded Alive → Infinity (pays the regular-price difference).
+  orders.push({ id: "ord-1008", number: "RYN-2026-0008", kind: "upgrade", fromPackageCode: "alive", userId: "usr-004", userName: "Andi Wijaya", invitationId: "inv-003", invitationTitle: "Pernikahan Andi & Sari", packageCode: "infinity", packageName: "Alive → Infinity", amount: 100000, referralDiscount: 0, couponDiscount: 0, total: 100000, referralCode: null, couponCode: null, status: "paid", createdAt: iso(-50), expiresAt: null });
   const payments: Payment[] = orders.slice(0, 5).map((o, i) => ({
     id: `pay-200${i + 1}`, orderId: o.id, method: "qris",
     status: o.status === "paid" ? "paid" : o.status,
@@ -376,20 +387,20 @@ export function buildSeed(): StoreData {
   ];
 
   const coupons: Coupon[] = [
-    { id: "cpn-1", code: "GRATIS50K", type: "fixed", value: 50000, packages: ["premium", "exclusive"], minPurchase: 150000, maxDiscount: 50000, usageLimit: 100, usedCount: 12, perUserLimit: 1, newCustomersOnly: false, startDate: dateOnly(-30), endDate: dateOnly(60), publicVisible: true, stackableWithReferral: false, status: "active" },
-    { id: "cpn-2", code: "WEDDING10", type: "percent", value: 10, packages: ["basic", "premium", "exclusive"], minPurchase: 0, maxDiscount: 25000, usageLimit: 500, usedCount: 45, perUserLimit: 1, newCustomersOnly: true, startDate: dateOnly(-10), endDate: dateOnly(80), publicVisible: true, stackableWithReferral: false, status: "active" },
-    { id: "cpn-3", code: "PRIVATE-VIP", type: "percent", value: 15, packages: ["exclusive"], minPurchase: 0, maxDiscount: 40000, usageLimit: 20, usedCount: 3, perUserLimit: 1, newCustomersOnly: false, startDate: dateOnly(-60), endDate: dateOnly(120), publicVisible: false, stackableWithReferral: false, status: "active" },
-    { id: "cpn-4", code: "LAMA2025", type: "fixed", value: 25000, packages: ["basic"], minPurchase: 0, maxDiscount: 25000, usageLimit: 50, usedCount: 50, perUserLimit: 1, newCustomersOnly: false, startDate: dateOnly(-200), endDate: dateOnly(-30), publicVisible: true, stackableWithReferral: false, status: "inactive" },
+    { id: "cpn-1", code: "GRATIS50K", type: "fixed", value: 50000, packages: ["alive", "infinity"], minPurchase: 150000, maxDiscount: 50000, usageLimit: 100, usedCount: 12, perUserLimit: 1, newCustomersOnly: false, startDate: dateOnly(-30), endDate: dateOnly(60), publicVisible: true, stackableWithReferral: false, status: "active" },
+    { id: "cpn-2", code: "WEDDING10", type: "percent", value: 10, packages: ["essential", "alive", "story", "beyond", "infinity"], minPurchase: 0, maxDiscount: 25000, usageLimit: 500, usedCount: 45, perUserLimit: 1, newCustomersOnly: true, startDate: dateOnly(-10), endDate: dateOnly(80), publicVisible: true, stackableWithReferral: false, status: "active" },
+    { id: "cpn-3", code: "PRIVATE-VIP", type: "percent", value: 15, packages: ["infinity"], minPurchase: 0, maxDiscount: 40000, usageLimit: 20, usedCount: 3, perUserLimit: 1, newCustomersOnly: false, startDate: dateOnly(-60), endDate: dateOnly(120), publicVisible: false, stackableWithReferral: false, status: "active" },
+    { id: "cpn-4", code: "LAMA2025", type: "fixed", value: 25000, packages: ["essential"], minPurchase: 0, maxDiscount: 25000, usageLimit: 50, usedCount: 50, perUserLimit: 1, newCustomersOnly: false, startDate: dateOnly(-200), endDate: dateOnly(-30), publicVisible: true, stackableWithReferral: false, status: "inactive" },
   ];
 
   const promotions: Promotion[] = [
-    { id: "promo-1", name: "Promo Awal Tahun", packages: ["basic", "premium"], discountType: "percent", discountValue: 10, startDate: dateOnly(-15), endDate: dateOnly(15), status: "active", budget: 5000000, usageLimit: 200, eligibility: "Semua pelanggan" },
-    { id: "promo-2", name: "Ramadan Berkah", packages: ["exclusive"], discountType: "fixed", discountValue: 50000, startDate: dateOnly(45), endDate: dateOnly(75), status: "draft", budget: 3000000, usageLimit: 100, eligibility: "Pelanggan baru" },
+    { id: "promo-1", name: "Promo Awal Tahun", packages: ["essential", "alive"], discountType: "percent", discountValue: 10, startDate: dateOnly(-15), endDate: dateOnly(15), status: "active", budget: 5000000, usageLimit: 200, eligibility: "Semua pelanggan" },
+    { id: "promo-2", name: "Ramadan Berkah", packages: ["infinity"], discountType: "fixed", discountValue: 50000, startDate: dateOnly(45), endDate: dateOnly(75), status: "draft", budget: 3000000, usageLimit: 100, eligibility: "Pelanggan baru" },
   ];
 
   const campaigns: Campaign[] = [
-    { id: "cp-1", name: "Wedding Season", description: "Bonus komisi musim pernikahan untuk semua affiliate aktif.", startDate: dateOnly(-10), endDate: dateOnly(50), eligiblePackages: ["premium", "exclusive"], bonusType: "percent", bonusValue: 5, maxRate: 20, budget: 2000000, priority: 1, status: "active", participants: 6 },
-    { id: "cp-2", name: "Year-End Rally", description: "Kampanye akhir tahun dengan bonus komisi tetap.", startDate: dateOnly(150), endDate: dateOnly(200), eligiblePackages: ["basic", "premium", "exclusive"], bonusType: "fixed", bonusValue: 5000, maxRate: 25, budget: 1500000, priority: 2, status: "draft", participants: 0 },
+    { id: "cp-1", name: "Wedding Season", description: "Bonus komisi musim pernikahan untuk semua affiliate aktif.", startDate: dateOnly(-10), endDate: dateOnly(50), eligiblePackages: ["alive", "infinity"], bonusType: "percent", bonusValue: 5, maxRate: 20, budget: 2000000, priority: 1, status: "active", participants: 6 },
+    { id: "cp-2", name: "Year-End Rally", description: "Kampanye akhir tahun dengan bonus komisi tetap.", startDate: dateOnly(150), endDate: dateOnly(200), eligiblePackages: ["essential", "alive", "story", "beyond", "infinity"], bonusType: "fixed", bonusValue: 5000, maxRate: 25, budget: 1500000, priority: 2, status: "draft", participants: 0 },
   ];
 
   const auditLogs: AuditLog[] = [

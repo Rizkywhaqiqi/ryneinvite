@@ -1,3 +1,4 @@
+import {db} from "@/services/mock/store";
 import { included } from "@/features/shop/rules";
 // Public invitation route — independent layout, no dashboard chrome.
 // Production: served as static-first edge HTML; guest name comes from the URL and is
@@ -11,7 +12,8 @@ export default function PublicInvitation() {
   const { slug } = useParams();
   const [params] = useSearchParams();
   const q = useQuery({ queryKey: ["public-invitation", slug], queryFn: () => invitationService.getPublicBySlug(slug!), retry: false, staleTime: 5 * 60_000 });
-  const guestName = (params.get("to") ?? "").slice(0, 80);
+  const guest=db.guests.find(g=>g.invitationId===q.data?.id && g.token===params.get("g"));
+  const guestName = guest?.name ?? (params.get("to") ?? "").slice(0,80);
 
   if (q.isError) {
     return (
@@ -27,7 +29,7 @@ export default function PublicInvitation() {
   return (
     <InvitationRenderer
       hideBrand={!!included(q.data,"brand")} content={q.data.content} mode="live" guestName={guestName}
-      invitationId={q.data.id} slug={q.data.slug} guestToken={params.get("g") ?? undefined}
+      invitationId={q.data.id} slug={q.data.slug} guestToken={guest?.token}
     />
   );
 }

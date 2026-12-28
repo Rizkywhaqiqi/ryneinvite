@@ -5,22 +5,13 @@ import { Heart } from "lucide-react";
 import type { Template } from "@/types";
 import { PACKAGES } from "@/config/site";
 import { formatIDR as rp } from "@/lib/format";
-import { offer, read, write, singlePrice } from "./rules";
+import { read, write } from "./rules";
 export function Favorite({ t }: { t: Template }) {
   const [fav, set] = useState(() => read<string[]>("fav", []).includes(t.id));
   const qc = useQueryClient();
   return (
     <div className="mt-3 flex items-center justify-between gap-2 border-t pt-2 text-sm">
-      <span>
-        {offer(t).mode === "package" ? (
-          "Hanya paket"
-        ) : (
-          <>
-            Satuan · {offer(t).promo > 0 && <s>{rp(offer(t).price)}</s>}{" "}
-            {rp(singlePrice(t))}
-          </>
-        )}
-      </span>
+      <span>{rp(PACKAGES.find((p) => p.code === t.tier)!.price)}</span>
       <button
         className="p-2"
         aria-label={"Favorit " + t.name}
@@ -40,7 +31,7 @@ export function Favorite({ t }: { t: Template }) {
 export function Savings() {
   const [qty, set] = useState(250),
     [unit, price] = useState(3000),
-    [code, pick] = useState("basic");
+    [code, pick] = useState("essential");
   const plans = PACKAGES.filter((x) => x.status === "active");
   const p = plans.find((x) => x.code === code) ?? plans[0];
   if (!p) return null;
@@ -51,11 +42,11 @@ export function Savings() {
         <p className="label-caps">Anggaran acara</p>
         <h2 className="mt-4 font-heading text-4xl">Hitung biaya undanganmu</h2>
         <p className="my-5 max-w-md">
-          Pilih satu desain atau paket yang bisa berganti tema. Bayar sekali
-          untuk satu acara. Isi sendiri atau pesan layanan terima beres.
+          Bayar sekali untuk satu acara. Bandingkan dengan biaya mencetak
+          undangan untuk tamu Anda.
         </p>
         <Link className="underline underline-offset-4" to="/templates">
-          Lihat harga satuan
+          Jelajahi template
         </Link>
       </div>
       <div className="grid gap-5 bg-charcoal p-6 text-ivory sm:p-9">
@@ -101,7 +92,7 @@ export function Savings() {
         </p>
         <small>
           Estimasi dibanding cetak {rp(qty * unit)}, tanpa biaya kirim dan
-          tambahan. Paket Premium dan Exclusive termasuk arsip Ryne Memories.
+          tambahan. Semua paket termasuk arsip Ryne Memories.
         </small>
       </div>
     </section>

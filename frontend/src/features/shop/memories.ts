@@ -1,3 +1,5 @@
+import {artwork} from "@/features/studio/manifest";
+import {read,included} from "./rules";
 import { zip, strToU8 } from "fflate";
 import { jsPDF } from "jspdf";
 import { guestWorkbook } from "./guestWorkbook";
@@ -46,11 +48,11 @@ export async function download(
   const images: string[] = [];
   let bytes = 0,
     missed = 0;
-  const urls = [...new Set([c.cover.image, ...c.gallery].filter(Boolean))];
+  const urls = [...new Set([artwork(c.theme.asset)??c.cover.image,c.organizer.bride.photo,c.organizer.groom.photo,...c.gallery].filter(Boolean))];
   for (const [j, url] of urls.entries()) {
     report("Foto " + (j + 1) + " / " + urls.length);
     try {
-      if (bytes >= 16e6 || !/^https:\/\//i.test(url)) throw Error();
+      if (!url||bytes >= 16e6 || !/^(https:\/\/|data:image\/webp;base64,)/i.test(url)) throw Error();
       const r = await fetch(url, {
         signal: AbortSignal.timeout(4000),
         credentials: "omit",
@@ -142,6 +144,12 @@ export async function download(
     "Ucapan: " + messages.length,
   ]);
   const counts = new Map(replies.toReversed().map((r) => [r.guestId, r.count]));
+  if(included(i,"qr")){
+    const arrivals=read<Record<string,{n:number;at:string}>>("arrival:v4:"+i.id,{});
+    files["Kehadiran.xlsx"]=guestWorkbook([["Nama","Hadir","Terakhir masuk"],
+      ...guests.map(g=>[g.name,arrivals[g.id]?.n??0,arrivals[g.id]?.at??""])]);
+  }
+  files["Ucapan.xlsx"]=guestWorkbook([["Nama","Ucapan"],...messages.map(m=>[m.name,m.message])]);
   files["Tamu.xlsx"] = guestWorkbook([
     ["Nama", "Status", "Jumlah"],
     ...guests.map((g) => [g.name, g.rsvpStatus, counts.get(g.id) ?? 0]),
