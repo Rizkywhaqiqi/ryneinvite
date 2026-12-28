@@ -24,6 +24,16 @@ Halaman tamu menggunakan [PublicInvitationApi](src/services/publicInvitation.ts)
 
 Pisahkan penyimpanan aset master, media pelanggan dan data tamu. Gunakan ID media untuk produksi. Hanya demo yang memakai gambar lokal dan lagu IndexedDB. Sebelum menghapus adapter demo, uji dua akun, dua perangkat, konflik revisi dan pembatalan publikasi. Terapkan pembatasan spam serta kuota RSVP di server dan pencatatan check-in secara atomik.
 
+## Akses desain per undangan
+
+- Essential hanya dapat memakai desain Essential. Paket lain membuka desain setingkat dan di bawahnya. Semua orang boleh melihat demo katalog. Memilih desain terkunci di editor hanya membuka pilihan upgrade.
+- Setelah lunas, ambil paket dari transaksi untuk pemilik dan undangan yang sama. Pesanan tambahan QR, pesanan tertunda dan transaksi pemilik lain tidak memberi akses desain. Pembayaran upgrade mempertahankan tanggal terbit pertama dan tanggal kedaluwarsa.
+- Periksa paket minimum dan master desain saat memilih, menyimpan, menghitung pesanan, mengonfirmasi pembayaran dan menerbitkan. Jangan mengandalkan perbandingan harga. Versi desain yang sudah sah saat dibeli tetap berlaku jika katalog berubah.
+- Tautan lama dengan desain yang melampaui hak pembelian tetap menyajikan rincian acara dalam tampilan sederhana. Pemilik dapat memilih desain yang sesuai atau menyelesaikan upgrade sebelum menerbitkan. Data asli tetap tersedia selama pemulihan.
+- `designGrant` mencatat desain dan paket minimum saat hak diperoleh. `liveTemplateId` merujuk ke desain yang terbit. `templateBlocked` adalah hasil pemeriksaan untuk tampilan pemilik. Backend harus menghitung dan menyimpan hak ini sendiri. Jangan menerima nilai tersebut dari klien.
+
+Uji regresi ada di [entitlements.spec.ts](../tests/e2e/entitlements.spec.ts). Data demo masih bisa diubah di browser. Worker uji memiliki registri lima contoh yang terpisah dari katalog demo.
+
 ## Kontrak demo pembelian
 
 - Katalog memproses pengurutan sebelum paginasi. published() mengambil halaman hingga selesai untuk pemilih desain frontend. Saat katalog membesar, gunakan filter dan paginasi server untuk setiap tampilan.

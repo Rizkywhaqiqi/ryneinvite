@@ -8,6 +8,8 @@ Untuk staging privat, gunakan worker.mjs sebagai entrypoint, database D1 kosong 
 - PUT dan GET /api/drafts/{id}/cover menyimpan WebP privat sampai 2 MB. Pengecekan header awal saja. Wajib dekode, batasi dimensi dan olah ulang sebelum distribusi publik.
 - POST /api/drafts/{id}/checkout mengajukan QRIS sandbox berdasarkan harga awal di server. POST /api/doku memeriksa tanda tangan, waktu, nomor pesanan dan nominal. Notifikasi sukses berulang tidak mengubah waktu lunas.
 
+Paket minimum mengikuti urutan Essential, Alive, Story, Beyond, Infinity. Worker memeriksa desain dan versi saat membaca draf, sebelum checkout dan sebelum menerima konfirmasi pembayaran. Draf lama yang tidak cocok mendapat respons 409. Pengujian mencakup semua 25 pasangan paket dan desain awal. Registri ini belum mencakup semua desain dari Studio.
+
 ## Sebelum membuka penjualan
 
 Hubungkan login dan adapter frontend, samakan katalog dan versi harga server termasuk promo serta upgrade, lengkapi publikasi, izin media, batas permintaan, pemulihan pesanan tertunda, RSVP dan QR atomik. Verifikasi kontrak dengan akun sandbox termasuk retry, pembatalan dan rekonsiliasi. Uji pemulihan backup, pembatasan biaya, akses pelanggan berbeda, beban dan HP fisik. Siapkan rollback sebelum mengarahkan domain. Jangan mengaktifkan tombol simulasi atau akun demo di situs produksi.

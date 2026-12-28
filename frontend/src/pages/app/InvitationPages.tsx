@@ -272,10 +272,11 @@ export function PublishPage() {
             ) : (
               <p className="break-all">{publicUrl(i)}</p>
             )}
+            {i.templateBlocked&&<p role="alert">Desain ini tidak tersedia di paket Anda. <Link className="underline" to={base+i.id+"/editor"}>Pilih desain lain</Link></p>}
             {missing.length>0&&(!live||i.revised)&&<p role="alert" className="text-sm">Lengkapi {missing.join(", ")} sebelum terbit. <Link className="underline" to={base+i.id+"/editor"}>Buka editor</Link></p>}
             {i.paid ? (
               <Button
-                disabled={change.isPending||i.status==="expired"||((!live||i.revised)&&missing.length>0)}
+                disabled={change.isPending||i.status==="expired"||((!live||i.revised)&&(i.templateBlocked||missing.length>0))}
                 onClick={() => {
                   if (window.confirm(action + " undangan " + i.title + "?"))
                     change.mutate(i);

@@ -1,3 +1,4 @@
+import { publicContent } from "./templateAccess";
 import type { InvitationContent } from "@/types";
 import { guestContent } from "@/features/invitation-runtime/sections";
 import { expired, included, read } from "@/features/shop/rules";
@@ -24,7 +25,8 @@ export interface PublicInvitationApi {
 export const publicInvitationService: PublicInvitationApi = {
   async getPublicBySlug(slug) {
     const inv = db.invitations.find(
-      (i) => i.slug === slug && i.status === "published" && !expired(i),
+      (i) =>
+        i.slug === slug && i.status === "published" && i.paid && !expired(i),
     );
     if (!inv) throw new MockApiError(404, "Undangan tidak tersedia.");
     if (!sessionStorage.getItem("view:" + inv.id)) {
@@ -35,13 +37,13 @@ export const publicInvitationService: PublicInvitationApi = {
       id: inv.id,
       slug: inv.slug,
       hideBrand: included(inv, "brand"),
-      content: structuredClone(guestContent(inv.liveContent ?? inv.content)),
+      content: structuredClone(guestContent(publicContent(inv))),
     };
   },
   async resolveGuest(id, token) {
     if (!token) return null;
     const inv = db.invitations.find(
-      (i) => i.id === id && i.status === "published" && !expired(i),
+      (i) => i.id === id && i.status === "published" && i.paid && !expired(i),
     );
     const guest = db.guests.find(
       (g) => g.invitationId === id && g.token === token,

@@ -7,6 +7,7 @@ const plans = {
   beyond: 199000,
   infinity: 249000,
 };
+const tiers = ["essential", "alive", "story", "beyond", "infinity"];
 const registry = {
   hilal: "essential",
   telaga: "alive",
@@ -14,6 +15,19 @@ const registry = {
   angkasa: "beyond",
   astara: "infinity",
 };
+function allows(tier, template) {
+  return (
+    typeof template === "string" &&
+    Object.hasOwn(registry, template) &&
+    tiers.includes(tier) &&
+    tiers.includes(registry[template]) &&
+    tiers.indexOf(tier) >= tiers.indexOf(registry[template])
+  );
+}
+function validDesign({ tier, version }) {
+  const [slug, v, ...rest] = version.split("@");
+  return v === "1" && rest.length === 0 && allows(tier, slug);
+}
 const json = (data, status = 200) =>
   Response.json(data, { status, headers: { "Cache-Control": "no-store" } });
 const enc = (s) => new TextEncoder().encode(s);
@@ -94,10 +108,18 @@ async function notify(req, env) {
     return json({}, 401);
   const { order, transaction } = JSON.parse(raw);
   if (transaction?.status !== "SUCCESS") return json({});
-  const row = await env.DB.prepare("SELECT amount FROM orders WHERE invoice=?")
+  const row = await env.DB.prepare(
+    "SELECT o.amount,d.tier,d.version FROM orders o JOIN drafts d ON d.id=o.draft WHERE o.invoice=?",
+  )
     .bind(order.invoice_number)
     .first();
-  if (!row || row.amount !== order.amount) return json({}, 400);
+  if (
+    !row ||
+    row.amount !== order.amount ||
+    !validDesign(row) ||
+    plans[row.tier] !== row.amount
+  )
+    return json({}, 400);
   await env.DB.prepare(
     "UPDATE orders SET paid=unixepoch() WHERE invoice=? AND paid IS NULL",
   )
@@ -117,6 +139,8 @@ async function checkout(env, draft) {
   const row = await env.DB.prepare("SELECT * FROM orders WHERE draft=?")
     .bind(draft.id)
     .first();
+  if (!row || row.amount !== amount)
+    return json({ error: "order_changed" }, 409);
   if (row.paid || row.redirect)
     return json({ paid: !!row.paid, url: row.redirect });
   const target = "/checkout/v1/payment",
@@ -167,11 +191,7 @@ export async function route(req, env, auth = authenticate) {
       typeof title !== "string" ||
       !title.trim() ||
       title.length > 80 ||
-      typeof tier !== "string" ||
-      typeof template !== "string" ||
-      !Object.hasOwn(plans, tier) ||
-      !Object.hasOwn(registry, template) ||
-      plans[tier] < plans[registry[template]]
+      !allows(tier, template)
     )
       return json({}, 400);
     const id = crypto.randomUUID();
@@ -192,6 +212,7 @@ export async function route(req, env, auth = authenticate) {
     .bind(match[1], owner)
     .first();
   if (!draft) return json({}, 404);
+  if (!validDesign(draft)) return json({ error: "template_not_allowed" }, 409);
   if (!match[2] && method === "GET") return json(draft);
   if (match[2] === "checkout" && method === "POST") return checkout(env, draft);
   if (match[2] === "cover") {

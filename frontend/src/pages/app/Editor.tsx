@@ -37,7 +37,7 @@ export default function Editor() {
   const session = useSession();
   if (inv.isError || (inv.data && inv.data.ownerId!==session?.userId)) return <div className="p-10"><ErrorState message="Undangan tidak ditemukan." /></div>;
   if (!inv.data) return <div className="flex h-svh items-center justify-center"><Loader2 className="h-5 w-5 animate-spin" /></div>;
-  return <EditorWorkspace key={[inv.data.id,inv.data.packageCode,inv.data.templateId].join("/")} invId={inv.data.id} initial={inv.data.content} title={inv.data.title} slug={inv.data.slug} packageCode={inv.data.packageCode} paid={inv.data.paid} templateId={inv.data.templateId} categoryId={inv.data.categoryId} />;
+  return <EditorWorkspace blocked={!!inv.data.templateBlocked} key={[inv.data.id,inv.data.packageCode,inv.data.templateId,inv.data.templateBlocked].join("/")} invId={inv.data.id} initial={inv.data.content} title={inv.data.title} slug={inv.data.slug} packageCode={inv.data.packageCode} paid={inv.data.paid} templateId={inv.data.templateId} categoryId={inv.data.categoryId} />;
 }
 
 // Package-gated editor areas (production: backend enforces entitlements too).
@@ -45,7 +45,7 @@ const SECTION_ENTITLEMENT: Record<string, string> = { story: "story", gift: "gif
 const FIELD_ENTITLEMENT: Record<string, string> = { videoUrl: "video" };
 const minTierFor = (ent: string): TierCode => TIER_ORDER.find((c) => packageByCode(c).entitlements[ent]) ?? "infinity";
 
-function EditorWorkspace({ invId, initial, title: initialTitle, slug, packageCode, paid, templateId, categoryId }: { invId: string; initial: InvitationContent; title: string; slug: string; packageCode: TierCode | null; paid: boolean; templateId: string; categoryId: string }) {
+function EditorWorkspace({ blocked, invId, initial, title: initialTitle, slug, packageCode, paid, templateId, categoryId }: { blocked:boolean; invId: string; initial: InvitationContent; title: string; slug: string; packageCode: TierCode | null; paid: boolean; templateId: string; categoryId: string }) {
   const qc = useQueryClient();
   const nav = useNavigate();
   const { theme } = useTheme();
@@ -53,9 +53,9 @@ function EditorWorkspace({ invId, initial, title: initialTitle, slug, packageCod
   const [content, setContent] = useState(initial);
   const [past, setPast] = useState<InvitationContent[]>([]);
   const [future, setFuture] = useState<InvitationContent[]>([]);
-  const [active, setActive] = useState("cover");
+  const [active, setActive] = useState(blocked?"template":"cover");
   const [device, setDevice] = useState<"mobile" | "tablet" | "desktop">("mobile");
-  const [mobileMode, setMobileMode] = useState<MobileMode>("content");
+  const [mobileMode, setMobileMode] = useState<MobileMode>(blocked?"design":"content");
   const [title, setTitle] = useState(initialTitle);
   const [saveState, setSaveState] = useState<SaveState>("saved");
   const [initialSnapshot]=useState(()=>JSON.stringify([initialTitle,initial]));
@@ -186,7 +186,7 @@ function EditorWorkspace({ invId, initial, title: initialTitle, slug, packageCod
         const locked = isLocked(SECTION_ENTITLEMENT[s.id]);
         return (
           <li key={s.id}>
-            <button type="button" onClick={() => setActive(s.id)} data-testid={`editor-section-${s.id}`} aria-current={active === s.id}
+            <button type="button" disabled={blocked && s.id!=="template"} onClick={() => setActive(s.id)} data-testid={`editor-section-${s.id}`} aria-current={active === s.id}
               className={cn("flex w-full items-center gap-2.5 rounded-sm px-3 py-2 text-left text-sm", active === s.id ? "bg-accent font-medium text-accent-foreground" : "text-foreground/75 hover:bg-muted")}>
               <I className="h-4 w-4 shrink-0" />{s.title}
               {locked && <Lock className="ml-auto h-3.5 w-3.5 text-muted-foreground" aria-label="Terkunci" data-testid={`editor-section-lock-${s.id}`} />}
@@ -199,6 +199,7 @@ function EditorWorkspace({ invId, initial, title: initialTitle, slug, packageCod
 
   const inspector = (
     <div className="space-y-5" data-testid="editor-inspector">
+      {blocked&&<p role="alert" className="rounded border p-3 text-sm">Desain lama tidak sesuai dengan paket {TIER_LABEL[pkgCode]}. Pilih desain yang tersedia atau naikkan paket. Isi acara tetap tersimpan.</p>}
       <div>
         <p className="label-caps">Pengaturan bagian</p>
         <h2 className="mt-1 text-base font-semibold">{sharing ? "URL & berbagi" : templatePanel ? "Ganti template" : section?.title}</h2>
@@ -227,8 +228,8 @@ function EditorWorkspace({ invId, initial, title: initialTitle, slug, packageCod
           {tpls.isLoading && <Loader2 className="h-4 w-4 animate-spin" />}
           <div className="grid grid-cols-2 gap-3">
             {[...forCategory].sort((a, b) => Number(!canUseTemplate(pkgCode, a)) - Number(!canUseTemplate(pkgCode, b))).map((t) => {
-              const current = t.id === currentTemplateId;
-              const locked = !current && !canUseTemplate(pkgCode, t);
+              const current = !blocked && t.id === currentTemplateId;
+              const locked = !canUseTemplate(pkgCode, t) && !current;
               return (
                 <div key={t.id} data-testid={`editor-template-${t.slug}`} className={cn("border p-1.5", current ? "border-olive" : "border-border")}>
                   <button type="button" disabled={current || changeTemplate.isPending} onClick={() => (locked ? void openPackages(t.tier) : changeTemplate.mutate(t))}
@@ -241,7 +242,7 @@ function EditorWorkspace({ invId, initial, title: initialTitle, slug, packageCod
                     <p className="text-xs">{familyFor(t.tier)==="game" ? (t.tier==="infinity"?"Jelajah taman":"Peta bintang"):"Undangan gulir"}</p>
                     <p className="text-[0.65rem] text-muted-foreground">{current ? "Dipakai sekarang" : locked ? `Naik ke ${TIER_LABEL[t.tier]}` : "Gunakan"}</p>
                   </button>
-                  <Link className="text-xs underline" target="_blank" rel="noopener" to={"/preview/"+t.slug}>Pratinjau</Link>
+                  <Link className="text-xs underline" target="_blank" rel="noopener" to={"/preview/"+t.slug}>{locked?"Lihat demo":"Pratinjau"}</Link>
                 </div>
               );
             })}
@@ -290,7 +291,7 @@ function EditorWorkspace({ invId, initial, title: initialTitle, slug, packageCod
         <header className="flex h-14 shrink-0 items-center gap-2 border-b border-border px-3 sm:px-4">
           <button type="button" onClick={()=>void leave(`/app/invitations/${invId}`)} className={buttonVariants({ variant: "ghost", size: "icon-sm" })} aria-label="Kembali" data-testid="editor-back"><ArrowLeft className="h-4 w-4" /></button>
           <div className="hidden lg:block" onClickCapture={e=>{if(!e.ctrlKey&&!e.metaKey&&!e.shiftKey){e.preventDefault();void leave("/app");}}}><Logo to="/app" /></div>
-          <Input value={title} onChange={(e) => {setTitle(e.target.value);setSaveState("dirty");}} onBlur={()=>{if(!title.trim())setTitle(initialTitle);}} aria-label="Nama undangan" className="h-8 max-w-[11rem] border-transparent bg-transparent font-medium shadow-none hover:border-border sm:max-w-xs" data-testid="editor-title-input" />
+          <Input disabled={blocked} value={title} onChange={(e) => {setTitle(e.target.value);setSaveState("dirty");}} onBlur={()=>{if(!title.trim())setTitle(initialTitle);}} aria-label="Nama undangan" className="h-8 max-w-[11rem] border-transparent bg-transparent font-medium shadow-none hover:border-border sm:max-w-xs" data-testid="editor-title-input" />
           {isDesktop && SaveIndicator}
           <button type="button" onClick={() => void openPackages()} className="hidden items-center gap-1.5 text-xs text-muted-foreground hover:text-foreground sm:flex" data-testid="editor-package-btn" title={paid ? "Naik paket" : "Ganti paket"}>
             {<TierBadge tier={pkgCode} testId="editor-package-tier" />}{pkgCode !== "infinity" && <span className="underline underline-offset-2">{paid ? "Naik paket" : "Ganti"}</span>}
@@ -301,7 +302,7 @@ function EditorWorkspace({ invId, initial, title: initialTitle, slug, packageCod
             {isDesktop && <div className="mx-1"><DeviceSwitcher value={device} onChange={setDevice} testPrefix="editor-device" /></div>}
             {isDesktop && <Button size="sm" variant="ghost" onClick={() => void save(true)} data-testid="editor-save-btn"><Save className="h-4 w-4" />Simpan</Button>}
             <button type="button" onClick={() => void leave(`/app/invitations/${invId}/preview`)} className={cn(buttonVariants({ size: "sm", variant: "outline" }), "hidden sm:inline-flex")} data-testid="editor-preview-btn"><Eye className="h-4 w-4" />Pratinjau</button>
-            <Button size="sm" onClick={() => void goPublish()} aria-label={paid?"Publikasikan":"Bayar & publikasi"} data-testid="editor-publish-btn"><Send className="h-4 w-4" /><span className="hidden sm:inline">{paid ? "Publikasikan" : "Bayar & publikasi"}</span></Button>
+            <Button size="sm" disabled={blocked} onClick={() => void goPublish()} aria-label={paid?"Publikasikan":"Bayar & publikasi"} data-testid="editor-publish-btn"><Send className="h-4 w-4" /><span className="hidden sm:inline">{paid ? "Publikasikan" : "Bayar & publikasi"}</span></Button>
           </div>
         </header>
 
@@ -324,7 +325,7 @@ function EditorWorkspace({ invId, initial, title: initialTitle, slug, packageCod
               <div className="space-y-5 p-4">
                 <div className="-mx-4 overflow-x-auto px-4"><div className="flex gap-1.5">
                   {NAV.filter((s) => s.group === mobileMode).map((s) => (
-                    <button key={s.id} type="button" onClick={() => setActive(s.id)} data-testid={`editor-mobile-section-${s.id}`} className={cn("shrink-0 border px-3 py-1.5 text-xs", active === s.id ? "border-foreground bg-foreground text-background" : "border-border")}>{s.title}</button>
+                    <button key={s.id} type="button" disabled={blocked && s.id!=="template"} onClick={() => setActive(s.id)} data-testid={`editor-mobile-section-${s.id}`} className={cn("shrink-0 border px-3 py-1.5 text-xs", active === s.id ? "border-foreground bg-foreground text-background" : "border-border")}>{s.title}</button>
                   ))}
                 </div></div>
                 {inspector}
@@ -333,7 +334,7 @@ function EditorWorkspace({ invId, initial, title: initialTitle, slug, packageCod
           </div>
           <nav className="grid shrink-0 grid-cols-4 border-t border-border" aria-label="Mode editor">
             {groups.map((g) => (
-              <button key={g.key} type="button" onClick={() => { setMobileMode(g.key); if (g.key !== "preview") setActive(EDITOR_SCHEMA.find((s) => s.group === g.key)?.id ?? "sharing"); }}
+              <button key={g.key} type="button" disabled={blocked&&g.key!=="design"} onClick={() => { setMobileMode(g.key); if(blocked)setActive("template"); else if (g.key !== "preview") setActive(EDITOR_SCHEMA.find((s) => s.group === g.key)?.id ?? "sharing"); }}
                 data-testid={`editor-mode-${g.key}`} aria-pressed={mobileMode === g.key}
                 className={cn("py-3 text-xs", mobileMode === g.key ? "font-semibold text-olive" : "text-muted-foreground")}>{g.label}</button>
             ))}

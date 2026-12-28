@@ -17,10 +17,10 @@ import type { PackagePlan, OrderKind } from "@/types";
 import {
   effectivePackage,
   higherTiers,
+  canUseTier,
   packageByCode,
   TIER_LABEL,
   TIER_ORDER,
-
   type TierCode,
 } from "./tiers";
 
@@ -76,8 +76,8 @@ export function PackageCard({
       className="flex flex-col gap-3 rounded-xl border bg-card p-5 text-left hover:border-olive aria-pressed:ring-2 aria-pressed:ring-olive"
     >
       <span className="font-heading text-2xl">{p.name}</span>
-      <strong>
-        {formatIDR(p.price)} · 180 hari sejak terbit</strong><span className="text-sm">{p.experience}</span>
+      <strong>{formatIDR(p.price)} · 180 hari sejak terbit</strong>
+      <span className="text-sm">{p.experience}</span>
       <span>{templateCount} template</span>
       {p.features.map((f) => (
         <span key={f} className="text-sm">
@@ -140,8 +140,11 @@ export function PackageDialog({
       <DialogContent>
         <DialogTitle>{inv?.paid ? "Naik paket" : "Ganti paket"}</DialogTitle>
         <DialogDescription>
+          {target && (
+            <>Desain atau fitur ini memerlukan minimal {TIER_LABEL[target]}. </>
+          )}
           {inv?.paid
-            ? "Bayar selisih harga reguler. Masa aktif dan tautan tetap sama."
+            ? "Fitur baru terbuka setelah pembayaran selisih berhasil. Masa aktif dan tautan tetap sama."
             : "Pilih paket yang mendukung template saat ini."}
         </DialogDescription>
         {isError
@@ -150,23 +153,29 @@ export function PackageDialog({
             ? "Memuat paket…"
             : options.length === 0
               ? "Anda sudah memakai paket tertinggi."
-              : options.filter(c=>packageByCode(c).status==="active").map((code) => {
-                  const p = packageByCode(code);
-                  return (
-                    <Button
-                      key={code}
-                      variant={code === target ? "default" : "outline"}
-                      disabled={change.isPending}
-                      onClick={() => change.mutate(code)}
-                    >
-                      {p.name} ·{" "}
-                      {formatIDR(
-                        inv.paid ? p.regularPrice-credit(inv) : p.price,
-                      )}{" "}
-                      · {inv.paid?"masa aktif tetap":"180 hari"}
-                    </Button>
-                  );
-                })}
+              : options
+                  .filter(
+                    (c) =>
+                      packageByCode(c).status === "active" &&
+                      (!target || canUseTier(c, target)),
+                  )
+                  .map((code) => {
+                    const p = packageByCode(code);
+                    return (
+                      <Button
+                        key={code}
+                        variant={code === target ? "default" : "outline"}
+                        disabled={change.isPending}
+                        onClick={() => change.mutate(code)}
+                      >
+                        {p.name} ·{" "}
+                        {formatIDR(
+                          inv.paid ? p.regularPrice - credit(inv) : p.price,
+                        )}{" "}
+                        · {inv.paid ? "masa aktif tetap" : "180 hari"}
+                      </Button>
+                    );
+                  })}
         {change.error && <p role="alert">{change.error.message}</p>}
       </DialogContent>
     </Dialog>

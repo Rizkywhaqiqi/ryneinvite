@@ -170,6 +170,10 @@ export type InvitationStatus =
   | "archived";
 
 export interface Invitation {
+  // A paid design is pinned separately from the public copy when editing.
+  designGrant?: {templateId:string; tier:Template["tier"]};
+  liveTemplateId?:string;
+  templateBlocked?:boolean; // computed for owner views only
   qrBonus?: number;
   firstPublishedAt?: string;
  basePaid?:number

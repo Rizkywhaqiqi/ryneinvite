@@ -1,3 +1,4 @@
+import { pinDesign, requireDesign } from "./templateAccess";
 import { record } from "@/features/sales/metrics";
 // Checkout + payment services. ALL amounts, discounts, and payment states in
 // production must be validated by the backend — the frontend is never authoritative.
@@ -18,7 +19,6 @@ import { db, persist, nextId } from "./mock/store";
 import { MockApiError, ok } from "./api/base";
 import {
   TIER_LABEL,
-  canUseTemplate,
   packageByCode,
   tierRank,
   type TierCode,
@@ -177,6 +177,11 @@ function computeQuote(input: QuoteInput): QuoteResult {
   const extraCost = add.reduce((a, k) => a + cost(k), 0);
   if (!pkg || (!item?.paid && pkg.status !== "active"))
     throw new MockApiError(422, "Paket tidak tersedia.");
+  if (item) {
+    if (input.packageCode !== pkg.code)
+      throw new MockApiError(409, "Paket berubah. Periksa ulang pesanan.");
+    requireDesign(item, pkg.code);
+  }
   const amount = item?.paid ? 0 : pkg.price;
   const referralDiscount = 0;
   let couponDiscount = 0;
@@ -282,13 +287,6 @@ function createOrderSync(input: {
     (inv.paid && !input.extras?.length)
   )
     throw Error("Pesanan tidak tersedia.");
-  const tpl = db.templates.find((t) => t.id === inv.templateId);
-  if (!inv.paid && tpl && !canUseTemplate(pkg.code, tpl)) {
-    throw new MockApiError(
-      422,
-      `Template ${tpl.name} memerlukan paket ${TIER_LABEL[tpl.tier]}.`,
-    );
-  }
   const quote = computeQuote(input);
   if (input.couponCode && !quote.couponApplied)
     throw Error(quote.couponMessage || "Periksa kupon.");
@@ -390,11 +388,20 @@ function ops() {
         (o.kind === "new" && !o.addonOnly && item.paid) ||
         item.ownerId !== o.userId ||
         draftExpired(item) ||
-        (o.templateId &&
-          (o.templateId !== item.templateId ||
-            o.packageCode !== item.packageCode))
+        (o.terms && o.terms.code !== o.packageCode) ||
+        (o.kind === "new" &&
+          o.packageCode !== (item.packageCode ?? "essential")) ||
+        (o.templateId && o.templateId !== item.templateId)
       )
         throw Error("Pesanan berubah, silakan checkout ulang.");
+      if (o.kind === "upgrade") {
+        if (
+          !item.paid ||
+          !item.packageCode ||
+          tierRank(o.packageCode) <= tierRank(item.packageCode)
+        )
+          throw Error("Upgrade tidak valid.");
+      } else requireDesign(item, o.packageCode);
       if (o.couponCode) {
         const reason = couponLimit(o.couponCode, o.userId);
         if (reason) throw Error(reason + " Silakan buat pesanan baru.");
@@ -424,6 +431,7 @@ function ops() {
         inv.basePaid = o.total - (o.extraCost ?? 0);
         inv.expiresAt = null;
         inv.packageCode = o.packageCode;
+        pinDesign(inv);
         inv.firstPaidAt = inv.firstPaidAt ?? now;
         if (inv.status === "draft") inv.status = "ready";
         inv.updatedAt = now;

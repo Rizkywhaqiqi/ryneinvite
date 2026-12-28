@@ -274,7 +274,7 @@ export function buildSeed(): StoreData {
       publicationHistory: [{ at: iso(-65), action: "Dipublikasikan" }],
     },
     {
-      id: "inv-004", ownerId: "usr-005", ownerName: "Maya Putri", templateId: "tpl-blossom", templateName: "Blossom Ceria",
+      id: "inv-004", ownerId: "usr-005", ownerName: "Maya Putri", templateId: "tpl-serene", templateName: "Serene Minimalis",
       categoryId: "cat-birthday", title: "Ulang Tahun ke-25 Maya", slug: "ultah-25-maya",
       status: "published", paid: true, packageCode: "essential",
       content: { ...defaultContent(), cover: { title: "Ulang Tahun ke-25", subtitle: "Mari rayakan bersama!", image: IMG.party }, organizer: { ...defaultContent().organizer, mode: "organizer", organizerName: "Maya Putri", organizerDesc: "Aku mengundangmu untuk merayakan ulang tahunku yang ke-25" }, schedules: [{ ...sch1, id: "sch-4a", title: "Pesta Ulang Tahun", date: dateOnly(15), startTime: "18:00", endTime: "21:00", venueName: "Cafe Kopi Kina", address: "Jl. Kemang Raya No. 8, Jakarta" }] },

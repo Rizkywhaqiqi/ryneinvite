@@ -104,9 +104,57 @@ test("private draft, sandbox checkout and idempotent callback", async (t) => {
   };
   assert.equal((await notify(order.amount, false)).status, 401);
   assert.equal((await notify(1)).status, 400);
+  // Even a matching payment must not activate an incompatible draft.
+  db.prepare("UPDATE drafts SET version='astara@1' WHERE id=?").run(id);
+  assert.equal((await notify(order.amount)).status, 400);
+  assert.equal(
+    db.prepare("SELECT paid FROM orders WHERE draft=?").get(id).paid,
+    null,
+  );
+  db.prepare("UPDATE drafts SET version='telaga@1' WHERE id=?").run(id);
   assert.equal((await notify(order.amount)).status, 200);
   assert.ok(db.prepare("SELECT paid FROM orders").get().paid);
   db.exec("UPDATE orders SET paid=123");
   assert.equal((await notify(order.amount)).status, 200);
   assert.equal(db.prepare("SELECT paid FROM orders").get().paid, 123);
+});
+
+test("all 25 tier and design combinations use the server registry", async () => {
+  const tiers = ["essential", "alive", "story", "beyond", "infinity"];
+  const designs = ["hilal", "telaga", "savana", "angkasa", "astara"];
+  for (const [rank, tier] of tiers.entries()) {
+    for (const [minimum, template] of designs.entries()) {
+      const response = await route(
+        req("drafts", { title: "Demo", tier, template }),
+        env,
+        owner,
+      );
+      assert.equal(
+        response.status,
+        rank >= minimum ? 201 : 400,
+        tier + " / " + template,
+      );
+    }
+  }
+});
+
+test("an old incompatible Essential draft cannot reach checkout", async () => {
+  const { id } = await (
+    await route(
+      req("drafts", { title: "Demo", tier: "essential", template: "hilal" }),
+      env,
+      owner,
+    )
+  ).json();
+  for (const version of ["telaga@1", "astara@1", "hilal@2", "unknown@1"]) {
+    db.prepare("UPDATE drafts SET version=? WHERE id=?").run(version, id);
+    assert.equal(
+      (await route(req("drafts/" + id + "/checkout", {}), env, owner)).status,
+      409,
+    );
+  }
+  assert.equal(
+    db.prepare("SELECT count(*) n FROM orders WHERE draft=?").get(id).n,
+    0,
+  );
 });

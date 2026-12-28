@@ -54,7 +54,7 @@ export function Checkout() {
   const dCoupon = useDebounced(coupon.trim(), 500);
   // Authoritative pricing comes from the quote endpoint (mocked), never local math.
   const quote = useQuery({
-    queryKey: ["quote", invId,plan.price,selected,pkg, dRef, dCoupon, s?.userId],
+    queryKey: ["quote", invId,inv.data?.templateId,plan.price,selected,pkg, dRef, dCoupon, s?.userId],
     queryFn: () => checkoutService.quote({ invitationId:invId,extras:selected,packageCode: pkg, referralCode: dRef || undefined, couponCode: dCoupon || undefined, userId: s?.userId }),
     enabled: !!s && !!inv.data && s.userId===inv.data.ownerId,
   });
@@ -112,7 +112,7 @@ export function Checkout() {
           </div>
           <aside>
             <SectionCard title="Ringkasan pesanan" testId="checkout-summary" className="lg:sticky lg:top-6">
-              {quote.isError&&<p role="alert">{quote.error.message}</p>}
+              {quote.isError&&<p role="alert">{quote.error.message} {inv.data?.templateBlocked&&<Link className="underline" to={`/app/invitations/${invId}/editor`}>Pilih desain lain</Link>}</p>}
               {quote.data && (
                 <dl className="space-y-2 text-sm">
                   <div className="flex justify-between"><dt>Biaya layanan</dt><dd>Rp0</dd></div><div className="flex justify-between"><dt>Paket</dt><dd data-testid="checkout-summary-package">{plan.name} · 180 hari</dd></div>
@@ -125,7 +125,7 @@ export function Checkout() {
               <p className="mt-3 text-[0.7rem] text-muted-foreground">Periksa total sebelum membuat pesanan. Pembayaran di sini hanya simulasi.</p>
               <p className="mt-3 text-xs text-muted-foreground">Pelanggan: {s?.name} · {s?.email}</p>
               <button type="button" className="mt-4 block text-xs text-olive underline underline-offset-4" onClick={() => setPkgOpen(true)} data-testid="checkout-summary-change-package">Ganti paket</button>
-              <Button className="mt-5 h-11 w-full" disabled={!inv.data || !quote.data?.total || (!!dCoupon&&!quote.data.couponApplied) || order.isPending||referral.trim()!==dRef||coupon.trim()!==dCoupon} onClick={() => order.mutate()} data-testid="checkout-create-order">Buat pesanan & bayar</Button>
+              <Button className="mt-5 h-11 w-full" disabled={!inv.data || inv.data.templateBlocked || quote.isError || !quote.data?.total || (!!dCoupon&&!quote.data.couponApplied) || order.isPending||referral.trim()!==dRef||coupon.trim()!==dCoupon} onClick={() => order.mutate()} data-testid="checkout-create-order">Buat pesanan & bayar</Button>
             </SectionCard>
           </aside>
         </div>
