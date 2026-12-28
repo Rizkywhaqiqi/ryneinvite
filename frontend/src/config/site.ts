@@ -53,6 +53,7 @@ export function refreshPlan(p: PackagePlan) {
     "RSVP dan buku tamu",
     p.code === "essential" ? "Musik bawaan template" : "Musik bawaan dan upload lagu sendiri (direncanakan)",
     "Ryne Memories",
+    ...(p.code !== "essential" ? ["Akses template seluruh paket sebelumnya"] : []),
     ...(p.entitlements.video ? ["Cerita, hadiah dan video"] : []),
   ];
   return p;
@@ -117,7 +118,7 @@ export const PACKAGES = [
   plan(
     "essential",
     "Simply beautiful.",
-    "Tata letak editorial dengan animasi lembut.",
+    "Undangan elegan dengan sentuhan animasi yang memperindah setiap momen.",
     49000,
     69000,
     6,
@@ -127,7 +128,7 @@ export const PACKAGES = [
   plan(
     "alive",
     "Bring your moments to life.",
-    "Gulir sinematik dengan latar berlapis 2.5D.",
+    "Hidupkan undangan dengan gerakan sinematik dan efek kedalaman semi-3D.",
     99000,
     129000,
     8,
@@ -137,7 +138,7 @@ export const PACKAGES = [
   plan(
     "story",
     "Every moment tells a story.",
-    "Perjalanan sinematik 2.5D dengan ilustrasi multiadegan.",
+    "Ceritakan perjalanan bahagia Anda melalui rangkaian adegan sinematik.",
     149000,
     189000,
     12,
@@ -147,7 +148,7 @@ export const PACKAGES = [
   plan(
     "beyond",
     "More than an invitation.",
-    "Cerita interaktif dengan motion, parallax dan permainan singkat.",
+    "Undangan interaktif yang dapat dimainkan, dengan akses seluruh desain sinematik sebelumnya.",
     199000,
     249000,
     16,
@@ -157,7 +158,7 @@ export const PACKAGES = [
   plan(
     "infinity",
     "An unforgettable experience.",
-    "Konsep dunia permainan 2D/2.5D dengan eksplorasi bebas (dalam pengembangan).",
+    "Jelajahi dunia undangan secara bebas (dalam pengembangan), atau pilih desain dari paket sebelumnya.",
     249000,
     299000,
     20,
@@ -193,6 +194,10 @@ export const DEFAULT_FEATURE_FLAGS: FeatureFlag[] = [
   scope: "customer",
 }));
 export const FAQ_ITEMS = [
+  {
+    q: "Apakah paket Beyond dan Infinity bisa memakai desain biasa?",
+    a: "Bisa. Paket lebih tinggi mencakup akses template paket sebelumnya. Kuota foto dan QR mengikuti paket yang dibeli, sedangkan pengalaman visual mengikuti desain yang dipilih.",
+  },
   {
     q: "Bisa kirim ke grup dan dibuka berulang kali?",
     a: "Bisa. Bagikan tautan umum ke grup atau tautan pribadi ke tiap tamu. Membuka undangan tidak memakai kuota QR.",
