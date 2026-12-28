@@ -1,0 +1,13 @@
+{
+  "schema": 3,
+  "family": "game",
+  "master": "beyond",
+  "name": "Langit Desember",
+  "category": "cat-birthday",
+  "palette": "royal",
+  "accent": "#865873",
+  "motion": "soft",
+  "asset": "",
+  "worldTitle": "Perjalanan Bintang",
+  "start": "rsvp"
+}

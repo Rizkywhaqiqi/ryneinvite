@@ -1,6 +1,8 @@
+import { fmtDate, zone } from "./time";
 import { useState } from "react";
 import type { InvitationContent } from "@/types";
 
+import type { Destination } from "./sections";
 const directions = [
   ["ArrowLeft", "←", -6, 0],
   ["ArrowUp", "↑", 0, -6],
@@ -9,49 +11,79 @@ const directions = [
 ] as const;
 const clamp = (n: number) => Math.max(6, Math.min(94, n));
 
-export default function Garden({ content: c }: { content: InvitationContent }) {
+export default function Garden({
+  content: c,
+  sections,
+  visit,
+}: {
+  content: InvitationContent;
+  sections: Destination[];
+  visit: (key: Destination) => void;
+}) {
   const [[x, y], place] = useState([50, 80]);
   const schedule =
     c.hiddenSections.includes("schedule") ||
     !c.sectionsOrder.includes("schedule")
       ? undefined
       : c.schedules.find((s) => s.date);
-  const spots = [
-    {
-      x: 22,
-      y: 37,
-      name: "Pendopo",
-      text: schedule
-        ? [
-            schedule.title,
-            schedule.date,
-            schedule.startTime,
-            schedule.timezone,
-          ].join(" · ")
-        : c.cover.subtitle,
-    },
-    {
-      x: 77,
-      y: 35,
-      name: "Gerbang",
-      text: schedule
-        ? [schedule.venueName, schedule.address].filter(Boolean).join(", ")
-        : "",
-    },
-    {
-      x: 51,
-      y: 66,
-      name: "Taman",
-      text: c.hiddenSections.includes("opening") ? "" : c.opening.greeting,
-    },
-  ].filter((s) => s.text);
+  const spots = (
+    [
+      {
+        x: 22,
+        y: 37,
+        name: "Pendopo",
+        key: "schedule",
+        text: schedule
+          ? [
+              schedule.title,
+              fmtDate(schedule.date),
+              schedule.startTime,
+              zone(schedule.timezone).label,
+            ].join(" · ")
+          : c.cover.subtitle,
+      },
+      {
+        x: 77,
+        y: 35,
+        name: "Gerbang",
+        key: "schedule",
+        text: schedule
+          ? [schedule.venueName, schedule.address].filter(Boolean).join(", ")
+          : "",
+      },
+      {
+        x: 51,
+        y: 66,
+        name: "Taman",
+        key: "opening",
+        text: c.hiddenSections.includes("opening") ? "" : c.opening.greeting,
+      },
+      { x: 18, y: 74, name: "Pos", key: "rsvp", text: "Konfirmasi kehadiran" },
+      {
+        x: 80,
+        y: 75,
+        name: "Danau",
+        key: "guestbook",
+        text: "Kirim ucapan dan doa",
+      },
+      {
+        x: 51,
+        y: 17,
+        name: "Galeri",
+        key: "gallery",
+        text: "Lihat foto dan video",
+      },
+    ] as const
+  ).filter((s) => s.text && sections.includes(s.key));
   const active = spots.find((s) => Math.hypot(x - s.x, y - s.y) < 11);
   return (
     <div className="mx-auto mb-6 max-w-md" data-testid="garden">
-      <h2 className="font-heading text-2xl">Taman Senja</h2>
+      <h2 className="font-heading text-2xl">
+        {c.theme.worldTitle ?? "Taman Senja"}
+      </h2>
       <p className="my-3 text-sm">
-        Sentuh tempat atau gunakan panah untuk berjalan. Geser halaman ke bawah
-        untuk langsung membaca undangan.
+        Ketuk tempat untuk membuka informasi, atau gunakan panah untuk berjalan.
+        Semua bagian juga tersedia di menu.
       </p>
       <div
         tabIndex={0}
@@ -156,11 +188,12 @@ export default function Garden({ content: c }: { content: InvitationContent }) {
         {spots.map((s) => (
           <button
             key={s.name}
-            className="absolute -translate-x-1/2 -translate-y-1/2 rounded-full bg-[#273d32] px-3 py-2 text-xs text-white"
+            className="absolute min-h-11 -translate-x-1/2 -translate-y-1/2 rounded-full bg-[#273d32] px-3 py-2 text-xs text-white"
             style={{ left: s.x + "%", top: s.y + "%" }}
             onClick={(e) => {
               e.stopPropagation();
               place([s.x, s.y]);
+              visit(s.key);
             }}
           >
             {s.name}
@@ -200,6 +233,15 @@ export default function Garden({ content: c }: { content: InvitationContent }) {
       <p aria-live="polite" className="min-h-14 break-words">
         {active?.text || c.cover.title}
       </p>
+      {active && (
+        <button
+          type="button"
+          className="min-h-11 underline"
+          onClick={() => visit(active.key)}
+        >
+          Buka {active.name}
+        </button>
+      )}
     </div>
   );
 }

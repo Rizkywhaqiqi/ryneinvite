@@ -153,7 +153,7 @@ export const PACKAGES = [
   plan(
     "beyond",
     "More than an invitation.",
-    "Tamu bisa menyentuh bintang untuk menemukan pesan Anda.",
+    "Ketuk bintang untuk melihat jadwal dan mengonfirmasi kehadiran. Tamu juga bisa langsung membaca undangan.",
     199000,
     249000,
     16,
@@ -163,7 +163,7 @@ export const PACKAGES = [
   plan(
     "infinity",
     "An unforgettable experience.",
-    "Tamu bisa berjalan di taman kecil untuk menemukan jadwal, lokasi, dan pesan Anda.",
+    "Gerakkan karakter di taman, singgahi pendopo untuk melihat jadwal, atau langsung buka menu undangan.",
     249000,
     299000,
     20,

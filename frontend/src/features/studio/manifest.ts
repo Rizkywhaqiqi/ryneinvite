@@ -2,7 +2,9 @@ import type { Template, InvitationContent } from "@/types";
 import { PACKAGES, CATEGORIES } from "@/config/site";
 
 export type Manifest = {
-  schema: 1 | 2;
+  schema: 1 | 2 | 3;
+  worldTitle?: string;
+  start?: InvitationContent["theme"]["start"];
   family?: "cinematic" | "game";
   name: string;
   master: Template["tier"];
@@ -35,14 +37,23 @@ export function validate(m: Manifest) {
   if (
     !m ||
     Object.keys(m).sort().join() !==
-      Object.keys(starter)
+      [
+        ...Object.keys(starter),
+        ...(m.schema === 3 ? ["worldTitle", "start"] : []),
+      ]
         .filter((k) => m.schema !== 1 || k !== "family")
         .sort()
         .join() ||
     Object.entries(m).some(
       ([k, v]) => k !== "schema" && typeof v !== "string",
     ) ||
-    (m.schema !== 1 && (m.schema !== 2 || m.family !== familyFor(m.master))) ||
+    ![1, 2, 3].includes(m.schema) ||
+    (m.schema !== 1 && m.family !== familyFor(m.master)) ||
+    (m.schema === 3 &&
+      (m.family !== "game" ||
+        !m.worldTitle ||
+        !/^[\p{L}\p{N} .&'-]{3,40}$/u.test(m.worldTitle.trim()) ||
+        !["opening", "schedule", "gallery", "rsvp"].includes(m.start ?? ""))) ||
     typeof m.name !== "string" ||
     !/^[\p{L}\p{N} .&'-]{3,48}$/u.test(m.name.trim()) ||
     !PACKAGES.some((p) => p.code === m.master) ||
@@ -54,7 +65,7 @@ export function validate(m: Manifest) {
     (m.asset && !artwork(m.asset))
   )
     throw Error(
-      "Periksa nama (3–48 karakter), master, kategori, warna, gerak dan aset lokal.",
+      "Periksa nama (3–48 karakter), master, kategori, warna, gerak, aset lokal dan pilihan permainan.",
     );
   return m;
 }
@@ -68,8 +79,12 @@ export function variation(m: Manifest, version: number): Template {
     master: m.master,
     motion: m.motion,
     asset: m.asset,
+    ...(m.schema === 3
+      ? { worldTitle: m.worldTitle?.trim(), start: m.start }
+      : {}),
   };
   return {
+    manifest: structuredClone(m),
     id: "studio-" + version,
     slug: "studio-" + version,
     name: m.name,

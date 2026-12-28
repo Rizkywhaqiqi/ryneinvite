@@ -1,13 +1,12 @@
 import qr from "qrcode-generator";
-import { read } from "./rules";
+
 export default function GuestPass({
-  id,
+  seats,
   token,
 }: {
-  id: string;
+  seats: number;
   token: string;
 }) {
-  const seats = read<Record<string, number>>("passes:" + id, {})[token];
   if (!Number.isSafeInteger(seats) || seats < 1) return null;
   const code = qr(0, "M");
   code.addData(token);

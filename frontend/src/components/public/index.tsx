@@ -4,7 +4,7 @@ import { Favorite } from "@/features/shop/Shop";
 import { Link } from "react-router-dom";
 import { Check, ArrowUpRight } from "lucide-react";
 import type { PackagePlan, Template } from "@/types";
-import { buttonVariants } from "@/components/ui/button";
+import { buttonVariants } from "@/components/ui/buttonVariants";
 import { formatIDR } from "@/lib/format";
 import { cn } from "@/lib/utils";
 import { CATEGORIES } from "@/config/site";

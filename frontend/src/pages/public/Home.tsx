@@ -3,41 +3,13 @@ import { record } from "@/features/sales/metrics";
 import { useEffect } from "react";
 import { Link, useSearchParams } from "react-router-dom";
 import { useQuery } from "@tanstack/react-query";
-import {
-  ArrowRight,
-  Calendar,
-  Heart,
-  Gem,
-  Cake,
-  Baby,
-  Sparkles,
-  Briefcase,
-  GraduationCap,
-  MoonStar,
-  ScrollText,
-  Palette,
-  type LucideIcon,
-} from "lucide-react";
-import { buttonVariants } from "@/components/ui/button";
+import { ArrowRight } from "lucide-react";
+import { buttonVariants } from "@/components/ui/buttonVariants";
 import { packageService, templateService } from "@/services/catalog";
 import { TemplateCard, PricingTable, FaqList } from "@/components/public";
 import { FAQ_ITEMS } from "@/config/site";
 import { cn } from "@/lib/utils";
 import { captureReferral } from "@/features/referral/attribution";
-
-export const CATEGORY_ICONS: Record<string, LucideIcon> = {
-  Calendar,
-  Heart,
-  Gem,
-  Cake,
-  Baby,
-  Sparkles,
-  Briefcase,
-  GraduationCap,
-  MoonStar,
-  ScrollText,
-  Palette,
-};
 
 const STEPS = [
   [
@@ -117,8 +89,8 @@ export default function Home() {
               Pilih suasana acara Anda.
             </h2>
             <p className="mt-4 text-sm leading-relaxed text-charcoal/70">
-              Pilih undangan yang bisa dibaca, ditonton, atau dimainkan. Coba nama,
-              tanggal, dan foto Anda tanpa harus masuk.
+              Pilih undangan yang bisa dibaca, ditonton, atau dimainkan. Coba
+              nama, tanggal, dan foto Anda tanpa harus masuk.
             </p>
             <Link
               to="/templates"

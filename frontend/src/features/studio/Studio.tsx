@@ -1,14 +1,12 @@
 import { familyFor } from "./manifest";
 import { useState } from "react";
-import { useQueryClient } from "@tanstack/react-query";
+import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { CATEGORIES, PACKAGES } from "@/config/site";
-import { db, persist } from "@/services/mock/store";
-import { read, write } from "@/features/shop/rules";
+import { studioService } from "@/services/studio";
 import { demoContentFor } from "@/features/invitation-runtime/demo";
 import InvitationRenderer from "@/features/invitation-runtime/InvitationRenderer";
 import {
   artwork,
-  starter,
   upload,
   validate,
   variation,
@@ -19,22 +17,38 @@ const field = "block w-full rounded border bg-background p-2 mt-1";
 const button = "rounded border px-3 py-2 hover:bg-muted";
 export default function Studio() {
   const qc = useQueryClient();
-  const [m, set] = useState<Manifest>(() => read("studio-draft", starter));
+  const [m, set] = useState<Manifest>(studioService.draft);
   const [width, resize] = useState(360);
   const [message, say] = useState("");
   const [review, preview] = useState<Manifest>();
   const [family, select] = useState("");
-  const versions = db.templates.filter((t) => t.id.startsWith("studio-"));
-  const assets = Object.keys(localStorage)
-    .filter((k) => k.startsWith("ryne:art:"))
-    .map((k) => k.slice(9));
+  const { data: versions = [] } = useQuery({
+    queryKey: ["studio", "versions"],
+    queryFn: studioService.versions,
+  });
+  const assets = studioService.assets();
   function change(patch: Partial<Manifest>) {
-    set({
+    const master = patch.master ?? m.master;
+    const family = familyFor(master);
+    const next: Manifest = {
       ...m,
       ...patch,
-      schema: 2,
-      family: familyFor(patch.master ?? m.master),
-    });
+      master,
+      family,
+      schema: family === "game" ? 3 : 2,
+    };
+    if (family === "game") {
+      const reset = patch.master !== undefined;
+      next.worldTitle =
+        patch.worldTitle ??
+        (!reset ? m.worldTitle : undefined) ??
+        (master === "infinity" ? "Taman Senja" : "Peta bintang");
+      next.start = patch.start ?? (!reset ? m.start : undefined) ?? "schedule";
+    } else {
+      delete next.worldTitle;
+      delete next.start;
+    }
+    set(next);
     preview(undefined);
     say("");
   }
@@ -49,29 +63,10 @@ export default function Studio() {
       );
     }
   }
-  function publish() {
+  async function publish() {
     if (!review) return;
-    const next = variation(review, db.meta.nextId++);
-    const line = family || next.id;
-    next.series = line;
-    next.manifest = review;
-    const previous = db.templates.filter(
-      (t) => t.series === line && t.status === "published",
-    );
-    previous.forEach((t) => {
-      t.status = "archived";
-    });
-    db.templates.unshift(next);
-    try {
-      persist(true);
-    } catch (error) {
-      db.templates.shift();
-      previous.forEach((t) => {
-        t.status = "published";
-      });
-      throw error;
-    }
-    select(line);
+    const next = await studioService.publish(review, family);
+    select(next.series!);
     preview(undefined);
     void qc.invalidateQueries();
     say("Versi " + next.version + " terbit di katalog demo.");
@@ -166,6 +161,42 @@ export default function Studio() {
               </select>
             </label>
           </div>
+          {familyFor(m.master) === "game" && (
+            <fieldset className="space-y-2 rounded-lg border p-3">
+              <legend className="px-1 font-medium">Permainan</legend>
+              <label className="block">
+                Nama dunia
+                <input
+                  className={field}
+                  maxLength={40}
+                  value={
+                    m.worldTitle ??
+                    (m.master === "infinity" ? "Taman Senja" : "Peta bintang")
+                  }
+                  onChange={(e) => change({ worldTitle: e.target.value })}
+                />
+              </label>
+              <label className="block">
+                Bagian awal
+                <select
+                  className={field}
+                  value={m.start ?? "schedule"}
+                  onChange={(e) =>
+                    change({ start: e.target.value as Manifest["start"] })
+                  }
+                >
+                  <option value="schedule">Jadwal dan lokasi</option>
+                  <option value="opening">Sambutan</option>
+                  <option value="gallery">Galeri</option>
+                  <option value="rsvp">Konfirmasi kehadiran</option>
+                </select>
+              </label>
+              <p className="text-xs">
+                Jika bagian ini kosong atau disembunyikan, tamu akan melihat
+                jadwal atau bagian aktif pertama.
+              </p>
+            </fieldset>
+          )}
           <label className="block">
             Aset sampul · JPG, PNG, WebP hingga 2 MB
             <input
@@ -203,7 +234,7 @@ export default function Studio() {
               className={button}
               onClick={() =>
                 perform(() => {
-                  write("studio-draft", validate(m));
+                  studioService.saveDraft(m);
                   say("Draf tersimpan.");
                 })
               }
@@ -285,7 +316,7 @@ export default function Studio() {
           sama dahulu di perangkat lain. HTML dan skrip tidak didukung.
         </p>
         <pre className="overflow-x-auto bg-muted p-3">
-          {JSON.stringify(starter, null, 2)}
+          {JSON.stringify(m, null, 2)}
         </pre>
         <a
           className="my-3 inline-block underline"
@@ -307,6 +338,7 @@ export default function Studio() {
               const f = e.target.files?.[0];
               if (f)
                 void perform(async () => {
+                  preview(undefined);
                   if (f.size > 4096) throw Error("Manifest maksimal 4 KB.");
                   const valid = validate(JSON.parse(await f.text()));
                   select("");
@@ -339,14 +371,8 @@ export default function Studio() {
             <button
               className={button}
               onClick={() =>
-                perform(() => {
-                  t.status = "archived";
-                  try {
-                    persist(true);
-                  } catch (error) {
-                    t.status = "published";
-                    throw error;
-                  }
+                perform(async () => {
+                  await studioService.archive(t.id);
                   void qc.invalidateQueries();
                   say("Desain disembunyikan.");
                 })

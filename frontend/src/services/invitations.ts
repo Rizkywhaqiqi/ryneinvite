@@ -1,3 +1,7 @@
+import {
+  applyDesign,
+  checkPersonalization,
+} from "@/features/invitations/design";
 import { missingDetails } from "@/features/invitations/readiness";
 import { baseFor } from "@/features/invitation-runtime/demo";
 import { record } from "@/features/sales/metrics";
@@ -23,6 +27,21 @@ function lifecycle(i: Invitation): Invitation {
     ? { ...i, status: "expired" }
     : i;
 }
+// Update the cache only after the complete snapshot fits in browser storage.
+function commitDraft(inv: Invitation): Promise<Invitation> {
+  const index = db.invitations.findIndex((i) => i.id === inv.id);
+  if (index < 0) throw new MockApiError(404, "Undangan tidak ditemukan.");
+  const previous = db.invitations[index];
+  db.invitations[index] = inv;
+  try {
+    persist(true);
+  } catch (error) {
+    db.invitations[index] = previous;
+    throw error;
+  }
+  return ok(structuredClone(inv));
+}
+
 export const invitationService = {
   listMine(ownerId: string, q: ListQuery = {}): Promise<Paginated<Invitation>> {
     return ok(
@@ -37,23 +56,7 @@ export const invitationService = {
   get(id: string): Promise<Invitation> {
     const inv = db.invitations.find((i) => i.id === id);
     if (!inv) throw new MockApiError(404, "Undangan tidak ditemukan.");
-    return ok(lifecycle(inv));
-  },
-
-  getPublicBySlug(slug: string): Promise<Invitation> {
-    const inv = db.invitations.find(
-      (i) => i.slug === slug && i.status === "published" && !expired(i),
-    );
-    if (!inv)
-      throw new MockApiError(
-        404,
-        "Undangan tidak ditemukan atau belum dipublikasikan.",
-      );
-    if (!sessionStorage.getItem("view:" + inv.id)) {
-      inv.views++;
-      sessionStorage.setItem("view:" + inv.id, "1");
-    }
-    return ok({ ...inv, content: inv.liveContent ?? inv.content });
+    return ok(structuredClone(lifecycle(inv)));
   },
 
   create(input: {
@@ -68,7 +71,7 @@ export const invitationService = {
     const tpl = db.templates.find((t) => t.id === input.templateId);
     if (!tpl || tpl.status !== "published")
       throw new MockApiError(422, "Template tidak valid.");
-    if (input.packageCode && !canUseTemplate(input.packageCode, tpl)) {
+    if (!canUseTemplate(effectivePackage(input.packageCode), tpl)) {
       throw new MockApiError(
         422,
         `Template ${tpl.name} memerlukan paket ${TIER_LABEL[tpl.tier]}.`,
@@ -76,8 +79,16 @@ export const invitationService = {
     }
     if (!tpl.categoryIds.includes(input.categoryId))
       throw new MockApiError(422, "Template tidak tersedia untuk acara ini.");
-    const content = input.content ?? baseFor(tpl, input.categoryId);
+    const content = input.content
+      ? structuredClone(input.content)
+      : baseFor(tpl, input.categoryId);
+    checkPersonalization(content, effectivePackage(input.packageCode));
+    const masterTheme = tpl.defaultContent.theme;
     content.theme.master = tpl.tier;
+    content.theme.asset = masterTheme?.asset;
+    content.theme.motion = masterTheme?.motion;
+    content.theme.worldTitle = masterTheme?.worldTitle;
+    content.theme.start = masterTheme?.start;
     let slug = slugify(input.title) || "undangan";
     if (db.invitations.some((i) => i.slug === slug))
       slug = `${slug}-${Math.random().toString(36).slice(2, 6)}`;
@@ -102,6 +113,8 @@ export const invitationService = {
       expiresAt: null,
       publicationHistory: [],
     };
+    if (content.gallery.length > limit(inv))
+      throw Error("Batas foto terlampaui.");
     db.invitations.push(inv);
     try {
       persist(true);
@@ -114,8 +127,12 @@ export const invitationService = {
   },
 
   // Autosave: debounced, dirty-checked by the editor before calling.
-  updateContent(id: string, content: InvitationContent): Promise<Invitation> {
-    const inv = db.invitations.find((i) => i.id === id);
+  saveDraft(
+    id: string,
+    input: { templateId: string; title: string; content: InvitationContent },
+  ): Promise<Invitation> {
+    const { content, templateId, title } = input;
+    const inv = structuredClone(db.invitations.find((i) => i.id === id));
     if (!inv) throw new MockApiError(404, "Undangan tidak ditemukan.");
     if (draftExpired(inv)) throw Error("Draf sudah berakhir.");
     if (
@@ -123,16 +140,32 @@ export const invitationService = {
       content.gallery.length > inv.content.gallery.length
     )
       throw Error("Batas foto terlampaui.");
-    if (inv.status === "published") {
+    if (templateId !== inv.templateId)
+      throw new MockApiError(409, "Desain sudah berubah. Muat ulang editor.");
+    inv.title = title.trim() || inv.title;
+    if (
+      inv.status === "published" &&
+      JSON.stringify(content) !== JSON.stringify(inv.content)
+    ) {
       inv.liveContent ??= structuredClone(inv.content);
       inv.revised = true;
     }
-    if(effectivePackage(inv.packageCode)==="essential" && content.music.url && content.music.url!==inv.content.music.url)
-      throw Error("Unggah lagu mulai paket Alive.");
-    inv.content = content;
+    checkPersonalization(
+      content,
+      effectivePackage(inv.packageCode),
+      inv.content,
+    );
+    if (
+      content.theme.master !== inv.content.theme.master ||
+      content.theme.asset !== inv.content.theme.asset ||
+      content.theme.worldTitle !== inv.content.theme.worldTitle ||
+      content.theme.start !== inv.content.theme.start ||
+      content.theme.motion !== inv.content.theme.motion
+    )
+      throw new MockApiError(409, "Desain sudah berubah. Muat ulang editor.");
+    inv.content = structuredClone(content);
     inv.updatedAt = new Date().toISOString();
-    persist(true);
-    return ok(inv);
+    return commitDraft(inv);
   },
 
   // Wizard re-entry / checkout "Ganti paket": free package + template change while UNPAID.
@@ -140,7 +173,7 @@ export const invitationService = {
     id: string,
     input: { packageCode?: TierCode; templateId?: string },
   ): Promise<Invitation> {
-    const inv = db.invitations.find((i) => i.id === id);
+    const inv = structuredClone(db.invitations.find((i) => i.id === id));
     if (!inv) throw new MockApiError(404, "Undangan tidak ditemukan.");
     if (
       inv.paid &&
@@ -159,6 +192,8 @@ export const invitationService = {
     if (!tpl || (tpl.id !== inv.templateId && tpl.status !== "published"))
       throw new MockApiError(422, "Template tidak tersedia.");
     const templateChanged = tpl.id !== inv.templateId;
+    if (templateChanged && !tpl.categoryIds.includes(inv.categoryId))
+      throw new MockApiError(422, "Template tidak tersedia untuk acara ini.");
     // Legacy rule: an existing invitation keeps its current template even if above its package.
     if (!canUseTemplate(pkg, tpl) && (templateChanged || input.packageCode)) {
       throw new MockApiError(
@@ -176,9 +211,13 @@ export const invitationService = {
       throw Error("Kurangi foto sebelum pindah paket.");
     if (input.packageCode && !inv.paid) {
       inv.packageCode = input.packageCode;
-      if(input.packageCode==="essential"){
-        inv.content.music={enabled:inv.content.music.enabled,url:"",title:""};
-        inv.content.theme={...inv.content.theme,blur:0,glare:0};
+      if (input.packageCode === "essential") {
+        inv.content.music = {
+          enabled: inv.content.music.enabled,
+          url: "",
+          title: "",
+        };
+        inv.content.theme = { ...inv.content.theme, blur: 0, glare: 0 };
       }
     }
     if (templateChanged && inv.status === "published") {
@@ -187,39 +226,21 @@ export const invitationService = {
     }
     if (templateChanged) {
       const old = db.templates.find((t) => t.id === inv.templateId);
-      if (
-        old &&
-        inv.content.cover.image === baseFor(old, inv.categoryId).cover.image
-      )
-        inv.content.cover = {
-          ...inv.content.cover,
-          image: baseFor(tpl, inv.categoryId).cover.image,
-        };
+      applyDesign(
+        inv.content,
+        old && baseFor(old, inv.categoryId).cover.image,
+        baseFor(tpl, inv.categoryId),
+      );
       inv.templateId = tpl.id;
       inv.templateName = tpl.name;
-      inv.content.theme = {
-        ...inv.content.theme,
-        ...tpl.defaultContent.theme,
-        master: tpl.tier,
-      };
     }
     inv.updatedAt = new Date().toISOString();
-    persist();
-    return ok(inv);
-  },
-
-  rename(id: string, title: string): Promise<Invitation> {
-    const inv = db.invitations.find((i) => i.id === id);
-    if (!inv) throw new MockApiError(404, "Undangan tidak ditemukan.");
-    inv.title = title;
-    inv.updatedAt = new Date().toISOString();
-    persist();
-    return ok(inv);
+    return commitDraft(inv);
   },
 
   // Publish requires verified payment (demo: paid flag) + valid package.
   publish(id: string): Promise<Invitation> {
-    const inv = db.invitations.find((i) => i.id === id);
+    const inv = structuredClone(db.invitations.find((i) => i.id === id));
     if (!inv) throw new MockApiError(404, "Undangan tidak ditemukan.");
     if (!inv.paid || !inv.packageCode) {
       throw new MockApiError(
@@ -248,22 +269,22 @@ export const invitationService = {
       at: inv.publishedAt,
       action: "Dipublikasikan",
     });
+    const result = commitDraft(inv);
     if (initial) record("published");
-    persist(true);
-    return ok(inv);
+    return result;
   },
 
   unpublish(id: string): Promise<Invitation> {
-    const inv = db.invitations.find((i) => i.id === id);
+    const inv = structuredClone(db.invitations.find((i) => i.id === id));
     if (!inv) throw new MockApiError(404, "Undangan tidak ditemukan.");
+    if (inv.publishedAt) inv.firstPublishedAt ??= inv.publishedAt;
     inv.status = "unpublished";
     inv.publishedAt = null;
     inv.publicationHistory.push({
       at: new Date().toISOString(),
       action: "Dibatalkan publikasi",
     });
-    persist();
-    return ok(inv);
+    return commitDraft(inv);
   },
 
   duplicate(id: string): Promise<Invitation> {
@@ -277,6 +298,7 @@ export const invitationService = {
       extras: [],
       terms: undefined,
       liveContent: undefined,
+      revised: false,
       basePaid: undefined,
       id: nextId("inv"),
       title: `${inv.title} (Salinan)`,

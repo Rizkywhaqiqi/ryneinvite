@@ -1,3 +1,4 @@
+import {visibleSections} from "@/features/invitation-runtime/sections";
 // Guest, RSVP, and guestbook services (customer moderation + public visitor endpoints).
 import type { Guest, GuestbookEntry, RsvpEntry } from "@/types";
 import { db, persist, nextId } from "./mock/store";
@@ -62,7 +63,7 @@ export const rsvpService = {
   submit(invitationId: string, input: { name: string; status: RsvpEntry["status"]; count: number; eventId: string | null; message: string; token?: string }): Promise<RsvpEntry> {
     const i=db.invitations.find(v=>v.id===invitationId)
     const cfg=(i?.liveContent??i?.content)?.rsvp
-    if(!i||i.status!=="published"||!cfg?.enabled||i.expiresAt&&Date.parse(i.expiresAt)<=Date.now()||cfg.deadline&&Date.parse(cfg.deadline+"T23:59:59+07:00")<Date.now())throw Error("RSVP ditutup.")
+    if(!i||i.status!=="published"||!cfg?.enabled||!visibleSections(i.liveContent??i.content).includes("rsvp")||i.expiresAt&&Date.parse(i.expiresAt)<=Date.now()||cfg.deadline&&Date.parse(cfg.deadline+"T23:59:59+07:00")<Date.now())throw Error("RSVP ditutup.")
     if(!input.name.trim()||!Number.isInteger(input.count)||input.count<0)throw Error("Periksa nama dan jumlah tamu.")
     const guest = input.token ? db.guests.find((g) => g.invitationId === invitationId && g.token === input.token) : undefined;
     const entry: RsvpEntry = {
@@ -85,7 +86,7 @@ export const rsvpService = {
 export const guestbookService = {
   listPublic(slug: string, page: number, pageSize = 6): Promise<{ items: GuestbookEntry[]; hasMore: boolean }> {
     const inv = db.invitations.find((i) => i.slug === slug);
-    if (!inv || inv.status!=="published"||inv.expiresAt&&Date.parse(inv.expiresAt)<=Date.now()||!(inv.liveContent??inv.content).guestbook.enabled) return ok({ items: [], hasMore: false });
+    if (!inv || inv.status!=="published"||inv.expiresAt&&Date.parse(inv.expiresAt)<=Date.now()||!visibleSections(inv.liveContent??inv.content).includes("guestbook")) return ok({ items: [], hasMore: false });
     const all = db.guestbook.filter((g) => g.invitationId === inv.id && g.status === "visible")
       .sort((a, b) => b.createdAt.localeCompare(a.createdAt));
     const items = all.slice(0, page * pageSize);
@@ -102,7 +103,7 @@ export const guestbookService = {
   submit(invitationId: string, input: { name: string; message: string }): Promise<GuestbookEntry> {
     if (!input.name.trim() || !input.message.trim()) throw new MockApiError(422, "Nama dan ucapan wajib diisi.");
     const i=db.invitations.find(x=>x.id===invitationId)
-    if(!i||i.status!=="published"||i.expiresAt&&Date.parse(i.expiresAt)<=Date.now()||!(i.liveContent??i.content).guestbook.enabled)throw Error("Buku tamu ditutup.")
+    if(!i||i.status!=="published"||i.expiresAt&&Date.parse(i.expiresAt)<=Date.now()||!visibleSections(i.liveContent??i.content).includes("guestbook"))throw Error("Buku tamu ditutup.")
     const entry: GuestbookEntry = {
       id: nextId("gb"), invitationId, name: input.name.trim(), message: input.message.trim(),
       status: "visible", createdAt: new Date().toISOString(),

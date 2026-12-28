@@ -1,5 +1,6 @@
 import { useSession } from "@/hooks/useSession";
-import {thumbnail} from "@/features/studio/manifest";
+import {adjustments} from "@/features/invitations/design";
+import {familyFor,thumbnail} from "@/features/studio/manifest";
 import { SongPicker } from "@/features/media/SongPicker";
 import { planFor,limit } from "@/features/shop/rules";
 import { useCallback, useEffect, useRef, useState } from "react";
@@ -7,7 +8,8 @@ import { Link, useNavigate, useParams } from "react-router-dom";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { toast } from "sonner";
 import { ArrowLeft, Undo2, Redo2, Eye, Send, Save, Check, Loader2, AlertCircle, Image, Type, Users, CalendarDays, Camera, Music, BookOpen, Shirt, CreditCard, Phone, MessageSquareQuote, Palette, ListOrdered, CheckSquare, BookMarked, Link2, Lock, LayoutTemplate, type LucideIcon } from "lucide-react";
-import { Button, buttonVariants } from "@/components/ui/button";
+import { Button } from "@/components/ui/button";
+import { buttonVariants } from "@/components/ui/buttonVariants";
 import { Input } from "@/components/ui/input";
 import { useInvitation } from "@/features/invitations/hooks";
 import { invitationService } from "@/services/invitations";
@@ -35,7 +37,7 @@ export default function Editor() {
   const session = useSession();
   if (inv.isError || (inv.data && inv.data.ownerId!==session?.userId)) return <div className="p-10"><ErrorState message="Undangan tidak ditemukan." /></div>;
   if (!inv.data) return <div className="flex h-svh items-center justify-center"><Loader2 className="h-5 w-5 animate-spin" /></div>;
-  return <EditorWorkspace key={inv.data.id} invId={inv.data.id} initial={inv.data.content} title={inv.data.title} slug={inv.data.slug} packageCode={inv.data.packageCode} paid={inv.data.paid} templateId={inv.data.templateId} categoryId={inv.data.categoryId} />;
+  return <EditorWorkspace key={[inv.data.id,inv.data.packageCode,inv.data.templateId].join("/")} invId={inv.data.id} initial={inv.data.content} title={inv.data.title} slug={inv.data.slug} packageCode={inv.data.packageCode} paid={inv.data.paid} templateId={inv.data.templateId} categoryId={inv.data.categoryId} />;
 }
 
 // Package-gated editor areas (production: backend enforces entitlements too).
@@ -56,8 +58,11 @@ function EditorWorkspace({ invId, initial, title: initialTitle, slug, packageCod
   const [mobileMode, setMobileMode] = useState<MobileMode>("content");
   const [title, setTitle] = useState(initialTitle);
   const [saveState, setSaveState] = useState<SaveState>("saved");
-  const lastSaved = useRef(JSON.stringify(initial));
-  const inflight = useRef(false);
+  const [initialSnapshot]=useState(()=>JSON.stringify([initialTitle,initial]));
+  const lastSaved=useRef(initialSnapshot);
+  const latestTitle=useRef(title);
+  latestTitle.current=title;
+  const inflight = useRef<Promise<boolean> | null>(null);
   const latest = useRef(content);
   latest.current = content;
   const pkgCode = effectivePackage(packageCode);
@@ -66,19 +71,14 @@ function EditorWorkspace({ invId, initial, title: initialTitle, slug, packageCod
   const [pkgDialog, setPkgDialog] = useState<{ target?: TierCode } | null>(null);
   const isLocked = (ent?: string) => !!ent && !plan.entitlements[ent];
   const tpls = useQuery({ queryKey:["templates","published"],queryFn:templateService.published });
-  const [currentTemplateId, setCurrentTemplateId] = useState(templateId);
+  const currentTemplateId=templateId;
   const changeTemplate = useMutation({
     mutationFn: async (t:Template)=>{
-      await save();
-      if(inflight.current||lastSaved.current!==JSON.stringify(latest.current))throw Error("Tunggu hingga perubahan tersimpan.");
+      if(!(await save()))throw Error("Tunggu hingga perubahan tersimpan.");
       return invitationService.updateDraftSetup(invId,{templateId:t.id});
     },
     onSuccess: (_inv, t) => {
-      setCurrentTemplateId(t.id);
-      if(_inv.content.cover.image!==latest.current.cover.image)onChange("cover.image",_inv.content.cover.image);
-      const theme = (t.defaultContent as Partial<InvitationContent>).theme;
-      if (theme) onChange("theme", { ...latest.current.theme, ...theme });
-      qc.invalidateQueries({ queryKey: ["invitation", invId] });
+      qc.setQueryData(["invitation",invId], _inv);
       qc.invalidateQueries({ queryKey: ["invitations"] });
       toast.success(`Template diganti ke ${t.name}`);
     },
@@ -86,36 +86,60 @@ function EditorWorkspace({ invId, initial, title: initialTitle, slug, packageCod
   });
 
   const save = useCallback(async (explicit = false) => {
-    const snapshot = JSON.stringify(latest.current);
-    if (snapshot === lastSaved.current) { if (explicit) toast.info("Tidak ada perubahan untuk disimpan"); setSaveState("saved"); return; } // dirty check
-    if (inflight.current) return; // prevent overlapping saves
-    inflight.current = true;
-    setSaveState("saving");
-    try {
-      await invitationService.updateContent(invId, latest.current);
-      lastSaved.current = snapshot;
-      qc.invalidateQueries({ queryKey: ["invitation", invId] });
-      setSaveState(JSON.stringify(latest.current) === snapshot ? "saved" : "dirty");
-      if (explicit) toast.success("Draf tersimpan");
-    } catch {
-      setSaveState("error");
-    } finally {
-      inflight.current = false;
+    if(inflight.current && !(await inflight.current)) return false;
+    const draft=latest.current;
+    const name=latestTitle.current;
+    const snapshot=JSON.stringify([name,draft]);
+    if(snapshot===lastSaved.current){
+      if(explicit) toast.info("Tidak ada perubahan untuk disimpan");
+      setSaveState("saved");
+      return true;
     }
-  }, [invId, qc]);
+    if(inflight.current) return false;
+    setSaveState("saving");
+    const task=(async()=>{
+      try{
+        const saved=await invitationService.saveDraft(invId,{templateId,title:name,content:draft});
+        lastSaved.current=snapshot;
+        qc.setQueryData(["invitation",invId],saved);
+        void qc.invalidateQueries({queryKey:["invitations"]});
+        const upToDate=JSON.stringify([latestTitle.current,latest.current])===snapshot;
+        setSaveState(upToDate?"saved":"dirty");
+        if(explicit && upToDate) toast.success("Draf tersimpan");
+        return upToDate;
+      }catch(error){
+        setSaveState("error");
+        toast.error(error instanceof Error ? error.message : "Gagal menyimpan draf.");
+        return false;
+      }
+    })();
+    inflight.current=task;
+    try{return await task;} finally{inflight.current=null;}
+  }, [invId,qc,templateId]);
+
+  const leave = async (url:string) => {
+    if(await save()) nav(url);
+  };
+  const openPackages = async (target?:TierCode) => {
+    if(await save()) setPkgDialog({target});
+  };
 
   // Debounced autosave after meaningful changes — never per keystroke.
   useEffect(() => {
     if (saveState !== "dirty") return;
     const t = setTimeout(() => { void save(); }, AUTOSAVE_MS);
     return () => clearTimeout(t);
-  }, [content, saveState, save]);
+  }, [content, title, saveState, save]);
 
-  // Flush on tab hide / unload.
+  // Best effort on tab hide. Warn before discarding an unsaved draft.
   useEffect(() => {
     const onHide = () => { if (document.hidden) void save(); };
     document.addEventListener("visibilitychange", onHide);
-    return () => document.removeEventListener("visibilitychange", onHide);
+    const warn = (event:BeforeUnloadEvent) => {
+      if(JSON.stringify([latestTitle.current,latest.current])!==lastSaved.current){ event.preventDefault(); event.returnValue=true; }
+    };
+    window.addEventListener("beforeunload",warn);
+    return () => {document.removeEventListener("visibilitychange", onHide);window.removeEventListener("beforeunload",warn);};
   }, [save]);
 
   const lastEdit = useRef({ path: "", at: 0 });
@@ -126,17 +150,17 @@ function EditorWorkspace({ invId, initial, title: initialTitle, slug, packageCod
     lastEdit.current = { path, at: now };
     const prev = latest.current;
     if (!batch) { setPast((p) => [...p.slice(-49), prev]); setFuture([]); }
-    setContent(setPath(prev, path, value));
     latest.current = setPath(prev, path, value);
+    setContent(latest.current);
     setSaveState("dirty");
   }, []);
 
   const undo = () => { if (!past.length) return; lastEdit.current = { path: "", at: 0 }; setFuture((f) => [content, ...f]); setContent(past[past.length - 1]); setPast((p) => p.slice(0, -1)); setSaveState("dirty"); };
   const redo = () => { if (!future.length) return; setPast((p) => [...p, content]); setContent(future[0]); setFuture((f) => f.slice(1)); setSaveState("dirty"); };
 
-  const rename = useMutation({ mutationFn: () => invitationService.rename(invId, title.trim() || initialTitle), onSuccess: () => qc.invalidateQueries({ queryKey: ["invitations"] }) });
 
-  const goPublish = async () => { await save(); if(inflight.current||JSON.stringify(latest.current)!==lastSaved.current){toast.error("Tunggu hingga draf berhasil disimpan.");return} nav(paid ? `/app/invitations/${invId}/publish` : `/checkout?invitation=${invId}`); };
+
+  const goPublish = () => leave(paid ? `/app/invitations/${invId}/publish` : `/checkout?invitation=${invId}`);
 
   const section = EDITOR_SCHEMA.find((s) => s.id === active);
   const sharing = active === "sharing";
@@ -183,11 +207,11 @@ function EditorWorkspace({ invId, initial, title: initialTitle, slug, packageCod
         <div className="border border-border bg-muted/60 p-3 text-xs" data-testid="editor-locked-notice">
           <p className="flex items-center gap-1.5 font-medium"><Lock className="h-3.5 w-3.5" />Tersedia mulai paket {TIER_LABEL[minTierFor(SECTION_ENTITLEMENT[active])]}</p>
           <p className="mt-1 text-muted-foreground">Paket {plan.name} belum mencakup bagian ini. Isian dapat dilihat namun tidak dapat diubah.</p>
-          <Button size="xs" className="mt-2" onClick={() => setPkgDialog({ target: minTierFor(SECTION_ENTITLEMENT[active]) })} data-testid="editor-locked-upgrade">{paid ? "Naik paket" : "Ganti paket"}</Button>
+          <Button size="xs" className="mt-2" onClick={() => void openPackages(minTierFor(SECTION_ENTITLEMENT[active]))} data-testid="editor-locked-upgrade">{paid ? "Naik paket" : "Ganti paket"}</Button>
         </div>
       )}
       {active === "gallery" && (
-        <p className="text-xs text-muted-foreground" data-testid="editor-photo-limit">Batas galeri paket {plan.name}: <strong className="text-foreground">{photoLimit} foto</strong>{pkgCode !== "infinity" && <> · <button type="button" className="text-olive underline underline-offset-2" onClick={() => setPkgDialog({})} data-testid="editor-photo-limit-upgrade">tambah batas</button></>}</p>
+        <p className="text-xs text-muted-foreground" data-testid="editor-photo-limit">Batas galeri paket {plan.name}: <strong className="text-foreground">{photoLimit} foto</strong>{pkgCode !== "infinity" && <> · <button type="button" className="text-olive underline underline-offset-2" onClick={() => void openPackages()} data-testid="editor-photo-limit-upgrade">tambah batas</button></>}</p>
       )}
       {section?.notice && <p className="border-l-2 border-warning bg-warning/10 px-3 py-2 text-xs text-warning" data-testid="editor-section-notice">{section.notice}</p>}
       {sharing ? (
@@ -199,7 +223,7 @@ function EditorWorkspace({ invId, initial, title: initialTitle, slug, packageCod
         </div>
       ) : templatePanel ? (
         <div className="space-y-4" data-testid="editor-template-panel">
-          <p className="text-xs text-muted-foreground">Template untuk jenis acara ini. Isi undangan tetap — hanya tampilan yang berganti.</p>
+          <p className="text-xs text-muted-foreground">Nama, jadwal, foto pribadi, dan kuota paket tetap sama saat desain berganti. Warna dan jenis huruf mengikuti desain baru.</p>
           {tpls.isLoading && <Loader2 className="h-4 w-4 animate-spin" />}
           <div className="grid grid-cols-2 gap-3">
             {[...forCategory].sort((a, b) => Number(!canUseTemplate(pkgCode, a)) - Number(!canUseTemplate(pkgCode, b))).map((t) => {
@@ -207,13 +231,14 @@ function EditorWorkspace({ invId, initial, title: initialTitle, slug, packageCod
               const locked = !current && !canUseTemplate(pkgCode, t);
               return (
                 <div key={t.id} data-testid={`editor-template-${t.slug}`} className={cn("border p-1.5", current ? "border-olive" : "border-border")}>
-                  <button type="button" disabled={current || changeTemplate.isPending} onClick={() => (locked ? setPkgDialog({ target: t.tier }) : changeTemplate.mutate(t))}
+                  <button type="button" disabled={current || changeTemplate.isPending} onClick={() => (locked ? void openPackages(t.tier) : changeTemplate.mutate(t))}
                     data-testid={locked ? `editor-template-locked-${t.slug}` : `editor-template-pick-${t.slug}`} className="block w-full text-left disabled:cursor-default">
                     <div className="relative">
                       <img src={thumbnail(t,240,categoryId)} alt="" className={cn("aspect-[4/3] w-full object-cover", locked && "brightness-[0.82] saturate-[0.7]")} loading="lazy" />
                       <span className="absolute top-1 left-1"><TierBadge tier={t.tier} locked={locked} /></span>
                     </div>
                     <p className="mt-1.5 truncate text-xs font-medium">{t.name}</p>
+                    <p className="text-xs">{familyFor(t.tier)==="game" ? (t.tier==="infinity"?"Jelajah taman":"Peta bintang"):"Undangan gulir"}</p>
                     <p className="text-[0.65rem] text-muted-foreground">{current ? "Dipakai sekarang" : locked ? `Naik ke ${TIER_LABEL[t.tier]}` : "Gunakan"}</p>
                   </button>
                   <Link className="text-xs underline" target="_blank" rel="noopener" to={"/preview/"+t.slug}>Pratinjau</Link>
@@ -225,7 +250,10 @@ function EditorWorkspace({ invId, initial, title: initialTitle, slug, packageCod
       ) : (
         <fieldset disabled={sectionLocked} className={cn("space-y-5", sectionLocked && "pointer-events-none opacity-50")} data-testid="editor-fields">
           {section?.id==="cover" && <>
-            {([["titleScale","Ukuran judul",80,120,100],["zoom","Perbesar foto",100,200,100],["focus","Posisi vertikal foto",0,100,50],["blur","Latar buram",0,16,0],["glare","Kilau cahaya",0,50,0]] as const).map(([key,label,min,max,fallback])=>{
+            {familyFor(content.theme.master??"essential")==="game" && <p className="rounded-lg bg-muted p-3 text-sm" data-testid="game-guide">
+              {content.theme.master==="infinity"?"Tamu bisa berjalan di taman atau mengetuk lokasi.":"Tamu bisa mengetuk bintang di peta."} Bagian yang aktif otomatis muncul di menu. Tamu juga bisa langsung membaca undangan tanpa bermain.
+            </p>}
+            {adjustments.map(([key,label,min,max,fallback])=>{
               if(pkgCode==="essential" && (key==="blur"||key==="glare"))return null;
               const value=content.theme[key]??fallback;
               return <label key={key} className="block text-sm">{label} · {value}{key==="blur"?" px":"%"}<input className="block w-full accent-olive" type="range" min={min} max={max} value={value} onChange={e=>onChange("theme."+key,e.target.valueAsNumber)}/></label>
@@ -240,7 +268,7 @@ function EditorWorkspace({ invId, initial, title: initialTitle, slug, packageCod
               <div key={f.path} className="space-y-2" data-testid={`editor-field-locked-${f.path.replace(/\./g, "-")}`}>
                 <fieldset disabled className="pointer-events-none opacity-50">{node}</fieldset>
                 <p className="flex items-center gap-1.5 text-xs text-muted-foreground"><Lock className="h-3 w-3" />Video tersedia mulai paket {TIER_LABEL[minTierFor(FIELD_ENTITLEMENT[f.path])]}.
-                  <button type="button" className="pointer-events-auto text-olive underline underline-offset-2" onClick={() => setPkgDialog({ target: minTierFor(FIELD_ENTITLEMENT[f.path]) })} data-testid="editor-video-upgrade">Buka</button></p>
+                  <button type="button" className="pointer-events-auto text-olive underline underline-offset-2" onClick={() => void openPackages(minTierFor(FIELD_ENTITLEMENT[f.path]))} data-testid="editor-video-upgrade">Buka</button></p>
               </div>
             ) : node;
           })}
@@ -257,14 +285,14 @@ function EditorWorkspace({ invId, initial, title: initialTitle, slug, packageCod
 
   return (
     <div className={cn(theme === "dark" && "dark")}>
-      <div className="flex h-svh flex-col bg-background text-foreground">
+      <div inert={changeTemplate.isPending} className="flex h-svh flex-col bg-background text-foreground">
         {/* Toolbar */}
         <header className="flex h-14 shrink-0 items-center gap-2 border-b border-border px-3 sm:px-4">
-          <Link to={`/app/invitations/${invId}`} className={buttonVariants({ variant: "ghost", size: "icon-sm" })} aria-label="Kembali" data-testid="editor-back"><ArrowLeft className="h-4 w-4" /></Link>
-          <div className="hidden lg:block"><Logo to="/app" /></div>
-          <Input value={title} onChange={(e) => setTitle(e.target.value)} onBlur={() => title !== initialTitle && rename.mutate()} aria-label="Nama undangan" className="h-8 max-w-[11rem] border-transparent bg-transparent font-medium shadow-none hover:border-border sm:max-w-xs" data-testid="editor-title-input" />
+          <button type="button" onClick={()=>void leave(`/app/invitations/${invId}`)} className={buttonVariants({ variant: "ghost", size: "icon-sm" })} aria-label="Kembali" data-testid="editor-back"><ArrowLeft className="h-4 w-4" /></button>
+          <div className="hidden lg:block" onClickCapture={e=>{if(!e.ctrlKey&&!e.metaKey&&!e.shiftKey){e.preventDefault();void leave("/app");}}}><Logo to="/app" /></div>
+          <Input value={title} onChange={(e) => {setTitle(e.target.value);setSaveState("dirty");}} onBlur={()=>{if(!title.trim())setTitle(initialTitle);}} aria-label="Nama undangan" className="h-8 max-w-[11rem] border-transparent bg-transparent font-medium shadow-none hover:border-border sm:max-w-xs" data-testid="editor-title-input" />
           {isDesktop && SaveIndicator}
-          <button type="button" onClick={() => setPkgDialog({})} className="hidden items-center gap-1.5 text-xs text-muted-foreground hover:text-foreground sm:flex" data-testid="editor-package-btn" title={paid ? "Naik paket" : "Ganti paket"}>
+          <button type="button" onClick={() => void openPackages()} className="hidden items-center gap-1.5 text-xs text-muted-foreground hover:text-foreground sm:flex" data-testid="editor-package-btn" title={paid ? "Naik paket" : "Ganti paket"}>
             {<TierBadge tier={pkgCode} testId="editor-package-tier" />}{pkgCode !== "infinity" && <span className="underline underline-offset-2">{paid ? "Naik paket" : "Ganti"}</span>}
           </button>
           <div className="ml-auto flex items-center gap-1">
@@ -272,8 +300,8 @@ function EditorWorkspace({ invId, initial, title: initialTitle, slug, packageCod
             <Button size="icon-sm" variant="ghost" onClick={redo} disabled={!future.length} aria-label="Ulangi" data-testid="editor-redo"><Redo2 className="h-4 w-4" /></Button>
             {isDesktop && <div className="mx-1"><DeviceSwitcher value={device} onChange={setDevice} testPrefix="editor-device" /></div>}
             {isDesktop && <Button size="sm" variant="ghost" onClick={() => void save(true)} data-testid="editor-save-btn"><Save className="h-4 w-4" />Simpan</Button>}
-            <Link to={`/app/invitations/${invId}/preview`} onClick={() => void save()} className={cn(buttonVariants({ size: "sm", variant: "outline" }), "hidden sm:inline-flex")} data-testid="editor-preview-btn"><Eye className="h-4 w-4" />Pratinjau</Link>
-            <Button size="sm" onClick={() => void goPublish()} data-testid="editor-publish-btn"><Send className="h-4 w-4" /><span className="hidden sm:inline">{paid ? "Publikasikan" : "Bayar & publikasi"}</span></Button>
+            <button type="button" onClick={() => void leave(`/app/invitations/${invId}/preview`)} className={cn(buttonVariants({ size: "sm", variant: "outline" }), "hidden sm:inline-flex")} data-testid="editor-preview-btn"><Eye className="h-4 w-4" />Pratinjau</button>
+            <Button size="sm" onClick={() => void goPublish()} aria-label={paid?"Publikasikan":"Bayar & publikasi"} data-testid="editor-publish-btn"><Send className="h-4 w-4" /><span className="hidden sm:inline">{paid ? "Publikasikan" : "Bayar & publikasi"}</span></Button>
           </div>
         </header>
 

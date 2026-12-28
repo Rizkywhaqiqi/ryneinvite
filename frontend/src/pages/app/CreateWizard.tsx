@@ -23,7 +23,7 @@ import { formatIDR } from "@/lib/format";
 import { cn } from "@/lib/utils";
 import InvitationRenderer from "@/features/invitation-runtime/InvitationRenderer";
 import { DeviceFrame } from "@/pages/public/TemplatePages";
-import { CATEGORY_ICONS } from "@/pages/public/Home";
+import { CATEGORY_ICONS } from "@/config/categoryIcons";
 import { PackageCard, TierBadge } from "@/features/packages/components";
 import {
   TIER_LABEL,

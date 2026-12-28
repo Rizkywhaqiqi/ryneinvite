@@ -2,10 +2,27 @@
 
 Acuan aktif ada di [roadmap](../plan/plan.md) dan [panduan implementasi](../docs/template-system/README.md). Bagian lama di bawah disimpan sebagai referensi historis.
 
-- PackagePlan memakai essential, alive, story, beyond dan infinity. Harga peluncuran, reguler, akhir kampanye, kuota dan revisi disimpan bersama pesanan. Angka kuota menengah dan HPP masih simulasi. Tidak ada biaya layanan. Naik paket membayar selisih reguler.
+- PackagePlan memakai essential, alive, story, beyond dan infinity. Harga peluncuran, reguler, akhir kampanye, kuota dan revisi disimpan bersama pesanan. Kuota QR pembelian baru mengikuti urutan 0, 0, 100, 300 dan 600. HPP masih berupa simulasi. Tidak ada biaya layanan. Naik paket membayar selisih reguler.
 - Pembayaran membuka publikasi. firstPublishedAt menandai awal 180 hari dan expiresAt tidak berubah saat publikasi ulang, upgrade maupun pembelian kuota. Draft belum memiliki kebijakan retensi final.
-- Satu transaksi tambahan pada Alive ke atas memberi 100 QR seharga Rp15.000. Penerbitan menghabiskan satu kuota per token. RSVP, kunjungan dan jumlah anggota keluarga dipisahkan. Semua paket memperoleh arsip ringkas.
+- Satu transaksi tambahan pada Story ke atas memberi 100 QR seharga Rp15.000. Penerbitan menghabiskan satu kuota per token. RSVP, kunjungan dan jumlah anggota keluarga dipisahkan. Semua paket memperoleh arsip ringkas.
 - Versi demo v4 tidak memigrasikan data browser v3. QRIS, konfigurasi, publikasi, referral, check-in dan penjualan adalah simulasi. Belum ada endpoint produksi.
+
+## Batas data yang harus dipertahankan saat memasang API
+
+Rute berikut merupakan rancangan untuk mengganti penyimpanan browser. Server perlu memeriksa kepemilikan, status, versi dan hak paket pada setiap tindakan. Demo belum memberikan isolasi akun di tingkat server.
+
+| Operasi | Adapter demo | Kontrak produksi yang disarankan |
+| --- | --- | --- |
+| Baca undangan | publicInvitationService.getPublicBySlug | `GET /api/v1/public/invitations/:slug` mengembalikan id, slug, hideBrand dan content yang boleh ditampilkan. Kembalikan 404 jika belum terbit, dibatalkan atau kedaluwarsa. |
+| Kenali tamu | publicInvitationService.resolveGuest | `POST /api/v1/public/invitations/:id/guest` menerima token dan mengembalikan name serta seats, atau null. Wajib terikat ke undangan. Respons privat memakai `Cache-Control: private, no-store`. |
+| Simpan draf | invitationService.saveDraft | `PATCH /api/v1/invitations/:id` menerima templateId, title dan content dalam satu transaksi. Gunakan If-Match untuk revisi, tangani konflik 409. Draf tidak mengubah hasil terbit. |
+| Ganti desain | invitationService.updateDraftSetup | `PATCH /api/v1/invitations/:id/setup` memeriksa kategori dan paket. Izinkan penggantian desain yang tercakup setelah lunas. Perubahan paket berbayar melewati proses upgrade. |
+| Terbitkan | invitationService.publish | `POST /api/v1/invitations/:id/publish` memvalidasi pembayaran, data acara dan masa aktif, menyalin konten serta mengunci versi desain. Pertahankan firstPublishedAt dan expiresAt saat terbit ulang. |
+| Desain internal | studioService.versions, publish, archive | Batasi ke superadmin. Validasi manifest dan kepemilikan aset di server. Terbitkan revisi baru dan arsipkan versi sebelumnya dalam satu transaksi. |
+
+Halaman tamu menggunakan [PublicInvitationApi](src/services/publicInvitation.ts). Server harus menyusun sendiri data publik dengan daftar bidang yang diizinkan. Jangan kirim draf, metadata pemilik, data pembayaran, bagian tersembunyi, rekening tersembunyi atau data tamu lain. Jangan catat token pada log atau gabungkan hasil pencarian tamu dengan cache publik. Parameter to hanya mengatur teks sapaan. Satu tautan boleh dibuka berulang kali tanpa menerbitkan QR tambahan.
+
+Pisahkan penyimpanan aset master, media pelanggan dan data tamu. Gunakan ID media untuk produksi. Hanya demo yang memakai gambar lokal dan lagu IndexedDB. Sebelum menghapus adapter demo, uji dua akun, dua perangkat, konflik revisi dan pembatalan publikasi. Terapkan pembatasan spam serta kuota RSVP di server dan pencatatan check-in secara atomik.
 
 ## Kontrak demo pembelian
 

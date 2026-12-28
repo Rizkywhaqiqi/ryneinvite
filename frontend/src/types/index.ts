@@ -156,7 +156,7 @@ export interface InvitationContent {
   };
   contact: { enabled: boolean; phone: string; email: string };
   closing: { message: string };
-  theme: { titleScale?:number; zoom?:number; focus?:number; blur?:number; glare?:number; master?:Template["tier"]; motion?:"soft"|"full"; asset?:string; palette: string; fontHeading: string; fontBody: string; accent: string };
+  theme: { worldTitle?:string; start?:"opening"|"schedule"|"gallery"|"rsvp"; titleScale?:number; zoom?:number; focus?:number; blur?:number; glare?:number; master?:Template["tier"]; motion?:"soft"|"full"; asset?:string; palette: string; fontHeading: string; fontBody: string; accent: string };
   sectionsOrder: string[];
   hiddenSections: string[];
 }

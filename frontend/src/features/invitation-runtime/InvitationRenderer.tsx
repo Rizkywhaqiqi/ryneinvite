@@ -1,16 +1,21 @@
+import {fmtDate,zone} from "./time";
 import {useSong} from "../media/songs";
 // Isolated invitation runtime. Independent of the dashboard theme/layout and never imports
 // dashboard code. Sections are memoized individually so editing one field does not
 // re-render unrelated sections.
-import {artwork} from "@/features/studio/manifest";
+import SceneBoundary from "./SceneBoundary";
+import {guestContent,visibleSections,type Destination} from "./sections";
+import {artwork,familyFor} from "@/features/studio/manifest";
+import "@fontsource-variable/lora";
 import "./motion.css";
 import {lazy,Suspense,memo, useEffect, useMemo, useRef, useState } from "react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
-import { MapPin, Music, Pause, Copy, Check, Gift, Clock, CalendarDays, Navigation, Play, Phone, Mail } from "lucide-react";
+import { MapPin, Music, Pause, Copy, Check, Gift, Clock, CalendarDays, Navigation, Play, Phone, Mail } from "lucide-react-upstream";
 import type { EventSchedule, InvitationContent, RsvpEntry } from "@/types";
 import { guestbookService, rsvpService } from "@/services/guests";
 
 const GuestPass=lazy(()=>import("@/features/shop/GuestPass"));
+const Game=lazy(()=>import("./Game"));
 const Journey=lazy(()=>import("./Journey"));
 export type RuntimeMode = "preview" | "live";
 
@@ -21,6 +26,7 @@ interface Props {
   invitationId?: string;
   slug?: string;
   guestToken?: string;
+  seats?: number;
   compact?: boolean; // rendered inside a narrow device frame
   hideBrand?:boolean; skipCover?: boolean;
 }
@@ -36,9 +42,8 @@ function safeUrl(u: string): string | null {
   }
 }
 
-function fmtDate(d: string) {
-  if (!d) return "Tanggal belum diatur";
-  return new Date(`${d}T00:00:00`).toLocaleDateString("id-ID", { weekday: "long", day: "numeric", month: "long", year: "numeric" });
+function font(name:string){
+  return name==="Georgia"?"Georgia, serif":name==="DM Sans"?"'DM Sans Variable', sans-serif":name==="Lora"?"'Lora Variable', Georgia, serif":"'Playfair Display Variable', Georgia, serif";
 }
 
 async function copy(text: string) {
@@ -130,7 +135,7 @@ const Schedule = memo(function Schedule({ schedules }: { schedules: EventSchedul
           <div key={s.id} className="border p-6 text-center" style={{ borderColor: "color-mix(in srgb, var(--inv-accent) 40%, transparent)" }}>
             <p className="font-heading text-2xl">{s.title || "Acara"}</p>
             <p className="mt-3 flex items-center justify-center gap-2 text-sm"><CalendarDays className="h-4 w-4" /> {fmtDate(s.date)}</p>
-            <p className="mt-1 flex items-center justify-center gap-2 text-sm"><Clock className="h-4 w-4" /> {s.startTime}{s.endTime ? ` – ${s.endTime}` : ""} WIB</p>
+            <p className="mt-1 flex items-center justify-center gap-2 text-sm"><Clock className="h-4 w-4" /> {s.startTime}{s.endTime ? ` – ${s.endTime}` : ""} {zone(s.timezone).label}</p>
             {s.venueName && <p className="mt-4 font-medium">{s.venueName}</p>}
             {s.address && <p className="mt-1 text-sm opacity-75">{s.address}</p>}
             {(s.venueName || s.address) && <LazyMap s={s} />}
@@ -141,8 +146,8 @@ const Schedule = memo(function Schedule({ schedules }: { schedules: EventSchedul
   );
 });
 
-const Countdown = memo(function Countdown({ date, time }: { date: string; time: string }) {
-  const target = date ? new Date(`${date}T${time || "00:00"}:00+07:00`).getTime() : 0;
+const Countdown = memo(function Countdown({ date, time, timezone }: { date: string; time: string; timezone:string }) {
+  const target = date ? new Date(`${date}T${time || "00:00"}:00${zone(timezone).offset}`).getTime() : 0;
   const [now, setNow] = useState(() => Date.now());
   useEffect(() => {
     if (!target) return;
@@ -227,7 +232,7 @@ function RsvpForm({ content, mode, invitationId, guestName, guestToken }: { cont
   const [message, setMessage] = useState("");
   const [done, setDone] = useState(false);
   const [error, setError] = useState("");
-  const deadlinePassed = content.rsvp.deadline && new Date(`${content.rsvp.deadline}T23:59:59`) < new Date();
+  const deadlinePassed = content.rsvp.deadline && new Date(`${content.rsvp.deadline}T23:59:59+07:00`) < new Date();
   const m = useMutation({
     mutationFn: () => rsvpService.submit(invitationId!, { name, status, count: status === "attending" ? count : 0, eventId: content.rsvp.multiEvent ? eventId : null, message, token: guestToken }),
     onSuccess: () => setDone(true),
@@ -411,24 +416,28 @@ function MusicControl({ url, title }: { url: string; title: string }) {
   );
 }
 
-export default function InvitationRenderer({ content, guestName, mode, invitationId, slug, guestToken, compact = false, hideBrand=true,skipCover = false }: Props) {
+export default function InvitationRenderer({ content: source, guestName, mode, invitationId, slug, guestToken, seats, compact = false, hideBrand=true,skipCover = false }: Props) {
   const [opened, setOpened] = useState(skipCover);
-  const hidden = useMemo(() => new Set(content.hiddenSections), [content.hiddenSections]);
+  const [readDirectly,setReadDirectly]=useState(false);
+  const content=useMemo(()=>mode==="preview"?guestContent(source):source,[source,mode]);
+  const master=content.theme.master??"essential";
+  const game=familyFor(master)==="game";
+  const sections=visibleSections(content);
   const first = content.schedules[0];
   const art=content.cover.image || artwork(content.theme.asset);
   const t=content.theme;
   const photoStyle={scale:String((t.zoom??100)/100),objectPosition:"50% "+(t.focus??50)+"%",filter:"blur("+(t.blur??0)+"px)"};
   const titleStyle={fontSize:"clamp(1.6rem,"+(9*(t.titleScale??100)/100)+"vw,"+(3*(t.titleScale??100)/100)+"rem)",overflowWrap:"anywhere" as const};
   const palette = PALETTES[content.theme.palette] ?? PALETTES.sage;
-  const style = { "--inv-accent": content.theme.accent, background: "var(--inv-bg)", color: "var(--inv-fg)" } as React.CSSProperties;
+  const style = { "--font-heading":font(t.fontHeading), fontFamily:font(t.fontBody), "--inv-accent": content.theme.accent, background: "var(--inv-bg)", color: "var(--inv-fg)" } as React.CSSProperties;
 
-  const render = (key: string) => {
-    if (hidden.has(key)) return null;
+  const render = (key: Destination) => {
     switch (key) {
+      case "guestbook": return <Guestbook key={key} mode={mode} invitationId={invitationId} slug={slug} />;
       case "opening": return <Opening key={key} greeting={content.opening.greeting} quote={content.opening.quote} />;
       case "couple": return <Couple key={key} org={content.organizer} />;
       case "schedule": return content.schedules.length ? <Schedule key={key} schedules={content.schedules} /> : null;
-      case "countdown": return content.countdownEnabled && first ? <Countdown key={key} date={first.date} time={first.startTime} /> : null;
+      case "countdown": return content.countdownEnabled && first ? <Countdown key={key} date={first.date} time={first.startTime} timezone={first.timezone} /> : null;
       case "story": return content.story.enabled && content.story.items.length ? <Story key={key} items={content.story.items} /> : null;
       case "gallery": return content.gallery.length || content.videoUrl ? <Gallery key={key} images={content.gallery} videoUrl={content.videoUrl} /> : null;
       case "dresscode": return content.dressCode.enabled && content.dressCode.text ? (
@@ -455,7 +464,7 @@ export default function InvitationRenderer({ content, guestName, mode, invitatio
   };
 
   return (
-    <div data-master={content.theme.master??"essential"} data-motion={content.theme.motion} data-testid="invitation-runtime" className={`${palette} relative min-h-full break-words ${compact&&!opened?"h-full overflow-hidden":""}`} style={style}>
+    <div data-family={familyFor(master)} data-master={master} data-motion={content.theme.motion} data-testid="invitation-runtime" className={`${palette} relative min-h-full break-words ${compact&&!opened?"h-full overflow-hidden":""}`} style={style}>
       {!opened && (
         <div data-testid="inv-cover" className={`${compact ? "absolute" : "fixed"} inset-0 z-30 flex flex-col items-center overflow-y-auto bg-[#29463c] text-center text-white`}>
           {art && <img style={photoStyle} src={art} alt="" className="absolute inset-0 h-full w-full object-cover" fetchPriority="high" />}
@@ -475,7 +484,7 @@ export default function InvitationRenderer({ content, guestName, mode, invitatio
           </div>
         </div>
       )}
-      <header className="relative flex min-h-[70vh] flex-col items-center justify-center overflow-hidden px-6 py-20 text-center text-white">
+      <header inert={!opened} className={`relative flex flex-col items-center justify-center overflow-hidden px-6 text-center text-white ${game && opened?"min-h-44 py-8":"min-h-[70vh] py-20"}`}>
         {art && <img style={photoStyle} src={art} alt="" className="absolute inset-0 h-full w-full object-cover" />}
         <div className="pointer-events-none absolute inset-0" style={{opacity:(t.glare??0)/100,background:"linear-gradient(115deg,transparent 12%,white 34%,transparent 55%)"}}/>
         <div className="absolute inset-0 bg-black/55" />
@@ -486,11 +495,21 @@ export default function InvitationRenderer({ content, guestName, mode, invitatio
           <p className="mt-4 text-sm opacity-85">{content.cover.subtitle}</p>
         </div>
       </header>
-      {opened && ["story","beyond","infinity"].includes(content.theme.master??"") &&
-        <Suspense fallback={null}><Journey key={content.theme.master} content={content}/></Suspense>}
-      {opened&&mode==="live"&&guestToken&&invitationId&&<Suspense fallback={null}><GuestPass id={invitationId} token={guestToken}/></Suspense>}
-      {content.sectionsOrder.filter((k) => k !== "cover").map(render)}
-      {content.guestbook.enabled && !hidden.has("guestbook") && <Guestbook mode={mode} invitationId={invitationId} slug={slug} />}
+      {opened&&mode==="live"&&guestToken&&!!seats&&(
+        <SceneBoundary fallback={<p role="alert" className="p-4 text-center">QR belum bisa ditampilkan. Muat ulang atau hubungi penerima tamu.</p>}>
+          <Suspense fallback={<p role="status">Menyiapkan QR…</p>}><GuestPass seats={seats} token={guestToken}/></Suspense>
+        </SceneBoundary>
+      )}
+      {opened&&master==="story"&&<SceneBoundary fallback={null}><Suspense fallback={null}><Journey content={content}/></Suspense></SceneBoundary>}
+      <div inert={!opened} className="inv-body">
+      {game && !readDirectly ? opened && (
+        <SceneBoundary key={master} fallback={sections.map(render)}>
+          <Suspense fallback={<button type="button" className="mx-auto block p-5 underline" onClick={()=>setReadDirectly(true)}>Langsung baca undangan</button>}>
+            <Game content={content} sections={sections} renderSection={render}/>
+          </Suspense>
+        </SceneBoundary>
+      ):sections.map(render)}
+      </div>
       {!hideBrand&&<footer className="px-6 py-8 text-center text-[0.65rem] tracking-widest uppercase opacity-50">Dibuat dengan RyneInvite</footer>}
       {content.music.enabled && opened && <MusicControl url={content.music.url} title={content.music.title||"Taman Senja"} />}
     </div>

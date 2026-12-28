@@ -5,7 +5,8 @@ import { Link, Navigate, useNavigate, useParams, useSearchParams } from "react-r
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { toast } from "sonner";
 import { QrCode, RefreshCw, CheckCircle2, XCircle, Clock } from "lucide-react";
-import { Button, buttonVariants } from "@/components/ui/button";
+import { Button } from "@/components/ui/button";
+import { buttonVariants } from "@/components/ui/buttonVariants";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Logo, StatusBadge, SectionCard, ErrorState, DemoBanner, PageHeader, EmptyState } from "@/components/shared";

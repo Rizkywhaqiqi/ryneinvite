@@ -25,11 +25,11 @@
 }
 @media (prefers-reduced-motion: no-preference) {
   [data-master] h1,
-  [data-master] > section > div {
+  [data-master] > .inv-body > section > div {
     animation: ryne-enter 0.75s ease-out both;
   }
   @supports (animation-timeline: view()) {
-    [data-master] > section > div {
+    [data-master] > .inv-body > section > div {
       animation-timeline: view();
       animation-range: entry 0% entry 30%;
     }
@@ -69,4 +69,10 @@
       filter: drop-shadow(0 0 6px gold);
     }
   }
+}
+
+[data-master][data-motion="soft"] .travel,
+[data-master][data-motion="soft"] .travel *,
+[data-master][data-motion="soft"] [data-testid="keepsake-cube"] > div {
+  transition: none;
 }

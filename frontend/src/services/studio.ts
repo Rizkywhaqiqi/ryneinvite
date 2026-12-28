@@ -1,0 +1,70 @@
+import type { Template } from "@/types";
+import {
+  starter,
+  validate,
+  variation,
+  type Manifest,
+} from "@/features/studio/manifest";
+import { read, write } from "@/features/shop/rules";
+import { db, persist } from "./mock/store";
+
+function saveVersions(templates: Template[]) {
+  const previous = db.templates;
+  db.templates = templates;
+  try {
+    persist(true);
+  } catch (error) {
+    db.templates = previous;
+    throw error;
+  }
+}
+
+export const studioService = {
+  draft(): Manifest {
+    return read("studio-draft", starter);
+  },
+  saveDraft(m: Manifest) {
+    write("studio-draft", validate(m));
+  },
+  assets() {
+    return Object.keys(localStorage)
+      .filter((k) => /^ryne:art:[a-f0-9]{64}$/.test(k))
+      .map((k) => k.slice(9));
+  },
+  async versions(): Promise<Template[]> {
+    return structuredClone(
+      db.templates.filter((t) => t.id.startsWith("studio-") && t.manifest),
+    );
+  },
+  async publish(m: Manifest, series?: string) {
+    const version = db.meta.nextId;
+    const next = variation(m, version);
+    if (series && !db.templates.some((t) => t.series === series && t.manifest))
+      throw Error("Seri desain tidak ditemukan.");
+    next.series = series || next.id;
+    const templates = db.templates.map((t) =>
+      t.series === next.series && t.status === "published"
+        ? { ...t, status: "archived" as const }
+        : t,
+    );
+    db.meta.nextId++;
+    try {
+      saveVersions([next, ...templates]);
+    } catch (error) {
+      db.meta.nextId = version;
+      throw error;
+    }
+    return structuredClone(next);
+  },
+  async archive(id: string) {
+    const current = db.templates.find(
+      (t) => t.id === id && t.manifest && t.status === "published",
+    );
+    if (!current) throw Error("Versi desain tidak tersedia.");
+    saveVersions(
+      db.templates.map((t) =>
+        t === current ? { ...t, status: "archived" } : t,
+      ),
+    );
+  },
+};

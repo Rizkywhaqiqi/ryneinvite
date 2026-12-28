@@ -113,7 +113,7 @@ export function Skeleton({ className }: { className?: string }) {
   return <div className={cn("animate-pulse rounded-sm bg-muted", className)} />;
 }
 
-export async function copyText(text: string, label = "Disalin") {
+async function copyText(text: string, label = "Disalin") {
   try {
     await navigator.clipboard.writeText(text);
     toast.success(label);
@@ -161,10 +161,6 @@ export function ShareButton({ url, text, testId }: { url: string; text: string; 
       <Share2 className="h-3.5 w-3.5" /> Bagikan
     </Button>
   );
-}
-
-export function whatsappUrl(text: string) {
-  return `https://wa.me/?text=${encodeURIComponent(text)}`;
 }
 
 export function SearchInput({ value, onChange, placeholder = "Cari...", testId }: { value: string; onChange: (v: string) => void; placeholder?: string; testId: string }) {

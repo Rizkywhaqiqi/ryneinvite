@@ -8,6 +8,14 @@ Status pengujian dan prasyarat rilis ada di [catatan integrasi](../backend/READM
 
 Status: rencana pengembangan, bukan klaim implementasi. Frontend React/TypeScript existing dipertahankan. Bagian roadmap baru ini mengungguli asumsi lama yang bertentangan pada lampiran historis di bawah.
 
+## Progres frontend sebelum integrasi backend
+
+- [x] Satu editor untuk lima paket, dua jenis tampilan, pengaturan permainan di Studio dan menu informasi langsung.
+- [x] Penyimpanan draf, pergantian desain, versi terbit, akses tamu dan kuota pesanan lama diuji di browser demo.
+- [x] Dokumentasi [kontrak layanan](../frontend/API_CONTRACT.md) dan [contoh manifest permainan](../docs/template-system/game.json).
+- [ ] Hubungkan sesi pemilik dan database, simpan draf berversi dan uji isolasi antar akun. Lanjutkan ke penyimpanan media serta publikasi yang bisa diakses lintas perangkat.
+- [ ] Verifikasi pembayaran, RSVP, penerbitan QR dan pemindaian secara atomik di server. Uji beban serta perangkat nyata sebelum peluncuran.
+
 ## Pricing & Profitability Engine — keputusan harga 28 Desember 2026
 
 Harga pada kedua tabel di bawah adalah target produk terbaru, menggantikan harga lama. Launching adalah harga promo awal; durasi dan kuota kampanye belum ditetapkan. Semua paket aktif 180 hari sejak publikasi pertama. Biaya layanan pelanggan Rp0; perusahaan menanggung biaya gateway. Tidak ada biaya tersembunyi.
@@ -67,8 +75,8 @@ Mulai dengan satu master representatif per tingkat sebagai target awal, tambah m
 
 ## Aturan bisnis terbaru
 - Lima paket dan harga pada tabel di atas menggantikan tiga paket lama. Masa aktif 180 hari sejak publikasi pertama, upgrade tidak reset masa aktif. Draft tidak mengonsumsi masa aktif.
-- Essential dan Alive tanpa QR. Story mulai 100 QR tamu; tambahan 100 QR Rp15.000 untuk paket yang mendukung QR. QR dihitung per pass unik, bukan per view atau scan. Kuota Story/Beyond/Infinity 250/500/1000 masih usulan.
-- Akses berulang dan berbagi undangan tanpa kuota komersial per view, dengan proteksi abuse; RSVP dan Ryne Memories semua paket. Galeri 6–20 foto, pembagian 6/8/12/16/20 masih usulan untuk paket menengah.
+- Essential dan Alive tanpa QR. Story mulai 100 QR tamu; tambahan 100 QR Rp15.000 untuk paket yang mendukung QR. QR dihitung per pass unik, bukan per view atau scan. Kuota Story, Beyond dan Infinity untuk pembelian baru adalah 100, 300 dan 600.
+- Akses berulang dan berbagi undangan tanpa kuota komersial per view, dengan proteksi abuse; RSVP dan Ryne Memories semua paket. Galeri 6–20 foto, pembagian saat ini 6/8/12/16/20 per paket.
 - Harga renewal, batas orang per pass, retensi draft, grace period, refund, kapasitas musik, referral dan detail migrasi paket lama belum final. Jangan hardcode keputusan terbuka sebagai kebijakan final.
 - Harga publik jelas, bahasa Indonesia sederhana, nama/tagline paket tetap Inggris. Tidak menjanjikan performa, HPP atau kapasitas yang belum diuji.
 

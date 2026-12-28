@@ -5,10 +5,10 @@ import { useQuery } from "@tanstack/react-query";
 import { ArrowRight, Sparkles } from "lucide-react";
 import { categoryService, templateService, packageService } from "@/services/catalog";
 import { PageIntro, PricingTable, FaqList, DraftNotice } from "@/components/public";
-import { buttonVariants } from "@/components/ui/button";
+import { buttonVariants } from "@/components/ui/buttonVariants";
 import { Input } from "@/components/ui/input";
 import { BRAND, FAQ_ITEMS } from "@/config/site";
-import { CATEGORY_ICONS } from "./Home";
+import { CATEGORY_ICONS } from "@/config/categoryIcons";
 import { cn } from "@/lib/utils";
 import { captureReferral } from "@/features/referral/attribution";
 

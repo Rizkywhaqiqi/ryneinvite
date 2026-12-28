@@ -14,7 +14,7 @@ import {
   Tablet,
 } from "lucide-react";
 import { templateService } from "@/services/catalog";
-import { buttonVariants } from "@/components/ui/button";
+import { buttonVariants } from "@/components/ui/buttonVariants";
 import { CATEGORIES } from "@/config/site";
 import { ErrorState, Skeleton } from "@/components/shared";
 import { cn } from "@/lib/utils";

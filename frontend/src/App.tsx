@@ -1,7 +1,8 @@
 import {useLayoutEffect} from "react";
 import {useLocation,useNavigationType} from "react-router-dom";
 import { lazy, Suspense, type ReactNode } from "react";
-import { Routes, Route, Link } from "react-router-dom";
+import { BrowserRouter, Routes, Route, Link } from "react-router-dom";
+import { Toaster } from "@/components/ui/sooner";
 import PublicLayout from "@/layouts/PublicLayout";
 import Home from "@/pages/public/Home";
 
@@ -30,7 +31,7 @@ const LoginPage = lazy(() => AU().then((m) => ({ default: m.LoginPage })));
 const VerifyEmail = lazy(() => AU().then((m) => ({ default: m.VerifyEmail })));
 const AuthCallback = lazy(() => AU().then((m) => ({ default: m.AuthCallback })));
 const Logout = lazy(() => AU().then((m) => ({ default: m.Logout })));
-const PublicInvitation = lazy(() => import("@/pages/PublicInvitation"));
+
 
 const L = () => import("@/layouts/AppLayouts");
 const CustomerLayout = lazy(() => L().then((m) => ({ default: m.CustomerLayout })));
@@ -85,12 +86,18 @@ function NotFound() {
   );
 }
 
-export default function App() {
+const PublicInvitation=lazy(()=>import("@/pages/PublicInvitation"));
+export default function App(){
+  return <BrowserRouter><SiteRoutes/></BrowserRouter>;
+}
+
+function SiteRoutes() {
   const {pathname,search}=useLocation();
   const action=useNavigationType();
   useLayoutEffect(()=>{if(action!=="POP")window.scrollTo(0,0)},[pathname,action]);
   return (
     <S>
+      <Toaster richColors />
       <Routes>
         <Route element={<PublicLayout />}>
           <Route path="/" element={<Home />} />
@@ -113,7 +120,8 @@ export default function App() {
         </Route>
         <Route path="/preview/:slug" element={<TemplatePreview key={pathname+search} />} />
         <Route path="/render/template/:slug" element={<RenderTemplate />} />
-        <Route path="/u/:slug" element={<PublicInvitation />} />
+
+        <Route path="/u/:slug" element={<PublicInvitation slug={pathname.split("/")[2]} search={search} />} />
         <Route path="/login" element={<LoginPage />} />
         <Route path="/register" element={<LoginPage mode="register" />} />
         <Route path="/verify-email" element={<VerifyEmail />} />
