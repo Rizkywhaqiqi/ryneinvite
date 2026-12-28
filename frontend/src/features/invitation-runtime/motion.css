@@ -33,16 +33,40 @@
       animation-timeline: view();
       animation-range: entry 0% entry 30%;
     }
-    [data-master="alive"]:not([data-motion="soft"]) > header {
+    [data-master]:not([data-master="essential"]):not([data-motion="soft"])
+      > header {
       view-timeline: --ryne-scroll;
     }
-    [data-master="alive"]:not([data-motion="soft"]) > header > img,
-    [data-master="alive"]:not([data-motion="soft"]) .journey-frame {
+    [data-master]:not([data-master="essential"]):not([data-motion="soft"])
+      > header
+      > img,
+    [data-master]:not([data-master="essential"]):not([data-motion="soft"])
+      .journey-frame {
       animation: ryne-depth linear both;
       animation-timeline: --ryne-scroll;
     }
-    [data-master="alive"] .journey-frame {
+    [data-master]:not([data-master="essential"]) .journey-frame {
       animation-name: ryne-frame !important;
+    }
+  }
+}
+@media (prefers-reduced-motion: no-preference) {
+  [data-master]:not([data-motion="soft"]) .travel {
+    transition:
+      transform 0.55s ease,
+      left 0.32s linear,
+      top 0.32s linear;
+  }
+  [data-master]:not([data-motion="soft"]) .scene-title {
+    animation: ryne-enter 0.6s both;
+  }
+  [data-master="beyond"]:not([data-motion="soft"])
+    button[aria-label^="Bintang"]:not(:disabled) {
+    animation: twinkle 2s ease-in-out infinite alternate;
+  }
+  @keyframes twinkle {
+    to {
+      filter: drop-shadow(0 0 6px gold);
     }
   }
 }

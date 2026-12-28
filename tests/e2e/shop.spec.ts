@@ -29,7 +29,9 @@ test("package, payment, upgrade and archive", async ({ page }) => {
   await page.getByText("Unduh Ryne Memories").click();
   expect((await download).suggestedFilename()).toContain(".zip");
   await page.getByText("Naik paket", { exact: true }).first().click();
-  await expect(page.getByRole("dialog").getByRole("button", { name: /Story/ })).toContainText("60.000");
+  await expect(
+    page.getByRole("dialog").getByRole("button", { name: /Story/ }),
+  ).toContainText("60.000");
 });
 test("manual check-in rejects repeats and archive opens", async ({ page }) => {
   await page.goto("/login");
@@ -59,7 +61,9 @@ test("admin changes reach catalog", async ({ page }) => {
   await page.getByTestId("admin-package-save").click();
   await expect(page.getByRole("dialog")).not.toBeVisible();
   await page.goto("/pricing");
-  await expect(page.getByTestId("pricing-price-alive")).toContainText("104.000");
+  await expect(page.getByTestId("pricing-price-alive")).toContainText(
+    "104.000",
+  );
 });
 test("paid invitation pays only for extra passes", async ({ page }) => {
   await page.goto("/login");
@@ -125,6 +129,10 @@ test("Studio rejects scripts, publishes two variants and restores a previous ver
   const studio = page
     .locator("details")
     .filter({ has: page.getByText("Template Studio", { exact: true }) });
+  await studio
+    .locator('input[accept=".json"]')
+    .setInputFiles("../docs/template-system/starter.json");
+  await expect(studio.getByLabel("Nama desain")).toHaveValue("Senja di taman");
   await studio.getByLabel("Nama desain").fill("<script>test</script>");
   await studio.getByText("Validasi & tinjau").click();
   await expect(studio.getByText("Terbitkan desain")).toBeDisabled();
@@ -179,7 +187,7 @@ test("Essential with coupon and referral cannot use scanner before or after paym
   }, id);
   expect(snapshot).toEqual([2205, null]);
   await page.goto("/app/invitations/" + id + "?scan=1");
-  await expect(page.getByText(/Naik ke Alive/)).toBeVisible();
+  await expect(page.getByText(/Naik ke Story/)).toBeVisible();
   await expect(page.getByText("Pindai QR tamu")).toHaveCount(0);
   await expect(page.getByText("Unduh Ryne Memories")).toBeVisible();
 });
@@ -207,7 +215,9 @@ test("Profit Guard rejects loss and ended launch returns regular prices", async 
   await page.getByTestId("admin-package-save").click();
   await expect(page.getByRole("dialog")).not.toBeVisible();
   await page.goto("/pricing");
-  await expect(page.getByTestId("pricing-price-alive")).toContainText("129.000");
+  await expect(page.getByTestId("pricing-price-alive")).toContainText(
+    "129.000",
+  );
 });
 
 test("a family uses one QR and two partial admissions", async ({ page }) => {
@@ -232,4 +242,73 @@ test("a family uses one QR and two partial admissions", async ({ page }) => {
   ).toBeDisabled();
   await expect(page.getByText(/99 tersisa/)).toBeVisible();
   await expect(page.getByText(/2 orang hadir/)).toBeVisible();
+});
+
+test("QR packages, invitation garden and bundled song", async ({ page }) => {
+  await page.goto("/pricing");
+  for (const [code, count] of Object.entries({
+    essential: 0,
+    alive: 0,
+    story: 100,
+    beyond: 300,
+    infinity: 600,
+  })) {
+    await expect(page.getByTestId("pricing-card-" + code)).toContainText(
+      count ? count + " QR" : "Tanpa QR",
+    );
+  }
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  await page.goto("/render/template/astara");
+  await page.getByTestId("inv-open-btn").click();
+  await expect(page.getByTestId("invitation-runtime")).toHaveAttribute(
+    "data-master",
+    "infinity",
+  );
+  const garden = page.getByTestId("garden");
+  await garden.getByText("Pendopo").click();
+  await expect(garden).toContainText("Resepsi");
+  await garden.getByText("Gerbang").click();
+  await expect(garden).toContainText("Pontianak");
+  await expect(page.locator("audio")).toHaveAttribute("src", "/taman.mp3");
+  await page.getByText("Lewati interaksi").click();
+  await expect(garden).toHaveCount(0);
+  await expect(page.getByTestId("inv-section-schedule").first()).toBeVisible();
+});
+
+test("Alive keeps local MP3 after reload and Essential draft only has default music", async ({
+  page,
+}) => {
+  await page.goto("/login");
+  await page.getByTestId("auth-demo-customer").click();
+  await page.getByTestId("total").waitFor();
+  const music = page.locator('[data-testid$="section-music"]:visible').first();
+  await page.goto("/app/invitations/inv-001/editor");
+  await music.click();
+  await page
+    .locator('input[accept="audio/mpeg"]:visible')
+    .first()
+    .setInputFiles("../frontend/public/taman.mp3");
+  await expect(
+    page.getByText("Lagu disimpan di browser ini.").first(),
+  ).toBeVisible();
+  await expect
+    .poll(() =>
+      page.evaluate(
+        () =>
+          JSON.parse(
+            localStorage.getItem("ryneinvite_demo_store_v4")!,
+          )?.invitations.find((i: { id: string }) => i.id === "inv-001").content
+            .music.url,
+      ),
+    )
+    .toMatch(/^song:/);
+  await page.reload();
+  await music.click();
+  await expect(page.locator("audio:visible").first()).toHaveAttribute(
+    "src",
+    /^blob:/,
+  );
+  await page.goto("/app/invitations/inv-002/editor");
+  await music.click();
+  await expect(page.locator('input[accept="audio/mpeg"]')).toHaveCount(0);
 });

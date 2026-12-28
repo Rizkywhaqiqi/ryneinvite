@@ -117,8 +117,8 @@ export default function Home() {
               Pilih suasana acara Anda.
             </h2>
             <p className="mt-4 text-sm leading-relaxed text-charcoal/70">
-              Lihat undangan seperti yang akan diterima tamu. Ubah nama,
-              tanggal, dan foto sebelum menyimpan draf.
+              Pilih undangan yang bisa dibaca, ditonton, atau dimainkan. Coba nama,
+              tanggal, dan foto Anda tanpa harus masuk.
             </p>
             <Link
               to="/templates"

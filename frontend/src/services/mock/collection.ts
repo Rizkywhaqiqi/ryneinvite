@@ -51,6 +51,7 @@ export const collection = [
     "#905160",
     "#FCD89F",
   ],
+  ["purnama","Pendopo Purnama","cat-wedding","story","Tradisional","royal","#774763","#FFDAA0"],
 ] as const;
 
 export function illustratedTemplates(): Template[] {

@@ -49,15 +49,18 @@ export function Pricing() {
       <div className="mx-auto max-w-7xl px-5 pb-12 sm:px-8"><p className="mb-6">Coba <Link className="underline" to="/templates">template</Link> sebelum bayar. Bagikan ke grup atau per tamu. Tautan bisa dibuka berulang kali tanpa mengurangi kuota QR.</p>{q.data && <PricingTable plans={q.data} templates={templates.data} />}</div>
       <div className="mx-auto max-w-7xl px-5 pb-20 sm:px-8">
         <h2 className="mb-6 font-heading text-2xl">Perbandingan paket</h2>
+        <p className="mb-6 max-w-2xl leading-relaxed">Semua paket bisa menerima konfirmasi kehadiran (RSVP). Untuk mencatat kedatangan dengan memindai QR, pilih Story atau lebih tinggi. Satu QR bisa untuk satu keluarga.</p>
+        <details className="mb-6 rounded-xl bg-[#edf1e7] p-4"><summary className="cursor-pointer font-medium">Suka desain sederhana tapi butuh lebih banyak QR?</summary><p className="mt-2">Pilih paket sesuai jumlah QR. Anda bebas memakai desain dari paket di bawahnya. Misalnya, pilih Beyond dan gunakan desain Alive. Kuota tetap mengikuti Beyond.</p></details>
         <div className="mb-6 grid gap-2 text-sm lg:hidden">
           <div className="grid grid-cols-[1.5fr_1fr_1fr] font-semibold"><span>Paket</span><span>Foto</span><span>QR tamu</span></div>
           {q.data?.map(plan=><div key={plan.id} className="grid grid-cols-[1.5fr_1fr_1fr] border-t py-3"><span>{plan.name.slice(5)}</span><span>{plan.photoLimit}</span><span>{plan.qrLimit||"Tanpa QR"}</span></div>)}
-          <p>Semua paket mencakup RSVP, buku tamu, peta, musik dan arsip Ryne Memories. Cerita, amplop digital, video dan QR check-in tersedia mulai Alive.</p>
+          <p>Semua paket mencakup RSVP, buku tamu, peta, musik dan arsip Ryne Memories. Mulai Alive, tambahkan cerita, amplop digital, video dan lagu sendiri. QR check-in tersedia mulai Story.</p>
         </div>
         <div className="hidden overflow-x-auto lg:block">
           <table className="w-full min-w-[810px] text-sm" data-testid="pricing-compare-table">
             <thead><tr className="border-b border-charcoal/15 text-left"><th className="py-3 font-medium">Fitur</th>{q.data?.map((p) => <th key={p.id} className="py-3 font-medium">{p.name}</th>)}</tr></thead>
             <tbody>
+              <tr className="border-b border-charcoal/10"><td className="py-3">Unggah lagu sendiri</td>{q.data?.map(p=><td key={p.id}>{p.code==="essential"?"—":"Ya"}</td>)}</tr>
               <tr className="border-b border-charcoal/10"><td className="py-3">QR tamu</td>{q.data?.map(p=><td key={p.id}>{p.qrLimit || "Tidak tersedia"}</td>)}</tr>
               <tr className="border-b border-charcoal/10"><td className="py-3">Masa aktif</td>{q.data?.map((p) => <td key={p.id}>180 hari</td>)}</tr>
               <tr className="border-b border-charcoal/10"><td className="py-3">Jumlah foto</td>{q.data?.map((p) => <td key={p.id}>{p.photoLimit} foto</td>)}</tr>
@@ -175,8 +178,8 @@ const HELP_TOPICS = [
   ]],
   ["Tamu dan RSVP",[
     ["Bisakah saya mengirim lewat WhatsApp?", "Setelah terbit, salin tautan umum dari Ringkasan untuk grup. Untuk nama personal, gunakan menu Tamu. Tautan demo hanya bekerja di browser asal."],
-    ["Apa bedanya RSVP dan QR check-in?",FAQ_ITEMS[1].a],
-    ["Apa yang terjadi jika QR habis?",FAQ_ITEMS[2].a],
+    ["Apa bedanya RSVP dan QR check-in?",FAQ_ITEMS.find(item=>item.q==="Apa bedanya RSVP dan QR check-in?")!.a],
+    ["Apa yang terjadi jika QR habis?",FAQ_ITEMS.find(item=>item.q==="Kalau kuota QR habis?")!.a],
   ]],
   ["Pembayaran",[
     ["Mengapa status QRIS masih tertunda?", "Buka pesanan lalu pilih Cek status pembayaran. Jangan membayar dua kali. Di mode demo, gunakan Simulasikan lunas tanpa mentransfer uang."],

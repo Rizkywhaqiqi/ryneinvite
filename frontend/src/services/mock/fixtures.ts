@@ -41,7 +41,7 @@ export function defaultContent(): InvitationContent {
     countdownEnabled: true,
     gallery: [],
     videoUrl: "",
-    music: { enabled: false, title: "", url: "" },
+    music: { enabled: true, title: "", url: "" },
     story: { enabled: false, items: [] },
     quote: { enabled: "" },
     dressCode: { enabled: false, text: "" },
@@ -70,7 +70,7 @@ const IMG = {
   biz: "https://images.unsplash.com/photo-1505373877841-8d25f7d46678?crop=entropy&cs=srgb&fm=jpg&q=80",
 };
 
-const AUDIO = "https://www.soundhelix.com/examples/mp3/SoundHelix-Song-1.mp3";
+const AUDIO = "";
 
 export interface StoreData {
   meta: { nextId: number };
@@ -310,6 +310,8 @@ export function buildSeed(): StoreData {
     const template=templates.find(t=>t.id===i.templateId);
     if(template)i.content.theme={...i.content.theme,master:template.tier};
     if(i.paid)i.terms=structuredClone(PACKAGES.find(p=>p.code===i.packageCode));
+    // Existing demo purchase predates the new QR policy.
+    if(i.id==="inv-001" && i.terms){i.terms.qrLimit=100;i.terms.entitlements.qr=true;}
   }
   const guests: Guest[] = guestNames.map(([name, group, st], i) => ({
     id: `gst-${String(i + 1).padStart(3, "0")}`, invitationId: "inv-001", name, group,

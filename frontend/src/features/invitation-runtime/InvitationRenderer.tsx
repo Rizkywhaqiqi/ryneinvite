@@ -1,3 +1,4 @@
+import {useSong} from "../media/songs";
 // Isolated invitation runtime. Independent of the dashboard theme/layout and never imports
 // dashboard code. Sections are memoized individually so editing one field does not
 // re-render unrelated sections.
@@ -392,7 +393,7 @@ const GiftSection = memo(function GiftSection({ gift }: { gift: InvitationConten
 function MusicControl({ url, title }: { url: string; title: string }) {
   const ref = useRef<HTMLAudioElement>(null);
   const [playing, setPlaying] = useState(false);
-  const src = safeUrl(url);
+  const src = useSong(url);
   if (!src) return null;
   return (
     <>
@@ -414,7 +415,10 @@ export default function InvitationRenderer({ content, guestName, mode, invitatio
   const [opened, setOpened] = useState(skipCover);
   const hidden = useMemo(() => new Set(content.hiddenSections), [content.hiddenSections]);
   const first = content.schedules[0];
-  const art=artwork(content.theme.asset);
+  const art=content.cover.image || artwork(content.theme.asset);
+  const t=content.theme;
+  const photoStyle={scale:String((t.zoom??100)/100),objectPosition:"50% "+(t.focus??50)+"%",filter:"blur("+(t.blur??0)+"px)"};
+  const titleStyle={fontSize:"clamp(1.6rem,"+(9*(t.titleScale??100)/100)+"vw,"+(3*(t.titleScale??100)/100)+"rem)",overflowWrap:"anywhere" as const};
   const palette = PALETTES[content.theme.palette] ?? PALETTES.sage;
   const style = { "--inv-accent": content.theme.accent, background: "var(--inv-bg)", color: "var(--inv-fg)" } as React.CSSProperties;
 
@@ -454,11 +458,12 @@ export default function InvitationRenderer({ content, guestName, mode, invitatio
     <div data-master={content.theme.master??"essential"} data-motion={content.theme.motion} data-testid="invitation-runtime" className={`${palette} relative min-h-full break-words ${compact&&!opened?"h-full overflow-hidden":""}`} style={style}>
       {!opened && (
         <div data-testid="inv-cover" className={`${compact ? "absolute" : "fixed"} inset-0 z-30 flex flex-col items-center overflow-y-auto bg-[#29463c] text-center text-white`}>
-          {(art||content.cover.image) && <img src={art||content.cover.image} alt="" className="absolute inset-0 h-full w-full object-cover" fetchPriority="high" />}
-          <div className="absolute inset-0 bg-gradient-to-b from-black/30 via-black/40 to-black/80" />
+          {art && <img style={photoStyle} src={art} alt="" className="absolute inset-0 h-full w-full object-cover" fetchPriority="high" />}
+          <div className="pointer-events-none absolute inset-0" style={{opacity:(t.glare??0)/100,background:"linear-gradient(115deg,transparent 12%,white 34%,transparent 55%)"}}/>
+        <div className="absolute inset-0 bg-gradient-to-b from-black/30 via-black/40 to-black/80" />
           <div className="relative mt-auto max-w-full px-5 py-10">
             <p className="text-xs tracking-[0.3em] uppercase opacity-80">Undangan</p>
-            <h1 className="mt-3 font-heading text-4xl leading-tight">{content.cover.title}</h1>
+            <h1 style={titleStyle} className="mt-3 font-heading text-4xl leading-tight">{content.cover.title}</h1>
             <p className="mt-3 text-sm opacity-85">{content.cover.subtitle}</p>
             <div className="mt-8 text-sm">
               <p className="opacity-75">{content.guestLabel}</p>
@@ -471,12 +476,13 @@ export default function InvitationRenderer({ content, guestName, mode, invitatio
         </div>
       )}
       <header className="relative flex min-h-[70vh] flex-col items-center justify-center overflow-hidden px-6 py-20 text-center text-white">
-        {(art||content.cover.image) && <img src={art||content.cover.image} alt="" className="absolute inset-0 h-full w-full object-cover" />}
+        {art && <img style={photoStyle} src={art} alt="" className="absolute inset-0 h-full w-full object-cover" />}
+        <div className="pointer-events-none absolute inset-0" style={{opacity:(t.glare??0)/100,background:"linear-gradient(115deg,transparent 12%,white 34%,transparent 55%)"}}/>
         <div className="absolute inset-0 bg-black/55" />
         {content.theme.master==="alive"&&<div className="journey-frame absolute inset-8 rounded-t-full border border-white/60" aria-hidden="true"/>}
         <div className="relative">
           <p className="text-xs tracking-[0.3em] uppercase opacity-80">The Celebration of</p>
-          <h1 data-testid="inv-title" className="mt-4 font-heading text-4xl leading-tight sm:text-5xl">{content.cover.title}</h1>
+          <h1 style={titleStyle} data-testid="inv-title" className="mt-4 font-heading text-4xl leading-tight sm:text-5xl">{content.cover.title}</h1>
           <p className="mt-4 text-sm opacity-85">{content.cover.subtitle}</p>
         </div>
       </header>
@@ -486,7 +492,7 @@ export default function InvitationRenderer({ content, guestName, mode, invitatio
       {content.sectionsOrder.filter((k) => k !== "cover").map(render)}
       {content.guestbook.enabled && !hidden.has("guestbook") && <Guestbook mode={mode} invitationId={invitationId} slug={slug} />}
       {!hideBrand&&<footer className="px-6 py-8 text-center text-[0.65rem] tracking-widest uppercase opacity-50">Dibuat dengan RyneInvite</footer>}
-      {content.music.enabled && opened && <MusicControl url={content.music.url} title={content.music.title} />}
+      {content.music.enabled && opened && <MusicControl url={content.music.url} title={content.music.title||"Taman Senja"} />}
     </div>
   );
 }

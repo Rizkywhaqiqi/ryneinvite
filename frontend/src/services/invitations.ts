@@ -127,6 +127,8 @@ export const invitationService = {
       inv.liveContent ??= structuredClone(inv.content);
       inv.revised = true;
     }
+    if(effectivePackage(inv.packageCode)==="essential" && content.music.url && content.music.url!==inv.content.music.url)
+      throw Error("Unggah lagu mulai paket Alive.");
     inv.content = content;
     inv.updatedAt = new Date().toISOString();
     persist(true);
@@ -174,6 +176,10 @@ export const invitationService = {
       throw Error("Kurangi foto sebelum pindah paket.");
     if (input.packageCode && !inv.paid) {
       inv.packageCode = input.packageCode;
+      if(input.packageCode==="essential"){
+        inv.content.music={enabled:inv.content.music.enabled,url:"",title:""};
+        inv.content.theme={...inv.content.theme,blur:0,glare:0};
+      }
     }
     if (templateChanged && inv.status === "published") {
       inv.liveContent ??= structuredClone(inv.content);

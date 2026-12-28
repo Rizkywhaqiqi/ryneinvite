@@ -1,4 +1,10 @@
 # RyneInvite — Roadmap produk dan produksi template
+## Aturan produk yang berlaku untuk pembelian baru
+
+Paket menentukan kuota dan membuka semua desain di bawahnya. Tampilan mengikuti desain pilihan. Hak transaksi lama tetap mengikuti pesanan. Essential, Alive dan Story memakai keluarga cinematic, termasuk semi-3D. Beyond dan Infinity menambahkan pilihan game dengan navigasi langsung ke informasi acara. Pengembangan 3D khusus ditunda. Semua paket memiliki musik bawaan. Unggah lagu sendiri, blur dan kilau tersedia mulai Alive.
+
+Status pengujian dan prasyarat rilis ada di [catatan integrasi](../backend/README.md).
+
 
 Status: rencana pengembangan, bukan klaim implementasi. Frontend React/TypeScript existing dipertahankan. Bagian roadmap baru ini mengungguli asumsi lama yang bertentangan pada lampiran historis di bawah.
 
@@ -30,7 +36,7 @@ Keputusan produk: satu platform, template adalah produk reusable; identitas, kon
 | Ryne Alive | Rp99.000 | Rp129.000 | Cinematic scroll, parallax multilayer, kamera virtual 2.5D |
 | Ryne Story | Rp149.000 | Rp189.000 | Ilustrasi, karakter, scene |
 | Ryne Beyond | Rp199.000 | Rp249.000 | Interaksi, semi-game, trigger/action/state |
-| Ryne Infinity | Rp249.000 | Rp299.000 | 3D, kamera, lighting, hotspot |
+| Ryne Infinity | Rp249.000 | Rp299.000 | Taman 2D dengan karakter dan lokasi interaktif |
 
 Mulai dengan satu master representatif per tingkat sebagai target awal, tambah master berdasarkan kebutuhan. Jumlah koleksi belum final. Lazy-load modul yang diperlukan; Essential tidak memuat engine 3D. Animasi/rendering di browser, skip/reduced motion dan fallback informasi acara. Pilihan library final berdasarkan audit dan benchmark, bukan kewajiban mengganti stack.
 
@@ -55,13 +61,13 @@ Mulai dengan satu master representatif per tingkat sebagai target awal, tambah m
 3. Backend, database, autentikasi, isolasi tenant, storage, otorisasi dan publikasi template nyata; Cloudflare Workers/R2 dan pilihan database/runtime dievaluasi.
 4. DOKU QRIS, webhook terverifikasi, idempotensi, checkout dan publikasi undangan.
 5. RSVP, link personal/kelompok, QR check-in atomik dan petugas terbatas.
-6. Lengkapi master motion, ilustrasi, semi-game, 3D dan koleksi berkualitas; iterasi paralel sesuai kapasitas.
+6. Lengkapi master motion, ilustrasi, semi-game, eksplorasi 2D dan koleksi berkualitas; iterasi paralel sesuai kapasitas.
 7. Ryne Memories, expiry/renewal dan retensi.
 8. Superadmin, biaya aktual, backup/restore, CI/CD, rollback, keamanan dan load testing sebelum launch. Keamanan dan monitoring dasar dimulai sejak fondasi, bukan ditunda.
 
 ## Aturan bisnis terbaru
 - Lima paket dan harga pada tabel di atas menggantikan tiga paket lama. Masa aktif 180 hari sejak publikasi pertama, upgrade tidak reset masa aktif. Draft tidak mengonsumsi masa aktif.
-- Essential tanpa QR; Alive mulai 100 QR tamu; tambahan 100 QR Rp15.000 untuk paket yang mendukung QR. QR dihitung per pass unik, bukan per view atau scan. Kuota Story/Beyond/Infinity 250/500/1000 masih usulan.
+- Essential dan Alive tanpa QR. Story mulai 100 QR tamu; tambahan 100 QR Rp15.000 untuk paket yang mendukung QR. QR dihitung per pass unik, bukan per view atau scan. Kuota Story/Beyond/Infinity 250/500/1000 masih usulan.
 - Akses berulang dan berbagi undangan tanpa kuota komersial per view, dengan proteksi abuse; RSVP dan Ryne Memories semua paket. Galeri 6–20 foto, pembagian 6/8/12/16/20 masih usulan untuk paket menengah.
 - Harga renewal, batas orang per pass, retensi draft, grace period, refund, kapasitas musik, referral dan detail migrasi paket lama belum final. Jangan hardcode keputusan terbuka sebagai kebijakan final.
 - Harga publik jelas, bahasa Indonesia sederhana, nama/tagline paket tetap Inggris. Tidak menjanjikan performa, HPP atau kapasitas yang belum diuji.
@@ -72,12 +78,12 @@ Mulai dengan satu master representatif per tingkat sebagai target awal, tambah m
 | Paket | Tagline | Launching | Harga reguler | Galeri | QR tamu |
 |---|---|---:|---:|---:|---:|
 | Ryne Essential | Simply beautiful. | Rp49.000 | Rp69.000 | 6 | Tidak tersedia |
-| Ryne Alive | Bring your moments to life. | Rp99.000 | Rp129.000 | 8* | 100 |
-| Ryne Story | Every moment tells a story. | Rp149.000 | Rp189.000 | 12* | 250* |
-| Ryne Beyond | More than an invitation. | Rp199.000 | Rp249.000 | 16* | 500* |
-| Ryne Infinity | An unforgettable experience. | Rp249.000 | Rp299.000 | 20 | 1000* |
+| Ryne Alive | Bring your moments to life. | Rp99.000 | Rp129.000 | 8 | Tidak tersedia |
+| Ryne Story | Every moment tells a story. | Rp149.000 | Rp189.000 | 12 | 100 |
+| Ryne Beyond | More than an invitation. | Rp199.000 | Rp249.000 | 16 | 300 |
+| Ryne Infinity | An unforgettable experience. | Rp249.000 | Rp299.000 | 20 | 600 |
 
-*Usulan belum final. Harga launching dan reguler terbaru, rentang galeri 6–20, Alive mulai 100 QR dan add-on Rp15.000/100 QR adalah keputusan produk. Satu platform, satu akun/editor/backend; kategori acara terpisah dari gaya visual dan tipe interaksi. Fokus awal pernikahan, khitanan, ulang tahun; kandidat berikutnya aqiqah, lamaran, anniversary, wisuda, perusahaan, keagamaan, umum. Tidak perlu sub-brand atau aplikasi native.
+Harga launching dan reguler terbaru, rentang galeri 6–20, Story mulai 100 QR dan add-on Rp15.000/100 QR adalah keputusan produk. Satu platform, satu akun/editor/backend; kategori acara terpisah dari gaya visual dan tipe interaksi. Fokus awal pernikahan, khitanan, ulang tahun; kandidat berikutnya aqiqah, lamaran, anniversary, wisuda, perusahaan, keagamaan, umum. Tidak perlu sub-brand atau aplikasi native.
 - Semua paket: 180 hari sejak publikasi pertama, RSVP, buku tamu, personalisasi nama, link personal/kelompok, akses berulang tanpa biaya per view, Ryne Memories. Batas teknis anti-abuse tetap berlaku. Tidak menjual penghapusan watermark atau biaya per share; usulan hapus add-on galeri dan penjualan satuan lama, migrasi perlu keputusan.
 - UI clean premium, interaktif, responsif, tanpa emoticon dekoratif; nama/tagline Inggris, penjelasan harga, tombol, FAQ, notifikasi bahasa Indonesia sederhana. Tampilkan harga reguler dan launching yang berlaku secara transparan; jangan tampilkan harga referral sebagai harga paket. Add-on QR tidak masuk tabel harga publik utama. Jelaskan perbedaan RSVP, kuota QR, jumlah orang hadir dan kunjungan.
 - Revenue: paket, upgrade, add-on QR, renewal. Kandidat lanjutan custom domain, kolaborasi, marketplace, layanan desain; bukan syarat MVP.
@@ -90,7 +96,7 @@ Mulai dengan satu master representatif per tingkat sebagai target awal, tambah m
 
 ### Guest management dan QR
 - Link publik, personal dan kelompok menggunakan renderer yang sama; personalisasi nama bukan kuota QR. Hindari data sensitif di URL/log; token acak aman untuk akses pass. Tidak membuat halaman/server per tamu. RSVP semua paket; proteksi spam, batas teknis dan pagination.
-- Daftar tamu CRUD, import/export Excel, RSVP dan statistik, moderasi. QR hanya Alive ke atas. Add-on 100 pass Rp15.000, kelipatan tanpa diskon volume saat ini; Essential upgrade dahulu. Aktif setelah pembayaran terverifikasi, tidak reset masa aktif, pass lama tetap valid.
+- Daftar tamu CRUD, import/export Excel, RSVP dan statistik, moderasi. QR hanya Story ke atas. Add-on 100 pass Rp15.000, kelipatan tanpa diskon volume saat ini; Essential dan Alive upgrade dahulu. Aktif setelah pembayaran terverifikasi, tidak reset masa aktif, pass lama tetap valid.
 - Satu pass unik untuk individu/pasangan/keluarga; pemilik menentukan kapasitas orang, batas maksimum belum final. Kuota berdasarkan pass diterbitkan, bukan jumlah scan/orang/view. Group RSVP dapat menerbitkan pass jika berhak dan kuota tersedia. Saat kuota habis undangan tetap dapat dibuka dan pass existing tetap berlaku.
 - Scanner browser HP/tablet, pencarian dan check-in manual, petugas dengan akses terbatas tanpa password owner, statistik kehadiran. Validasi atomik multi-device, cegah over-admission dan replay; dukung partial check-in keluarga sebagai rancangan yang perlu diuji. Owner mengelola koreksi/ekspor. Excel fallback jika internet buruk, bukan klaim offline sync.
 - Dashboard/FAQ menjelaskan kuota terpakai/tersisa, jumlah orang RSVP dan hadir aktual. Unduh/simpan pass sebagai usulan UX.
@@ -114,7 +120,7 @@ Mulai dengan satu master representatif per tingkat sebagai target awal, tambah m
 ### Dokumentasi dan release gates
 - Konsolidasikan PRODUCT_SPEC, BUSINESS_RULES, ARCHITECTURE, CUSTOMER_FLOW, SECURITY, COST_MODEL, DEVELOPMENT_ROADMAP, ACCEPTANCE_CRITERIA, DECISION_LOG; gunakan struktur docs/template-system di atas, update README, memory/SPEC.md, API_CONTRACT dan IMPLEMENTATION_STATUS saat implementasi agar tidak bertentangan. Dokumen roadmap ini menjadi acuan sementara, bukan klaim file tersebut sudah dibuat.
 - Gap audit kode existing, test typecheck/lint/build/E2E desktop/mobile, unit/contract/integration tests, payment sandbox, concurrency, security, performance budget, restore drill, staging, CI/CD dan rollback sebelum production. Pertahankan desain existing yang baik; tidak redesign total atau rewrite tanpa alasan.
-- Keputusan terbuka: kuota QR/galeri menengah, renewal, batas orang/pass, draft/paid-unpublished/grace retention, musik/storage, refund, referral, migrasi paket lama, pilihan runtime/database/auth, tarif DOKU/Cloudflare aktual, budget performa 2D/3D dan jumlah master/koleksi awal. Jangan menganggap usulan sebagai persetujuan.
+- Keputusan terbuka: renewal, batas orang/pass, draft/paid-unpublished/grace retention, musik/storage, refund, referral, migrasi paket lama, pilihan runtime/database/auth, tarif DOKU/Cloudflare aktual, budget performa 2D/3D dan jumlah master/koleksi awal. Jangan menganggap usulan sebagai persetujuan.
 
 
 ---

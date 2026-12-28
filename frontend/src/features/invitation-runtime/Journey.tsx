@@ -1,3 +1,4 @@
+import Garden from "./Garden";
 import { lazy, Suspense, useState } from "react";
 import type { InvitationContent } from "@/types";
 const Keepsake = lazy(() => import("./Keepsake"));
@@ -11,8 +12,14 @@ export default function Journey({ content }: { content: InvitationContent }) {
     return null;
   const scenes = [
     content.cover.title,
-    content.schedules[0]?.title,
-    content.schedules[0]?.venueName,
+    !content.sectionsOrder.includes("schedule") ||
+    content.hiddenSections.includes("schedule")
+      ? ""
+      : content.schedules[0]?.title,
+    !content.sectionsOrder.includes("schedule") ||
+    content.hiddenSections.includes("schedule")
+      ? ""
+      : content.schedules[0]?.venueName,
   ].filter(Boolean);
   return (
     <section
@@ -21,6 +28,7 @@ export default function Journey({ content }: { content: InvitationContent }) {
     >
       {master === "infinity" ? (
         <Suspense fallback={<p>{content.cover.title}</p>}>
+          <Garden content={content} />
           <Keepsake content={content} />
         </Suspense>
       ) : (
@@ -55,7 +63,19 @@ export default function Journey({ content }: { content: InvitationContent }) {
               </div>
             </div>
           ) : (
-            <svg className="w-full" viewBox="0 0 400 230" aria-hidden="true">
+            <svg
+              style={{
+                transform:
+                  "translateX(" +
+                  (step - 1) * 3 +
+                  "%) scale(" +
+                  (1 + step * 0.035) +
+                  ")",
+              }}
+              className="travel w-full"
+              viewBox="0 0 400 230"
+              aria-hidden="true"
+            >
               <rect
                 x="30"
                 width="340"
@@ -105,12 +125,16 @@ export default function Journey({ content }: { content: InvitationContent }) {
           )}
           {master === "story" ? (
             <>
-              <p className="mt-6 font-heading text-2xl" aria-live="polite">
+              <p
+                key={step}
+                className="scene-title mt-6 font-heading text-2xl"
+                aria-live="polite"
+              >
                 {scenes[step]}
               </p>
               <button
                 className="p-3 underline"
-                onClick={() => next((step + 1) % scenes.length)}
+                onClick={() => next((step + 1) % Math.max(1, scenes.length))}
               >
                 Adegan berikutnya · {step + 1}/{scenes.length}
               </button>
@@ -131,7 +155,10 @@ export default function Journey({ content }: { content: InvitationContent }) {
               ))}
               <p className="mt-6 font-heading text-xl" aria-live="polite">
                 {found.length === 3
-                  ? content.opening.greeting || "Sampai jumpa di acara kami!"
+                  ? (content.hiddenSections.includes("opening")
+                      ? ""
+                      : content.opening.greeting) ||
+                    "Sampai jumpa di acara kami!"
                   : "Temukan tiga bintang · " + found.length + "/3"}
               </p>
               {found.length === 3 && (

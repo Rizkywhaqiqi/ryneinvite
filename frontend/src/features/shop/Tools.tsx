@@ -41,7 +41,7 @@ export function Tools({ i }: { i: Invitation }) {
         )}
       </p>
       <p>
-        Galeri {i.content.gallery.length} / {limit(i)} foto · Penyimpanan demo
+        {i.terms?.name ?? "Draf"} · Galeri {i.content.gallery.length} / {limit(i)} foto · Penyimpanan demo
         terbatas di browser
       </p>
       <progress
@@ -68,7 +68,7 @@ export function Tools({ i }: { i: Invitation }) {
             </>
           ) : (
             !included(i, "qr") && (
-              <p>Naik ke Alive untuk menggunakan QR check-in.</p>
+              <p>Naik ke Story untuk mencatat kedatangan dengan QR check-in. Tamu tetap bisa mengisi RSVP.</p>
             )
           )}
           {canAdd(i) && (

@@ -146,7 +146,7 @@ export const adminService = {
     const {launchPrice, regularPrice, commission, voucherCap, hpp, qrLimit, photoLimit}=next;
     if([launchPrice,regularPrice,photoLimit,qrLimit,commission,voucherCap,hpp].some(n=>!Number.isSafeInteger(n)||n<0) ||
        launchPrice<1 || regularPrice<launchPrice || photoLimit<6 || photoLimit>20 ||
-       (code==="essential" ? qrLimit!==0 : qrLimit<100) || voucherCap>10 ||
+       ((code==="essential" || code==="alive") ? qrLimit!==0 : qrLimit<100) || voucherCap>10 ||
        packages.some(x=>x.code!==code && ((x.regularPrice-regularPrice)*(x.order-next.order)<=0 || (x.launchPrice-launchPrice)*(x.order-next.order)<=0 ||
          (x.price-next.price)*(x.order-next.order)<=0)))
       throw Error("Periksa urutan harga, batas foto, QR dan voucher maksimal 10%.");

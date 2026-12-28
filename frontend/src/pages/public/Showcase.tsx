@@ -52,9 +52,9 @@ export default function Showcase({
             data-testid="hero-title"
             className="mt-5 max-w-xl font-heading text-[clamp(2.6rem,5.3vw,4.7rem)] leading-[1.07] tracking-tight"
           >
-            Kabar bahagia,
+            Hari bahagia Anda,
             <br />
-            <em className="text-olive">cara Anda.</em>
+            <em className="text-olive">dengan cara berbeda.</em>
           </h1>
           <p className="mt-5 max-w-md leading-relaxed text-charcoal/75 sm:text-lg">
             Coba desain dengan nama dan foto Anda. Bagikan lewat WhatsApp, lalu

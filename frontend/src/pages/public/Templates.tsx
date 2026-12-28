@@ -90,7 +90,7 @@ export default function Templates() {
         lead={
           slug
             ? cat.data?.description
-            : "Coba nama, tanggal, dan foto di pratinjau tanpa login. Harga yang tampil adalah harga paket minimum untuk desain tersebut."
+            : "Coba nama, tanggal, dan foto di pratinjau tanpa login. Harga menunjukkan paket termurah yang bisa memakai desain ini. Paket lebih tinggi juga bisa memakainya."
         }
       />
       <div className="mx-auto max-w-7xl px-5 pb-20 sm:px-8">

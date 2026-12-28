@@ -1,0 +1,16 @@
+{
+  "name": "ryneinvite-sandbox",
+  "version": "1.0.0",
+  "description": "",
+  "main": "worker.mjs",
+  "scripts": {
+    "test": "node --test"
+  },
+  "keywords": [],
+  "author": "",
+  "type": "module",
+  "dependencies": {
+    "jose": "^6.3.1"
+  },
+  "private": true
+}

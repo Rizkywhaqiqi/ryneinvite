@@ -51,7 +51,7 @@ export function refreshPlan(p: PackagePlan) {
       ? p.qrLimit.toLocaleString("id-ID") + " QR tamu"
       : "Tanpa QR check-in",
     "RSVP dan buku tamu",
-    p.code === "essential" ? "Musik bawaan template" : "Musik bawaan dan upload lagu sendiri (direncanakan)",
+    p.code === "essential" ? "Musik bawaan template" : "Musik bawaan atau unggah lagu sendiri",
     "Ryne Memories",
     ...(p.code !== "essential" ? ["Akses template seluruh paket sebelumnya"] : []),
     ...(p.entitlements.video ? ["Cerita, hadiah dan video"] : []),
@@ -108,10 +108,15 @@ function plan(
     const saved = JSON.parse(
       localStorage.getItem("ryne:plan:" + code) || "null",
     );
-    if (saved?.code === code) Object.assign(p, saved);
+    if (saved?.code === code) {
+      Object.assign(p, saved, { experience, tagline });
+      if (order < 3 || saved.productVersion !== 2) p.qrLimit = qrLimit;
+      p.entitlements.qr = p.qrLimit > 0;
+    }
   } catch {
     /* Browser storage is optional in demo mode. */
   }
+  Object.assign(p, {productVersion: 2});
   return refreshPlan(p);
 }
 export const PACKAGES = [
@@ -128,7 +133,7 @@ export const PACKAGES = [
   plan(
     "alive",
     "Bring your moments to life.",
-    "Hidupkan undangan dengan gerakan sinematik dan efek kedalaman semi-3D.",
+    "Foto dan latar bergerak saat tamu menggulir. Tambahkan lagu pilihan Anda.",
     99000,
     129000,
     8,
@@ -138,7 +143,7 @@ export const PACKAGES = [
   plan(
     "story",
     "Every moment tells a story.",
-    "Ceritakan perjalanan bahagia Anda melalui rangkaian adegan sinematik.",
+    "Ceritakan hari bahagia Anda lewat ilustrasi yang berganti seperti adegan film.",
     149000,
     189000,
     12,
@@ -148,7 +153,7 @@ export const PACKAGES = [
   plan(
     "beyond",
     "More than an invitation.",
-    "Undangan interaktif yang dapat dimainkan, dengan akses seluruh desain sinematik sebelumnya.",
+    "Tamu bisa menyentuh bintang untuk menemukan pesan Anda.",
     199000,
     249000,
     16,
@@ -158,7 +163,7 @@ export const PACKAGES = [
   plan(
     "infinity",
     "An unforgettable experience.",
-    "Jelajahi dunia undangan secara bebas (dalam pengembangan), atau pilih desain dari paket sebelumnya.",
+    "Tamu bisa berjalan di taman kecil untuk menemukan jadwal, lokasi, dan pesan Anda.",
     249000,
     299000,
     20,
@@ -195,8 +200,8 @@ export const DEFAULT_FEATURE_FLAGS: FeatureFlag[] = [
 }));
 export const FAQ_ITEMS = [
   {
-    q: "Apakah paket Beyond dan Infinity bisa memakai desain biasa?",
-    a: "Bisa. Paket lebih tinggi mencakup akses template paket sebelumnya. Kuota foto dan QR mengikuti paket yang dibeli, sedangkan pengalaman visual mengikuti desain yang dipilih.",
+    q: "Boleh pilih desain sederhana kalau membeli Beyond atau Infinity?",
+    a: "Bisa. Misalnya, Anda membeli Beyond dan memakai desain Alive. Anda tetap mendapat kuota foto dan QR Beyond. Tamu melihat desain Alive tanpa perlu bermain.",
   },
   {
     q: "Bisa kirim ke grup dan dibuka berulang kali?",

@@ -5,7 +5,11 @@ export default function Keepsake({ content }: { content: InvitationContent }) {
   const [turn, rotate] = useState(0);
   const current = ((turn % 4) + 4) % 4;
   const pointer = useRef<number | null>(null);
-  const event = content.schedules[0];
+  const event =
+    !content.sectionsOrder.includes("schedule") ||
+    content.hiddenSections.includes("schedule")
+      ? undefined
+      : content.schedules[0];
   const sides = [
     content.cover.title,
     event?.title,

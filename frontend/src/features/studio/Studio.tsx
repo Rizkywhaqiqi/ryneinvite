@@ -1,3 +1,4 @@
+import { familyFor } from "./manifest";
 import { useState } from "react";
 import { useQueryClient } from "@tanstack/react-query";
 import { CATEGORIES, PACKAGES } from "@/config/site";
@@ -28,7 +29,12 @@ export default function Studio() {
     .filter((k) => k.startsWith("ryne:art:"))
     .map((k) => k.slice(9));
   function change(patch: Partial<Manifest>) {
-    set({ ...m, ...patch });
+    set({
+      ...m,
+      ...patch,
+      schema: 2,
+      family: familyFor(patch.master ?? m.master),
+    });
     preview(undefined);
     say("");
   }
@@ -90,7 +96,10 @@ export default function Studio() {
             />
           </label>
           <label className="block">
-            Master
+            Master ·{" "}
+            {familyFor(m.master) === "game"
+              ? "Permainan"
+              : "Undangan sinematik"}
             <select
               className={field}
               value={m.master}

@@ -2,7 +2,8 @@ import type { Template, InvitationContent } from "@/types";
 import { PACKAGES, CATEGORIES } from "@/config/site";
 
 export type Manifest = {
-  schema: 1;
+  schema: 1 | 2;
+  family?: "cinematic" | "game";
   name: string;
   master: Template["tier"];
   category: string;
@@ -12,7 +13,8 @@ export type Manifest = {
   asset: string;
 };
 export const starter: Manifest = {
-  schema: 1,
+  schema: 2,
+  family: "cinematic",
   name: "Senja di taman",
   master: "alive",
   category: "cat-wedding",
@@ -27,12 +29,20 @@ export function artwork(id?: string) {
     ? localStorage.getItem("ryne:art:" + id)
     : null;
 }
+export const familyFor = (master: Manifest["master"]) =>
+  master === "beyond" || master === "infinity" ? "game" : "cinematic";
 export function validate(m: Manifest) {
   if (
     !m ||
-    Object.keys(m).sort().join() !== Object.keys(starter).sort().join() ||
-    Object.values(m).some((v) => typeof v !== "string" && v !== 1) ||
-    m.schema !== 1 ||
+    Object.keys(m).sort().join() !==
+      Object.keys(starter)
+        .filter((k) => m.schema !== 1 || k !== "family")
+        .sort()
+        .join() ||
+    Object.entries(m).some(
+      ([k, v]) => k !== "schema" && typeof v !== "string",
+    ) ||
+    (m.schema !== 1 && (m.schema !== 2 || m.family !== familyFor(m.master))) ||
     typeof m.name !== "string" ||
     !/^[\p{L}\p{N} .&'-]{3,48}$/u.test(m.name.trim()) ||
     !PACKAGES.some((p) => p.code === m.master) ||
@@ -120,25 +130,28 @@ export async function upload(file: File) {
   return id;
 }
 
-export function coverFor(t:Template,categoryId?:string){
-  if(categoryId&&t.categoryIds.includes("cat-wedding")){
-    if(["cat-khitanan","cat-birthday"].includes(categoryId)){
-      const birthday=categoryId==="cat-birthday";
-      const cover={
-        essential:birthday?"angkasa":"hilal",
-        alive:"telaga",
-        story:birthday?"telaga":"hilal",
-        beyond:"angkasa",
-        infinity:"astara"
+export function coverFor(t: Template, categoryId?: string) {
+  if (categoryId && t.categoryIds.includes("cat-wedding")) {
+    if (["cat-khitanan", "cat-birthday"].includes(categoryId)) {
+      const birthday = categoryId === "cat-birthday";
+      const cover = {
+        essential: birthday ? "angkasa" : "hilal",
+        alive: "telaga",
+        story: birthday ? "telaga" : "hilal",
+        beyond: "angkasa",
+        infinity: "astara",
       }[t.tier];
-      return "/covers/"+cover+".svg";
+      return "/covers/" + cover + ".svg";
     }
-    if(!["cat-wedding","cat-engagement"].includes(categoryId))return CATEGORIES.find(c=>c.id===categoryId)?.thumbnail??t.thumbnail;
+    if (!["cat-wedding", "cat-engagement"].includes(categoryId))
+      return (
+        CATEGORIES.find((c) => c.id === categoryId)?.thumbnail ?? t.thumbnail
+      );
   }
   return t.thumbnail;
 }
-export function thumbnail(t: Template, width: number,categoryId?:string) {
-  const source=coverFor(t,categoryId);
+export function thumbnail(t: Template, width: number, categoryId?: string) {
+  const source = coverFor(t, categoryId);
   return (
     artwork(t.manifest?.asset) ??
     (source.startsWith("data:") || source.startsWith("/")

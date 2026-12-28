@@ -1,5 +1,6 @@
 import { useSession } from "@/hooks/useSession";
 import {thumbnail} from "@/features/studio/manifest";
+import { SongPicker } from "@/features/media/SongPicker";
 import { planFor,limit } from "@/features/shop/rules";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { Link, useNavigate, useParams } from "react-router-dom";
@@ -223,7 +224,16 @@ function EditorWorkspace({ invId, initial, title: initialTitle, slug, packageCod
         </div>
       ) : (
         <fieldset disabled={sectionLocked} className={cn("space-y-5", sectionLocked && "pointer-events-none opacity-50")} data-testid="editor-fields">
+          {section?.id==="cover" && <>
+            {([["titleScale","Ukuran judul",80,120,100],["zoom","Perbesar foto",100,200,100],["focus","Posisi vertikal foto",0,100,50],["blur","Latar buram",0,16,0],["glare","Kilau cahaya",0,50,0]] as const).map(([key,label,min,max,fallback])=>{
+              if(pkgCode==="essential" && (key==="blur"||key==="glare"))return null;
+              const value=content.theme[key]??fallback;
+              return <label key={key} className="block text-sm">{label} · {value}{key==="blur"?" px":"%"}<input className="block w-full accent-olive" type="range" min={min} max={max} value={value} onChange={e=>onChange("theme."+key,e.target.valueAsNumber)}/></label>
+            })}
+          </>}
           {section?.fields.map((f) => {
+            if(f.path==="music.title")return null;
+            if(f.type==="audio")return <SongPicker key={invId} allow={pkgCode!=="essential"} music={content.music} change={m=>onChange("music",m)}/>;
             const fieldLocked = isLocked(FIELD_ENTITLEMENT[f.path]);
             const node = <FieldRenderer key={f.path} field={f} root={content as unknown as Record<string, unknown>} fullContent={content as unknown as Record<string, unknown>} onChange={onChange} photoLimit={photoLimit} />;
             return fieldLocked ? (

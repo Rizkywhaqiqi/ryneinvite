@@ -1,0 +1,205 @@
+import { useState } from "react";
+import type { InvitationContent } from "@/types";
+
+const directions = [
+  ["ArrowLeft", "←", -6, 0],
+  ["ArrowUp", "↑", 0, -6],
+  ["ArrowDown", "↓", 0, 6],
+  ["ArrowRight", "→", 6, 0],
+] as const;
+const clamp = (n: number) => Math.max(6, Math.min(94, n));
+
+export default function Garden({ content: c }: { content: InvitationContent }) {
+  const [[x, y], place] = useState([50, 80]);
+  const schedule =
+    c.hiddenSections.includes("schedule") ||
+    !c.sectionsOrder.includes("schedule")
+      ? undefined
+      : c.schedules.find((s) => s.date);
+  const spots = [
+    {
+      x: 22,
+      y: 37,
+      name: "Pendopo",
+      text: schedule
+        ? [
+            schedule.title,
+            schedule.date,
+            schedule.startTime,
+            schedule.timezone,
+          ].join(" · ")
+        : c.cover.subtitle,
+    },
+    {
+      x: 77,
+      y: 35,
+      name: "Gerbang",
+      text: schedule
+        ? [schedule.venueName, schedule.address].filter(Boolean).join(", ")
+        : "",
+    },
+    {
+      x: 51,
+      y: 66,
+      name: "Taman",
+      text: c.hiddenSections.includes("opening") ? "" : c.opening.greeting,
+    },
+  ].filter((s) => s.text);
+  const active = spots.find((s) => Math.hypot(x - s.x, y - s.y) < 11);
+  return (
+    <div className="mx-auto mb-6 max-w-md" data-testid="garden">
+      <h2 className="font-heading text-2xl">Taman Senja</h2>
+      <p className="my-3 text-sm">
+        Sentuh tempat atau gunakan panah untuk berjalan. Geser halaman ke bawah
+        untuk langsung membaca undangan.
+      </p>
+      <div
+        tabIndex={0}
+        aria-label="Peta taman"
+        className="relative aspect-square overflow-hidden rounded-[2rem] bg-[#b6ca97]"
+        onKeyDown={(e) => {
+          const d = directions.find((a) => a[0] === e.key);
+          if (d) {
+            e.preventDefault();
+            place([clamp(x + d[2]), clamp(y + d[3])]);
+          }
+        }}
+        onClick={(e) => {
+          const r = e.currentTarget.getBoundingClientRect();
+          place([
+            clamp(((e.clientX - r.left) * 100) / r.width),
+            clamp(((e.clientY - r.top) * 100) / r.height),
+          ]);
+        }}
+      >
+        <svg
+          aria-hidden="true"
+          viewBox="0 0 400 400"
+          className="absolute inset-0 w-full"
+        >
+          <rect width="400" height="130" fill="#f6d3a6" />
+          <g
+            className="travel"
+            style={{ transform: "translateX(" + (50 - x) * 0.32 + "px)" }}
+          >
+            <circle cx="175" cy="45" r="31" fill="#fff4bc" />
+            <path d="M-40 85Q65 -14 172 70T440 33V130H-40" fill="#89a691" />
+            <path d="M-40 99Q84 20 205 89T440 62V125H-40" fill="#497869" />
+          </g>
+          <path
+            d="M201 415Q143 336 207 261T91 147M207 261Q336 232 307 140"
+            fill="none"
+            stroke="#f0dba8"
+            strokeWidth="34"
+          />
+          <ellipse
+            cx="322"
+            cy="308"
+            rx="53"
+            ry="38"
+            fill="#75afac"
+            stroke="#ede1b6"
+            strokeWidth="6"
+          />
+          {[
+            [88, 119],
+            [308, 110],
+          ].map(([a, b]) => (
+            <g key={a} transform={"translate(" + a + " " + b + ")"}>
+              <path d="M-41 16V-22H41V16" fill="#ffe0a8" />
+              <path d="M-58 -16Q-12 -34 0 -63Q16 -34 58 -16Z" fill="#974e3e" />
+              <path d="M-46 -18H46" stroke="#d58c55" strokeWidth="6" />
+              <path d="M-12 16V-1A12 12 0 0 1 12 -1V16" fill="#573f39" />
+            </g>
+          ))}
+          {[
+            [28, 87],
+            [145, 95],
+            [234, 112],
+            [370, 102],
+            [28, 211],
+            [78, 261],
+            [121, 315],
+            [336, 200],
+            [382, 227],
+            [55, 367],
+            [275, 376],
+            [204, 245],
+          ].map(([a, b], i) => (
+            <g key={a} transform={"translate(" + a + " " + b + ")"}>
+              <ellipse rx="23" ry="8" fill="#739465" />
+              <path d="M0 0V-41" stroke="#76503c" strokeWidth="7" />
+              <circle cy="-39" r="26" fill={i % 3 ? "#39705a" : "#c67875"} />
+              <circle
+                cx="-7"
+                cy="-47"
+                r="19"
+                fill={i % 3 ? "#639357" : "#f0aaa0"}
+              />
+            </g>
+          ))}
+          <g
+            className="travel"
+            style={{ transform: "translateX(" + (50 - x) * -0.28 + "px)" }}
+          >
+            {[0, 1, 2, 3, 4, 5, 6, 7, 8].map((n) => (
+              <circle
+                key={n}
+                cx={n * 53 - 10}
+                cy={400 + (n % 2) * 14}
+                r="33"
+                fill="#365c49"
+              />
+            ))}
+          </g>
+        </svg>
+        {spots.map((s) => (
+          <button
+            key={s.name}
+            className="absolute -translate-x-1/2 -translate-y-1/2 rounded-full bg-[#273d32] px-3 py-2 text-xs text-white"
+            style={{ left: s.x + "%", top: s.y + "%" }}
+            onClick={(e) => {
+              e.stopPropagation();
+              place([s.x, s.y]);
+            }}
+          >
+            {s.name}
+          </button>
+        ))}
+        <svg
+          aria-hidden="true"
+          viewBox="0 0 32 42"
+          className="travel pointer-events-none absolute w-8 -translate-x-1/2"
+          style={{ left: x + "%", top: y + "%" }}
+        >
+          <ellipse cx="16" cy="36" rx="12" ry="4" fill="#33483b66" />
+          <path
+            d="M10 35V24H22V35"
+            fill="none"
+            stroke="#44342d"
+            strokeWidth="5"
+          />
+          <path d="M12 14H20L28 30H4Z" fill="#fff9db" stroke="#9f5e45" />
+          <circle cx="16" cy="12" r="10" fill="#ffcea0" />
+          <path d="M5 15Q0 -3 19 1Q30 2 27 17L18 8Z" fill="#54392d" />
+          <path d="M13 13v3m7 -3v3" stroke="#41302a" strokeWidth="2" />
+        </svg>
+      </div>
+      <div className="my-3 flex justify-center gap-2">
+        {directions.map(([key, label, a, b]) => (
+          <button
+            key={key}
+            aria-label={key}
+            className="size-11 rounded-full border"
+            onClick={() => place([clamp(x + a), clamp(y + b)])}
+          >
+            {label}
+          </button>
+        ))}
+      </div>
+      <p aria-live="polite" className="min-h-14 break-words">
+        {active?.text || c.cover.title}
+      </p>
+    </div>
+  );
+}
