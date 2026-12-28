@@ -4,7 +4,7 @@ Status: rencana pengembangan, bukan klaim implementasi. Frontend React/TypeScrip
 
 ## Pricing & Profitability Engine — keputusan harga 28 Desember 2026
 
-Harga pada kedua tabel di atas adalah target produk terbaru, menggantikan harga lama. Launching adalah harga promo awal; durasi dan kuota kampanye belum ditetapkan. Semua paket aktif 180 hari sejak publikasi pertama. Biaya layanan pelanggan Rp0; perusahaan menanggung biaya gateway. Tidak ada biaya tersembunyi.
+Harga pada kedua tabel di bawah adalah target produk terbaru, menggantikan harga lama. Launching adalah harga promo awal; durasi dan kuota kampanye belum ditetapkan. Semua paket aktif 180 hari sejak publikasi pertama. Biaya layanan pelanggan Rp0; perusahaan menanggung biaya gateway. Tidak ada biaya tersembunyi.
 
 - Target margin sebelum pajak minimal 50% setelah HPP, operasional, diskon dan referral; bukan jaminan laba aktual. Target HPP perencanaan 30–35% dari harga launching, termasuk gateway; ukur biaya nyata dan hindari penghitungan ganda.
 - Parameter awal simulasi (belum final): komisi referral 5% dari pembayaran aktual setelah diskon, voucher tambahan maksimal 10%, satu voucher per transaksi, tanpa penumpukan voucher. Referral hanya untuk transaksi valid; gagal/refund tidak berhak, rekonsiliasi dan reversal wajib. Kelayakan promo pada harga launching perlu validasi Profit Guard.
@@ -27,8 +27,8 @@ Keputusan produk: satu platform, template adalah produk reusable; identitas, kon
 | Paket | Launching | Reguler | Kemampuan master |
 |---|---:|---:|---|
 | Ryne Essential | Rp49.000 | Rp69.000 | Layout editorial modern, motion dasar |
-| Ryne Alive | Rp79.000 | Rp99.000 | Cinematic scroll, parallax multilayer, kamera virtual 2.5D |
-| Ryne Story | Rp129.000 | Rp159.000 | Ilustrasi, karakter, scene |
+| Ryne Alive | Rp99.000 | Rp129.000 | Cinematic scroll, parallax multilayer, kamera virtual 2.5D |
+| Ryne Story | Rp149.000 | Rp189.000 | Ilustrasi, karakter, scene |
 | Ryne Beyond | Rp199.000 | Rp249.000 | Interaksi, semi-game, trigger/action/state |
 | Ryne Infinity | Rp249.000 | Rp299.000 | 3D, kamera, lighting, hotspot |
 
@@ -72,8 +72,8 @@ Mulai dengan satu master representatif per tingkat sebagai target awal, tambah m
 | Paket | Tagline | Launching | Harga reguler | Galeri | QR tamu |
 |---|---|---:|---:|---:|---:|
 | Ryne Essential | Simply beautiful. | Rp49.000 | Rp69.000 | 6 | Tidak tersedia |
-| Ryne Alive | Bring your moments to life. | Rp79.000 | Rp99.000 | 8* | 100 |
-| Ryne Story | Every moment tells a story. | Rp129.000 | Rp159.000 | 12* | 250* |
+| Ryne Alive | Bring your moments to life. | Rp99.000 | Rp129.000 | 8* | 100 |
+| Ryne Story | Every moment tells a story. | Rp149.000 | Rp189.000 | 12* | 250* |
 | Ryne Beyond | More than an invitation. | Rp199.000 | Rp249.000 | 16* | 500* |
 | Ryne Infinity | An unforgettable experience. | Rp249.000 | Rp299.000 | 20 | 1000* |
 
@@ -85,7 +85,7 @@ Mulai dengan satu master representatif per tingkat sebagai target awal, tambah m
 ### Customer journey dan siklus hidup
 - Explore → Create → Customize → Preview → Pay → Publish → Share → Celebrate → Preserve. Katalog/preview tanpa login; login untuk simpan draft. Wizard paket dulu tetap dapat digunakan; dari katalog preselect template dan paket minimum. Editor schema-driven sesuai kategori, autosave debounce, undo/redo, preview mobile/tablet/desktop, media compression.
 - Status draft, paid-unpublished, published, expired, archived, deleted; pembayaran dan status publikasi terpisah. Jam aktif dimulai pada publikasi pertama, edit/unpublish/upgrade tidak reset. Renewal menambah masa aktif sesuai aturan yang akan ditetapkan. Usulan 3 draft gratis, pengingat H-30/H-7/H-1, grace 30 hari; belum final. Retensi paid-unpublished juga perlu ditentukan.
-- Sebelum bayar ganti paket bebas dengan validasi template; sesudah bayar upgrade selisih harga reguler (contoh Essential ke Alive Rp30.000), pertahankan URL, data tamu, masa aktif dan konten yang kompatibel. Preview sebelum ganti template. Downgrade/refund belum final; jangan menghapus data ketika fitur berubah.
+- Sebelum bayar ganti paket bebas dengan validasi template; sesudah bayar upgrade selisih harga reguler (contoh Essential ke Alive Rp60.000 dan Alive ke Story Rp60.000), pertahankan URL, data tamu, masa aktif dan konten yang kompatibel. Preview sebelum ganti template. Downgrade/refund belum final; jangan menghapus data ketika fitur berubah.
 - Undangan publik: informasi acara, countdown, peta, galeri, musik opsional, RSVP, buku tamu dan moderasi, cerita sesuai kategori, amplop digital hanya informasi rekening pemilik acara (bukan perantara dana), video/livestream eksternal. Tamu tanpa login, skip interaksi, reduced motion, fallback informasi inti.
 
 ### Guest management dan QR

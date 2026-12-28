@@ -11,12 +11,12 @@ test("package, payment, upgrade and archive", async ({ page }) => {
   await page.goto("/templates/botanical-elegance");
   await by("detail-use-btn").click();
   await by("auth-demo-customer").click();
-  await expect(by("wizard-package-chip-price")).toContainText("79.000");
+  await expect(by("wizard-package-chip-price")).toContainText("99.000");
   await by("wizard-title").fill("Acara Uji");
   await by("wizard-name-a").fill("Anita");
   for (let i = 0; i < 3; i++) await by("wizard-next").click();
   await by("editor-publish-btn").click();
-  await expect(by("checkout-total")).toContainText("79.000");
+  await expect(by("checkout-total")).toContainText("99.000");
   await expect(page.getByText("Biaya layanan")).toBeVisible();
   await by("checkout-create-order").click();
   await by("payment-simulate-paid").click();
@@ -29,7 +29,7 @@ test("package, payment, upgrade and archive", async ({ page }) => {
   await page.getByText("Unduh Ryne Memories").click();
   expect((await download).suggestedFilename()).toContain(".zip");
   await page.getByText("Naik paket", { exact: true }).first().click();
-  await expect(page.getByRole("dialog")).toContainText("60.000");
+  await expect(page.getByRole("dialog").getByRole("button", { name: /Story/ })).toContainText("60.000");
 });
 test("manual check-in rejects repeats and archive opens", async ({ page }) => {
   await page.goto("/login");
@@ -55,11 +55,11 @@ test("admin changes reach catalog", async ({ page }) => {
   await page.waitForURL("**/admin");
   await page.goto("/admin/packages");
   await page.getByTestId("admin-package-edit-alive").click();
-  await page.getByTestId("admin-package-launchPrice").fill("84000");
+  await page.getByTestId("admin-package-launchPrice").fill("104000");
   await page.getByTestId("admin-package-save").click();
   await expect(page.getByRole("dialog")).not.toBeVisible();
   await page.goto("/pricing");
-  await expect(page.getByTestId("pricing-price-alive")).toContainText("84.000");
+  await expect(page.getByTestId("pricing-price-alive")).toContainText("104.000");
 });
 test("paid invitation pays only for extra passes", async ({ page }) => {
   await page.goto("/login");
@@ -83,8 +83,8 @@ test("five public prices and master previews", async ({ page }) => {
   await page.goto("/pricing");
   const plans = [
     ["essential", "49.000", "69.000", "linen-sederhana"],
-    ["alive", "79.000", "99.000", "botanical-elegance"],
-    ["story", "129.000", "159.000", "senja-romantis"],
+    ["alive", "99.000", "129.000", "botanical-elegance"],
+    ["story", "149.000", "189.000", "senja-romantis"],
     ["beyond", "199.000", "249.000", "gala-emas"],
     ["infinity", "249.000", "299.000", "lilin-keraton"],
   ];
@@ -190,6 +190,10 @@ test("Profit Guard rejects loss and ended launch returns regular prices", async 
   await page.goto("/login");
   await page.getByTestId("auth-demo-admin").click();
   await page.waitForURL("**/admin");
+  await page.goto("/admin/finance/profit-guard");
+  await expect(page.getByTestId("pg-selling")).toHaveValue("99000");
+  await expect(page.getByTestId("pg-regular")).toHaveValue("129000");
+  await expect(page.getByTestId("pg-discount")).toHaveValue("9900");
   await page.goto("/admin/packages");
   await page.getByTestId("admin-package-edit-alive").click();
   const hpp = page.getByTestId("admin-package-hpp");
@@ -198,12 +202,12 @@ test("Profit Guard rejects loss and ended launch returns regular prices", async 
   await expect(page.getByRole("dialog")).toContainText(
     "margin simulasi di bawah 50%",
   );
-  await hpp.fill("27650");
+  await hpp.fill("34650");
   await page.getByLabel("Akhir promo").fill("2020-01-01T00:00");
   await page.getByTestId("admin-package-save").click();
   await expect(page.getByRole("dialog")).not.toBeVisible();
   await page.goto("/pricing");
-  await expect(page.getByTestId("pricing-price-alive")).toContainText("99.000");
+  await expect(page.getByTestId("pricing-price-alive")).toContainText("129.000");
 });
 
 test("a family uses one QR and two partial admissions", async ({ page }) => {

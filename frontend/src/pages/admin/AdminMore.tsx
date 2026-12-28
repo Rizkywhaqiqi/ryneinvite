@@ -1,3 +1,4 @@
+import { packageByCode } from "@/features/packages/tiers";
 import { useState } from "react";
 import { Link } from "react-router-dom";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
@@ -175,7 +176,22 @@ export function AdminFinance() {
 }
 
 export function ProfitGuard() {
-  const [v, setV] = useState({ regular: 99000, selling: 79000, discount: 7900, commissionPct: 5, gatewayPct: 0, infra: 1500, other: 26150, taxPct: 0, minContribution: 0, minContributionPct: 50 });
+  const [v, setV] = useState(() => {
+    const alive = packageByCode("alive");
+    const infra = Math.min(1500, alive.hpp);
+    return {
+      regular: alive.regularPrice,
+      selling: alive.price,
+      discount: Math.floor(alive.price * alive.voucherCap / 100),
+      commissionPct: alive.commission,
+      gatewayPct: 0,
+      infra,
+      other: alive.hpp - infra,
+      taxPct: 0,
+      minContribution: 0,
+      minContributionPct: 50,
+    };
+  });
   const [override, setOverride] = useState(false);
   const commission = Math.round(((v.selling - v.discount) * v.commissionPct) / 100);
   const collected = v.selling - v.discount;
