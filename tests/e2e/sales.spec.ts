@@ -164,7 +164,7 @@ test("pricing links open the chosen master, including offline artwork and 3D ges
     ["essential", "hilal"],
     ["alive", "telaga"],
     ["story", "savana"],
-    ["beyond", "angkasa"],
+    ["beyond", "aurora-lakeside"],
     ["infinity", "astara"],
   ]) {
     await expect(page.getByTestId("demo-" + code)).toHaveAttribute(

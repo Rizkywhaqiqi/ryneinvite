@@ -104,13 +104,11 @@ test("ZIP carries custom images into empty storage, corrupt packages and tier mi
   );
   await s.getByTestId("model-essential").click();
   const receive = (buffer: Buffer) =>
-    s
-      .getByLabel("Impor paket")
-      .setInputFiles({
-        name: "desain.zip",
-        mimeType: "application/zip",
-        buffer,
-      });
+    s.getByLabel("Impor paket").setInputFiles({
+      name: "desain.zip",
+      mimeType: "application/zip",
+      buffer,
+    });
   await receive(buf);
   await expect(s.getByText(/Impor berhasil/)).toBeVisible();
   await expect(s.getByLabel("Nama desain")).toHaveValue("Langit Sore");
@@ -130,13 +128,11 @@ test("ZIP carries custom images into empty storage, corrupt packages and tier mi
     { ...m, layers: { cover: { ...m.layers.cover, blur: 5 } } },
   ]) {
     await s.getByText("Validasi & tinjau").click();
-    await s
-      .getByLabel("Impor paket")
-      .setInputFiles({
-        name: "bad.json",
-        mimeType: "application/json",
-        buffer: Buffer.from(JSON.stringify(bad)),
-      });
+    await s.getByLabel("Impor paket").setInputFiles({
+      name: "bad.json",
+      mimeType: "application/json",
+      buffer: Buffer.from(JSON.stringify(bad)),
+    });
     await expect(s.getByText("Terbitkan desain")).toBeDisabled();
     await expect(s.getByLabel("Nama desain")).toHaveValue("Langit Sore");
   }
@@ -172,4 +168,56 @@ test("customer backgrounds use existing photos and survive saving", async ({
   await section.click();
   await page.getByText(/Latar bagian/).click();
   await expect(page.getByLabel("Gunakan gambar")).toHaveValue("0");
+});
+
+test("Beyond panorama supports manual viewing, same-tier Pixel and JSON validation", async ({
+  page,
+}) => {
+  const s = await studio(page);
+  const frame = page.frameLocator('iframe[title="Pratinjau undangan"]');
+  await s.getByTestId("model-beyond").click();
+  await expect(frame.getByTestId("lakeside")).toBeVisible();
+  await expect(frame.getByLabel("Jeda film")).toHaveCount(0);
+  await frame.getByLabel("Adegan berikutnya").click();
+  await expect(frame.getByTestId("film-caption")).toContainText("Ar-Rum");
+  await frame.getByRole("button", { name: "RSVP", exact: true }).click();
+  await expect(frame.getByTestId("inv-rsvp-name")).toBeInViewport();
+  await s.getByTestId("model-pixel").click();
+  await expect(frame.getByTestId("game-world")).toBeVisible();
+  const file = "../docs/template-system/v4/Aurora-Lakeside.json";
+  const m = JSON.parse(readFileSync(file, "utf8"));
+  await s.getByLabel("Impor paket").setInputFiles(file);
+  await expect(frame.getByTestId("lakeside")).toBeVisible();
+  await s.getByText("Validasi & tinjau").click();
+  await expect(s.getByText("Terbitkan desain")).toBeEnabled();
+  await s
+    .getByLabel("Impor paket")
+    .setInputFiles({
+      name: "bad.json",
+      mimeType: "application/json",
+      buffer: Buffer.from(JSON.stringify({ ...m, master: "essential" })),
+    });
+  await expect(s.getByText("Terbitkan desain")).toBeDisabled();
+});
+test("Beyond plays, pauses and jumps directly to both events", async ({
+  page,
+}) => {
+  await page.emulateMedia({ reducedMotion: "no-preference" });
+  await page.goto("/render/template/aurora-lakeside");
+  await page.getByTestId("inv-open-btn").click();
+  await page.getByLabel("Jeda film").click();
+  await expect(page.getByLabel("Lanjutkan film")).toBeVisible();
+  const next = page.getByLabel("Adegan berikutnya");
+  for (const text of ["Ar-Rum", "Anisa", "Dimas", "Akad Nikah", "Resepsi"]) {
+    await next.click();
+    await expect(page.getByTestId("film-caption")).toContainText(text);
+  }
+  await page.getByLabel("Lanjutkan film").click();
+  await page
+    .getByRole("button", { name: "Jadwal & lokasi", exact: true })
+    .click();
+  const schedule = page.getByTestId("inv-section-schedule");
+  await expect(schedule).toBeInViewport();
+  await expect(schedule).toContainText("Akad Nikah");
+  await expect(schedule).toContainText("Resepsi");
 });

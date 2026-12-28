@@ -240,7 +240,7 @@ function EditorWorkspace({ blocked, invId, initial, title: initialTitle, slug, p
                       <span className="absolute top-1 left-1"><TierBadge tier={t.tier} locked={locked} /></span>
                     </div>
                     <p className="mt-1.5 truncate text-xs font-medium">{t.name}</p>
-                    <p className="text-xs">{familyFor(t.tier)==="game" ? (t.tier==="infinity"?"Jelajah taman":"Peta bintang"):"Undangan gulir"}</p>
+                    <p className="text-xs">{t.manifest?.scene==="aurora-film"?"Film panorama":familyFor(t.tier)==="game" ? (t.tier==="infinity"?"Jelajah taman":"Peta bintang"):"Undangan gulir"}</p>
                     <p className="text-[0.65rem] text-muted-foreground">{current ? "Dipakai sekarang" : locked ? `Naik ke ${TIER_LABEL[t.tier]}` : "Gunakan"}</p>
                   </button>
                   <Link className="text-xs underline" target="_blank" rel="noopener" to={"/preview/"+t.slug}>{locked?"Lihat demo":"Pratinjau"}</Link>
@@ -252,7 +252,7 @@ function EditorWorkspace({ blocked, invId, initial, title: initialTitle, slug, p
       ) : (
         <fieldset disabled={sectionLocked} className={cn("space-y-5", sectionLocked && "pointer-events-none opacity-50")} data-testid="editor-fields">
           {section?.id==="cover" && <>
-            {familyFor(content.theme.master??"essential")==="game" && <p className="rounded-lg bg-muted p-3 text-sm" data-testid="game-guide">
+            {familyFor(content.theme.master??"essential", content.theme.scene)==="game" && <p className="rounded-lg bg-muted p-3 text-sm" data-testid="game-guide">
               {content.theme.master==="infinity"?"Tamu bisa berjalan di taman atau mengetuk lokasi.":"Tamu bisa mengetuk bintang di peta."} Bagian yang aktif otomatis muncul di menu. Tamu juga bisa langsung membaca undangan tanpa bermain.
             </p>}
             {adjustments.map(([key,label,min,max,fallback])=>{

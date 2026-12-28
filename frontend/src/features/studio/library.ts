@@ -7,7 +7,25 @@ const entries = [
   ["beyond", "Pixel Adventure", "editorial", "#873e4e"],
   ["infinity", "Little World", "sage", "#356551"],
 ] as const;
-export const masters: Manifest[] = entries.map(
+export const cinematicBeyond: Manifest = {
+  schema: 4,
+  name: "Aurora Lakeside",
+  master: "beyond",
+  scene: "aurora-film",
+  family: "cinematic",
+  category: "cat-wedding",
+  palette: "royal",
+  accent: "#236274",
+  motion: "full",
+  asset: "",
+  titleScale: 100,
+  layers: {
+    cover: { ...emptyLayer },
+    opening: { ...emptyLayer, blur: 4, glare: 15, focus: 25 },
+    closing: { ...emptyLayer, blur: 2, glare: 12, focus: 90 },
+  },
+};
+export const masters: Manifest[] = entries.map<Manifest>(
   ([master, name, palette, accent]) => ({
     schema: 4,
     name,
@@ -36,4 +54,10 @@ export const masters: Manifest[] = entries.map(
         }
       : { family: "cinematic" }),
   }),
+);
+
+masters.splice(
+  masters.findIndex((m) => m.master === "beyond"),
+  0,
+  cinematicBeyond,
 );

@@ -98,7 +98,7 @@ export function PricingTable({
   return (
     <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-5">
       {plans.map((p) => {
-        const demo = templates.find((t) => t.tier === p.code);
+        const demo = templates.find((t) => t.tier === p.code && t.slug === "aurora-lakeside") ?? templates.find((t) => t.tier === p.code);
         return (
           <div
             key={p.id}

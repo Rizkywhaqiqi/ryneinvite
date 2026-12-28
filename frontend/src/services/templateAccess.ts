@@ -1,4 +1,4 @@
-import { scenes } from "@/features/studio/models";
+import { supportsScene } from "@/features/studio/models";
 import {
   canUseTemplate,
   canUseTier,
@@ -16,7 +16,7 @@ export function fitsDesign(
   const master = inv.content.theme.master;
   if (
     inv.content.theme.scene &&
-    (!master || scenes[master] !== inv.content.theme.scene)
+    (!master || !supportsScene(master, inv.content.theme.scene))
   )
     return false;
   const grant = inv.designGrant;
@@ -92,7 +92,7 @@ export function publicContent(inv: Invitation) {
     canUseTier(code, live.theme.master ?? "essential") &&
     (!live.theme.scene ||
       (!!live.theme.master &&
-        scenes[live.theme.master] === live.theme.scene)) &&
+        supportsScene(live.theme.master, live.theme.scene))) &&
     (!sameDesign || fitsDesign(inv, code));
   if (allowed) return live;
   return readingCopy(

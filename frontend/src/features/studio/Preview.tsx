@@ -29,7 +29,7 @@ export function Preview({
         block: "center",
         inline: "nearest",
       });
-  }, [body, cover, design.master]);
+  }, [body, cover, design.master, design.scene]);
   const template = variation(design, 0);
   const demo = demoContentFor(template);
   if (sample.trim()) demo.cover.title = sample.trim();
@@ -62,7 +62,7 @@ export function Preview({
   }
   const renderer = (
     <InvitationRenderer
-      key={design.master + cover + design.start}
+      key={design.master + design.scene + cover + design.start}
       content={demo}
       guestName={guest.trim()}
       compact={!scene}

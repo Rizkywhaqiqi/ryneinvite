@@ -10,7 +10,8 @@ Status: rencana pengembangan, bukan klaim implementasi. Frontend React/TypeScrip
 
 ## Progres frontend sebelum integrasi backend
 
-- [x] [Studio v4](../docs/template-system/v4/Panduan-Studio-v4.md) di browser demo dengan lima master, impor dan ekspor JSON serta ZIP, pengaturan latar per bagian, draf dan riwayat versi.
+- [x] Beyond memiliki pilihan [Aurora Lakeside](../docs/template-system/v4/Aurora-Lakeside.json) di katalog dan Studio. Demo harga memakai panorama sinematik. Pixel Adventure tetap tersedia.
+- [x] [Studio v4](../docs/template-system/v4/Panduan-Studio-v4.md) di browser demo dengan enam desain untuk lima paket, impor dan ekspor JSON serta ZIP, pengaturan latar per bagian, draf dan riwayat versi.
 
 - [x] Satu editor untuk lima paket, dua jenis tampilan, pengaturan permainan di Studio dan menu informasi langsung.
 - [x] Penyimpanan draf, pergantian desain, versi terbit, akses tamu dan kuota pesanan lama diuji di browser demo.
