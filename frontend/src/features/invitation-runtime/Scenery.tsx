@@ -2,6 +2,7 @@ import type { CSSProperties, ReactNode } from "react";
 import type { InvitationContent } from "@/types";
 import { artwork } from "../studio/manifest";
 import { backdrop, emptyLayer, type Layer } from "../studio/models";
+import { MotionLayer } from "./MotionLayer";
 import type { Destination } from "./sections";
 import "./scenery.css";
 
@@ -36,12 +37,13 @@ export function Surface({
     photo ||
     artwork(theme.layers?.[section]?.asset) ||
     (theme.scene && backdrop(theme.scene));
+  const hasMotion = theme.master === "essential" && theme.motionTracks?.some(t => t.slot === section);
   if (
     !layer ||
     !url ||
     (cinematic && !photo && !theme.layers?.[section]?.asset)
   )
-    return children;
+    return hasMotion ? <div className="ry-motion-section">{children}<MotionLayer content={c} slot={section}/></div> : children;
   return (
     <div className="ry-surface" data-surface={section}>
       <img loading="lazy" alt="" src={url} style={position(layer)} />
@@ -114,6 +116,7 @@ export function InvitationArt({
           ))}
         </div>
       )}
+      <MotionLayer content={c} slot={open ? "cover" : "header"}/>
       <div className="ry-letter">
         <p>{open ? "Undangan" : "Hari istimewa"}</p>
         <h1

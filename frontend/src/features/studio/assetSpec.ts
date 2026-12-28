@@ -84,6 +84,7 @@ export function promptFor(m: Manifest, theme: string) {
   const fixed = m.scene === "little" || m.scene === "pixel";
   return [
     "Buat variasi aset orisinal untuk RyneInvite.",
+    ...(m.schema === 6 ? ["Ornamen motion Essential (PNG transparan manual, pertahankan pivot tengah dan komposisi): " + JSON.stringify(m.motionTracks?.map(t=>({id:t.id,slot:t.slot,left:t.left,top:t.top,size:t.size,duration:t.duration,delay:t.delay,repeat:t.repeat,easing:t.easing,frames:t.frames})))] : []),
     "Master: " +
       (m.scene ?? m.master) +
       " · versi gerak " +

@@ -142,3 +142,6 @@ System `GET /admin/audit-logs`, `/admin/support`, `CRUD /admin/content`, `GET/PA
 - Package P may use template T iff rank(P) ≥ rank(T.tier); basic < premium < exclusive.
 - Entitlements gate editor sections: `video`, `story`, `gift`, plus `photoLimit`.
 - Upgrade paid → `invitation.packageCode` = new tier immediately; `expiresAt` = `firstPaidAt` + new package months.
+
+### Essential motion schema 6 (frontend demo)
+Template manifest v6 adds typed `motionTracks` (see `features/studio/motion.ts` and `docs/template-system/v6/MOTION-STUDIO.md`). The published template version owns these tracks; invitation theme snapshots copy them and customer update must not modify them. Production server must independently validate the bounded shape, asset ownership and asset references, enforce tier and immutable version, and resolve authorized reusable master media. No arbitrary script or external motion asset URLs. No per-frame API calls.

@@ -13,6 +13,7 @@ Acuan terbaru: [standar produk](../docs/template-system/PRODUCT-AND-ASSET-STANDA
 - [x] Guest Pass QR terotorisasi pada browser demo, akses sebelum sampul, simpan QR, kuota sesuai paket, tanpa kuota kunjungan ulang.
 - [x] Studio v5, prompt per master, slot panorama yang divalidasi, peta 1:1, ekspor/import ZIP, kompatibilitas v1–v4, preview tiga ukuran, variasi aset tanpa mengubah gerak.
 - [x] Dokumentasi serah terima dan contoh manifest v5.
+- [x] Motion Studio Essential v6: layer ornamen per bagian, keyframe, easing, playhead, aset pengganti, ZIP dan runtime bersama (demo browser). Lihat [panduan](../docs/template-system/v6/MOTION-STUDIO.md).
 - [ ] Review kualitas lima master di HP fisik dan perluas koleksi variasi komersial secara bertahap.
 - [ ] Backend tahap 1: sesi, katalog/manifest immutable, database/otorisasi dan draf berversi.
 - [ ] Backend tahap 2: media, publikasi lintas perangkat, izin tamu, RSVP dan guestbook.

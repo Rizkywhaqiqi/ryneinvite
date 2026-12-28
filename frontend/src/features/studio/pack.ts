@@ -2,7 +2,8 @@ import { strToU8, zipSync } from "fflate";
 import { artwork, validate, type Manifest } from "./manifest";
 import { checkRatio, type SceneAssets } from "./assetSpec";
 
-const MAX = 4096;
+const MAX = 32768;
+const manifestLimit = (m: Manifest) => m.schema === 6 ? MAX : 4096;
 const limit = 2_000_000;
 const decoder = new TextDecoder("utf-8", { fatal: true });
 const reject = (): never => {
@@ -30,6 +31,7 @@ function assets(m: Manifest) {
       m.asset,
       ...Object.values(m.layers ?? {}).map((x) => x.asset),
       ...Object.values(m.sceneAssets ?? {}),
+      ...(m.motionTracks ?? []).map(t => t.asset),
     ].filter(Boolean),
   );
 }
@@ -46,14 +48,15 @@ export async function exportPack(source: Manifest) {
     const hash = await digest(bytes);
     files["assets/" + hash + ".webp"] = bytes;
     if (m.asset === id) m.asset = hash;
+    for (const t of m.motionTracks ?? []) if (t.asset === id) t.asset = hash;
     for (const k of Object.keys(m.sceneAssets ?? {}) as (keyof SceneAssets)[])
       if (m.sceneAssets![k] === id) m.sceneAssets![k] = hash;
     for (const v of Object.values(m.layers ?? {}))
       if (v.asset === id) v.asset = hash;
   }
   files["manifest.json"] = strToU8(JSON.stringify(m));
-  if (files["manifest.json"].length > MAX)
-    throw Error("Manifest melebihi 4 KB.");
+  if (files["manifest.json"].length > manifestLimit(m))
+    throw Error("Manifest melebihi batas ukuran.");
   const zip = zipSync(files, { level: 0 });
   if (zip.length > limit)
     throw Error(
@@ -130,14 +133,17 @@ function readStored(buf: ArrayBuffer) {
 export async function importPack(file: File) {
   if (file.size > limit) throw Error("Ukuran ZIP maksimum 2 MB.");
   if (file.name.toLowerCase().endsWith(".json")) {
-    if (file.size > MAX) throw Error("Manifest maksimal 4 KB.");
-    return validate(JSON.parse(await file.text()));
+    if (file.size > MAX) throw Error("Manifest melebihi batas ukuran.");
+    const m = validate(JSON.parse(await file.text()));
+    if (file.size > manifestLimit(m)) reject();
+    return m;
   }
   const entries = readStored(await file.arrayBuffer());
   const m = validate(
     JSON.parse(decoder.decode(entries.get("manifest.json"))),
     (id) => entries.has("assets/" + id + ".webp"),
   );
+  if (entries.get("manifest.json")!.length > manifestLimit(m)) reject();
   const ids = assets(m);
   if (entries.size !== ids.size + 1) reject();
   const staged = new Map<string, string>();

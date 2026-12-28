@@ -6,6 +6,7 @@ import { studioService } from "@/services/studio";
 import { Preview } from "./Preview";
 import { masters } from "./library";
 import { slots, backdrop, emptyLayer, type Layers, type Layer } from "./models";
+import { MotionEditor } from "./MotionEditor";
 import { LayerControls } from "./LayerControls";
 import { TIER_LABEL } from "../packages/tiers";
 import { importPack, exportPack } from "./pack";
@@ -513,6 +514,11 @@ export default function Studio() {
                   </button>
                 ))}
               </div>
+              {m.master === "essential" && m.schema >= 4 && (m.schema === 6 ? (
+                <MotionEditor tracks={m.motionTracks!} assets={assets} change={motionTracks => change({motionTracks})} perform={perform}/>
+              ) : (
+                <button type="button" className={button} onClick={()=>load({...m, schema:6, masterVersion:"1", sceneAssets:{}, motionTracks:[]},family)}>Aktifkan Motion Studio v6</button>
+              ))}
               {v4 && (
                 <details
                   className="rounded-lg border p-3"

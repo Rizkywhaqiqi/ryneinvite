@@ -1,3 +1,4 @@
+import { validateMotion, type MotionTrack } from "./motion";
 import type { Template, InvitationContent } from "@/types";
 import { PACKAGES, CATEGORIES } from "@/config/site";
 import {
@@ -17,7 +18,8 @@ import {
   type Scene,
 } from "./models";
 export type Manifest = {
-  schema: 1 | 2 | 3 | 4 | 5;
+  schema: 1 | 2 | 3 | 4 | 5 | 6;
+  motionTracks?: MotionTrack[];
   masterVersion?: "1";
   sceneAssets?: SceneAssets;
   scene?: Scene;
@@ -59,7 +61,11 @@ export function validate(
   m: Manifest,
   available: (id: string) => unknown = artwork,
 ) {
-  if (m?.schema === 5) {
+  if (m?.schema === 6) {
+    if (m.master !== "essential") throw Error("Studio animasi v6 saat ini khusus Essential.");
+    validateMotion(m.motionTracks, available);
+  }
+  if (m?.schema === 5 || m?.schema === 6) {
     const spec = sceneSlots(m.scene);
     if (
       m.masterVersion !== MASTER_VERSION ||
@@ -81,7 +87,7 @@ export function validate(
         checkRatio(key as keyof SceneAssets, ...webpSize(value));
     }
   }
-  if (m?.schema === 4 || m?.schema === 5) {
+  if (m?.schema === 4 || m?.schema === 5 || m?.schema === 6) {
     if (!supportsScene(m.master, m.scene))
       throw Error("Model tidak cocok dengan paket minimum.");
     if (
@@ -120,7 +126,7 @@ export function validate(
   }
   const game =
     m?.schema === 3 ||
-    ((m?.schema === 4 || m?.schema === 5) && m.family === "game");
+    ((m?.schema === 4 || m?.schema === 5 || m?.schema === 6) && m.family === "game");
 
   if (
     !m ||
@@ -128,7 +134,8 @@ export function validate(
       [
         ...Object.keys(starter),
         ...(m.schema >= 4 ? ["scene", "layers", "titleScale"] : []),
-        ...(m.schema === 5 ? ["masterVersion", "sceneAssets"] : []),
+        ...(m.schema >= 5 ? ["masterVersion", "sceneAssets"] : []),
+        ...(m.schema === 6 ? ["motionTracks"] : []),
         ...(game ? ["worldTitle", "start"] : []),
       ]
         .filter((k) => m.schema !== 1 || k !== "family")
@@ -138,10 +145,11 @@ export function validate(
       ([k, v]) =>
         k !== "schema" &&
         !(m.schema >= 4 && ["layers", "titleScale"].includes(k)) &&
-        !(m.schema === 5 && k === "sceneAssets") &&
+        !(m.schema >= 5 && k === "sceneAssets") &&
+        !(m.schema === 6 && k === "motionTracks") &&
         typeof v !== "string",
     ) ||
-    ![1, 2, 3, 4, 5].includes(m.schema) ||
+    ![1, 2, 3, 4, 5, 6].includes(m.schema) ||
     (m.schema !== 1 && m.family !== familyFor(m.master, m.scene)) ||
     (game &&
       (m.family !== "game" ||
@@ -182,12 +190,13 @@ export function variation(m: Manifest, version: number): Template {
           layers: structuredClone(m.layers),
         }
       : {}),
-    ...(m.schema === 5
+    ...(m.schema >= 5
       ? {
           masterVersion: m.masterVersion,
           sceneAssets: structuredClone(m.sceneAssets),
         }
       : {}),
+    ...(m.schema === 6 ? { motionTracks: structuredClone(m.motionTracks) } : {}),
     ...(m.worldTitle
       ? { worldTitle: m.worldTitle?.trim(), start: m.start }
       : {}),
