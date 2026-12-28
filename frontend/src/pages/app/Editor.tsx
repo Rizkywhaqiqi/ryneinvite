@@ -1,3 +1,4 @@
+import { useSession } from "@/hooks/useSession";
 import {thumbnail} from "@/features/studio/manifest";
 import { planFor,limit } from "@/features/shop/rules";
 import { useCallback, useEffect, useRef, useState } from "react";
@@ -30,7 +31,8 @@ type MobileMode = "preview" | "content" | "design" | "settings";
 export default function Editor() {
   const { id } = useParams();
   const inv = useInvitation(id);
-  if (inv.isError) return <div className="p-10"><ErrorState message="Undangan tidak ditemukan." /></div>;
+  const session = useSession();
+  if (inv.isError || (inv.data && inv.data.ownerId!==session?.userId)) return <div className="p-10"><ErrorState message="Undangan tidak ditemukan." /></div>;
   if (!inv.data) return <div className="flex h-svh items-center justify-center"><Loader2 className="h-5 w-5 animate-spin" /></div>;
   return <EditorWorkspace key={inv.data.id} invId={inv.data.id} initial={inv.data.content} title={inv.data.title} slug={inv.data.slug} packageCode={inv.data.packageCode} paid={inv.data.paid} templateId={inv.data.templateId} categoryId={inv.data.categoryId} />;
 }
@@ -62,12 +64,17 @@ function EditorWorkspace({ invId, initial, title: initialTitle, slug, packageCod
   const photoLimit = item?limit(item):plan.photoLimit;
   const [pkgDialog, setPkgDialog] = useState<{ target?: TierCode } | null>(null);
   const isLocked = (ent?: string) => !!ent && !plan.entitlements[ent];
-  const tpls = useQuery({ queryKey: ["templates", "all"], queryFn: () => templateService.list({ pageSize: 200 }) });
+  const tpls = useQuery({ queryKey:["templates","published"],queryFn:templateService.published });
   const [currentTemplateId, setCurrentTemplateId] = useState(templateId);
   const changeTemplate = useMutation({
-    mutationFn: (t: Template) => invitationService.updateDraftSetup(invId, { templateId: t.id }),
+    mutationFn: async (t:Template)=>{
+      await save();
+      if(inflight.current||lastSaved.current!==JSON.stringify(latest.current))throw Error("Tunggu hingga perubahan tersimpan.");
+      return invitationService.updateDraftSetup(invId,{templateId:t.id});
+    },
     onSuccess: (_inv, t) => {
       setCurrentTemplateId(t.id);
+      if(_inv.content.cover.image!==latest.current.cover.image)onChange("cover.image",_inv.content.cover.image);
       const theme = (t.defaultContent as Partial<InvitationContent>).theme;
       if (theme) onChange("theme", { ...latest.current.theme, ...theme });
       qc.invalidateQueries({ queryKey: ["invitation", invId] });
@@ -135,7 +142,7 @@ function EditorWorkspace({ invId, initial, title: initialTitle, slug, packageCod
   const templatePanel = active === "template";
   const NAV = [...EDITOR_SCHEMA, { id: "template", title: "Ganti template", group: "design" as const }, { id: "sharing", title: "URL & berbagi", group: "settings" as const }];
   const sectionLocked = isLocked(SECTION_ENTITLEMENT[active]);
-  const forCategory = (tpls.data?.items ?? []).filter((t) => t.categoryIds.includes(categoryId) || t.id === currentTemplateId);
+  const forCategory = (tpls.data ?? []).filter((t) => t.categoryIds.includes(categoryId) || t.id === currentTemplateId);
   const groups: { key: MobileMode; label: string }[] = [{ key: "preview", label: "Pratinjau" }, { key: "content", label: "Konten" }, { key: "design", label: "Desain" }, { key: "settings", label: "Pengaturan" }];
 
   const SaveIndicator = (
@@ -202,7 +209,7 @@ function EditorWorkspace({ invId, initial, title: initialTitle, slug, packageCod
                   <button type="button" disabled={current || changeTemplate.isPending} onClick={() => (locked ? setPkgDialog({ target: t.tier }) : changeTemplate.mutate(t))}
                     data-testid={locked ? `editor-template-locked-${t.slug}` : `editor-template-pick-${t.slug}`} className="block w-full text-left disabled:cursor-default">
                     <div className="relative">
-                      <img src={thumbnail(t,240)} alt="" className={cn("aspect-[4/3] w-full object-cover", locked && "brightness-[0.82] saturate-[0.7]")} loading="lazy" />
+                      <img src={thumbnail(t,240,categoryId)} alt="" className={cn("aspect-[4/3] w-full object-cover", locked && "brightness-[0.82] saturate-[0.7]")} loading="lazy" />
                       <span className="absolute top-1 left-1"><TierBadge tier={t.tier} locked={locked} /></span>
                     </div>
                     <p className="mt-1.5 truncate text-xs font-medium">{t.name}</p>

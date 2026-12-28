@@ -120,11 +120,29 @@ export async function upload(file: File) {
   return id;
 }
 
-export function thumbnail(t: Template, width: number) {
+export function coverFor(t:Template,categoryId?:string){
+  if(categoryId&&t.categoryIds.includes("cat-wedding")){
+    if(["cat-khitanan","cat-birthday"].includes(categoryId)){
+      const birthday=categoryId==="cat-birthday";
+      const cover={
+        essential:birthday?"angkasa":"hilal",
+        alive:"telaga",
+        story:birthday?"telaga":"hilal",
+        beyond:"angkasa",
+        infinity:"astara"
+      }[t.tier];
+      return "/covers/"+cover+".svg";
+    }
+    if(!["cat-wedding","cat-engagement"].includes(categoryId))return CATEGORIES.find(c=>c.id===categoryId)?.thumbnail??t.thumbnail;
+  }
+  return t.thumbnail;
+}
+export function thumbnail(t: Template, width: number,categoryId?:string) {
+  const source=coverFor(t,categoryId);
   return (
     artwork(t.manifest?.asset) ??
-    (t.thumbnail.startsWith("data:")
-      ? t.thumbnail
-      : t.thumbnail + "&w=" + width)
+    (source.startsWith("data:") || source.startsWith("/")
+      ? source
+      : source + "&w=" + width)
   );
 }

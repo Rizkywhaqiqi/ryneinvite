@@ -39,6 +39,8 @@ export function GuestsPage() {
   const { id } = useParams();
   const qc = useQueryClient();
   const inv = useInvitation(id);
+  const owner = useSession();
+  const allowed=!!owner&&inv.data?.ownerId===owner.userId;
   const [search, setSearch] = useState("");
   const [group, setGroup] = useState("all");
   const [page, setPage] = useState(1);
@@ -46,8 +48,8 @@ export function GuestsPage() {
   const [del, setDel] = useState<Guest | null>(null);
   const ds = useDebounced(search);
   const params = { search: ds, page, pageSize: 20, filters: { group }, sort: "name", dir: "asc" as const };
-  const q = useQuery({ queryKey: ["guests", id, params], queryFn: () => guestService.list(id!, params), placeholderData: keepPreviousData, enabled: !!id });
-  const all = useQuery({ queryKey: ["guests", id, "groups"], queryFn: () => guestService.list(id!, { pageSize: 100 }), enabled: !!id });
+  const q = useQuery({ queryKey: ["guests", id, params], queryFn: () => guestService.list(id!, params), placeholderData: keepPreviousData, enabled: !!id&&allowed });
+  const all = useQuery({ queryKey: ["guests", id, "groups"], queryFn: () => guestService.list(id!, { pageSize: 100 }), enabled: !!id&&allowed });
   const groups = [...new Set((all.data?.items ?? []).map((g) => g.group).filter(Boolean))];
   const inval = () => qc.invalidateQueries({ queryKey: ["guests", id] });
   const save = useMutation({
@@ -61,6 +63,7 @@ export function GuestsPage() {
   const link = (g: Guest) => inv.data ? `${publicUrl(inv.data)}?g=${g.token}` : "";
   const waText = (g: Guest) => `Kepada Yth. ${g.name},\n\nTanpa mengurangi rasa hormat, kami mengundang Anda untuk hadir di acara kami: ${inv.data?.title}.\n\nInfo lengkap: ${link(g)}\n\nTerima kasih.`;
 
+  if(inv.isError || (inv.data&&!allowed))return <ErrorState message="Undangan tidak tersedia."/>;
   if (!inv.data) return <Skeleton className="h-64" />;
   return (
     <>
@@ -127,13 +130,16 @@ export function GuestsPage() {
 export function RsvpPage() {
   const { id } = useParams();
   const inv = useInvitation(id);
+  const owner = useSession();
+  const allowed=!!owner&&inv.data?.ownerId===owner.userId;
   const [status, setStatus] = useState("all");
   const [search, setSearch] = useState("");
   const [page, setPage] = useState(1);
   const ds = useDebounced(search);
   const params = { search: ds, page, pageSize: 20, filters: { status }, sort: "createdAt" };
-  const q = useQuery({ queryKey: ["rsvp", id, params], queryFn: () => rsvpService.list(id!, params), placeholderData: keepPreviousData, enabled: !!id });
-  const sum = useQuery({ queryKey: ["rsvp-summary", id], queryFn: () => rsvpService.summary(id!), enabled: !!id });
+  const q = useQuery({ queryKey: ["rsvp", id, params], queryFn: () => rsvpService.list(id!, params), placeholderData: keepPreviousData, enabled: !!id&&allowed });
+  const sum = useQuery({ queryKey: ["rsvp-summary", id], queryFn: () => rsvpService.summary(id!), enabled: !!id&&allowed });
+  if(inv.isError || (inv.data&&!allowed))return <ErrorState message="Undangan tidak tersedia."/>;
   if (!inv.data) return <Skeleton className="h-64" />;
   const evName = (eid: string | null) => inv.data!.content.schedules.find((s) => s.id === eid)?.title ?? "—";
   return (
@@ -178,12 +184,15 @@ export function GuestbookPage() {
   const { id } = useParams();
   const qc = useQueryClient();
   const inv = useInvitation(id);
+  const owner = useSession();
+  const allowed=!!owner&&inv.data?.ownerId===owner.userId;
   const [page, setPage] = useState(1);
   const [del, setDel] = useState<string | null>(null);
-  const q = useQuery({ queryKey: ["guestbook-mod", id, page], queryFn: () => guestbookService.listModeration(id!, { page, pageSize: 20, sort: "createdAt" }), placeholderData: keepPreviousData, enabled: !!id });
+  const q = useQuery({ queryKey: ["guestbook-mod", id, page], queryFn: () => guestbookService.listModeration(id!, { page, pageSize: 20, sort: "createdAt" }), placeholderData: keepPreviousData, enabled: !!id&&allowed });
   const inval = () => qc.invalidateQueries({ queryKey: ["guestbook-mod", id] });
   const toggle = useMutation({ mutationFn: (g: { id: string; status: "visible" | "hidden" }) => guestbookService.setStatus(g.id, g.status), onSuccess: inval });
   const remove = useMutation({ mutationFn: (gid: string) => guestbookService.remove(gid), onSuccess: () => { setDel(null); inval(); toast.success("Ucapan dihapus"); } });
+  if(inv.isError || (inv.data&&!allowed))return <ErrorState message="Undangan tidak tersedia."/>;
   if (!inv.data) return <Skeleton className="h-64" />;
   return (
     <>
@@ -241,7 +250,8 @@ export function OrdersPage() {
 export function OrderDetail() {
   const { id } = useParams();
   const o = useQuery({ queryKey: ["order", id], queryFn: () => checkoutService.getOrder(id!), retry: false });
-  if (o.isError) return <ErrorState message="Pesanan tidak ditemukan." />;
+  const owner=useSession();
+  if (o.isError||(o.data&&o.data.userId!==owner?.userId)) return <ErrorState message="Pesanan tidak ditemukan." />;
   const d = o.data;
   if (!d) return <Skeleton className="h-40" />;
   return (

@@ -19,9 +19,23 @@ Implementasi frontend tahap pertama. Semua perubahan katalog, harga, undangan da
 | alive | botanical-elegance | Latar dan bingkai bergerak dengan scroll timeline jika tersedia. Gerak lembut menonaktifkan parallax. |
 | story | senja-romantis | Ilustrasi SVG dengan pergantian adegan judul, acara dan lokasi. Gunakan jadwal pertama yang lengkap. |
 | beyond | gala-emas | Tiga tombol bintang membuka sapaan. Status permainan lokal per tampilan. |
-| infinity | lilin-keraton | Kubus CSS dengan empat sudut pandang judul, acara, lokasi dan pesan. Tidak menerima model GLB. |
+| infinity | lilin-keraton | Kubus CSS dengan gestur geser dan empat tombol untuk judul, acara, lokasi dan pesan. Tidak menerima model GLB. |
 
 InvitationRenderer menampilkan informasi inti, RSVP dan buku tamu. Journey dimuat terpisah untuk tiga tingkat atas. Keepsake hanya dimuat oleh Infinity. Gunakan prefers-reduced-motion dan sediakan tombol lewati. Anggaran perangkat acuan ada di [PERFORMANCE_BUDGET](../../frontend/PERFORMANCE_BUDGET.md). Pengujian browser desktop dan emulasi mobile belum mengukur ponsel kelas rendah.
+
+## Koleksi dan pratinjau publik
+
+Lima contoh baru memakai ilustrasi SVG lokal yang disertakan saat build. Desain ini dapat dipakai seperti produk lain di katalog. Daftar awal ada di [collection.ts](../../frontend/src/services/mock/collection.ts). Demo menambahkan ID yang belum tersedia saat membaca penyimpanan v4. Publikasi Studio tetap menggunakan manifest versi 1 dan aset raster.
+
+| Desain | Acara | Paket | Alamat pratinjau |
+| --- | --- | --- | --- |
+| Hilal Keemasan | Khitanan | Essential | /preview/hilal |
+| Telaga Senja | Pernikahan | Alive | /preview/telaga |
+| Savana Jingga | Pernikahan | Story | /preview/savana |
+| Naik ke Angkasa | Ulang tahun | Beyond | /preview/angkasa |
+| Astara | Pernikahan | Infinity | /preview/astara |
+
+Untuk desain dengan beberapa kategori, uji jalur /categories/khitanan hingga editor. Periksa bahwa judul, profil dan jadwal sesuai acara. Untuk menguji ulang tautan kampanye, terbitkan revisi Studio dan buka slug lama. Tautan katalog merujuk versi terbit dalam seri yang sama. Undangan tersimpan tetap memakai ID versinya.
 
 ## Kontrak dan keamanan
 

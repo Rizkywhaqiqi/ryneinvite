@@ -148,11 +148,20 @@ test("Studio rejects scripts, publishes two variants and restores a previous ver
 test("Essential with coupon and referral cannot use scanner before or after payment", async ({
   page,
 }) => {
-  await page.goto("/login");
-  await page.getByTestId("auth-demo-customer").click();
-  await page.getByTestId("total").waitFor();
-  await page.goto("/app/invitations/inv-002");
-  await page.getByText("Lanjut bayar").click();
+  await page.goto("/templates/hilal");
+  await page.getByTestId("detail-use-btn").click();
+  await page.getByTestId("auth-email-input").fill("pembeli.baru@example.com");
+  await page.getByTestId("auth-request-otp-btn").click();
+  await page.getByTestId("auth-otp-input").fill("123456");
+  await page.getByTestId("auth-verify-otp-btn").click();
+  await page.getByTestId("wizard-title").fill("Khitanan Fajar");
+  await page.getByTestId("wizard-name-a").fill("Fajar");
+  await page.getByTestId("wizard-save-draft").click();
+  await page.getByTestId("editor-publish-btn").waitFor();
+  const id = new URL(page.url()).pathname.split("/")[3];
+  await page.goto("/app/invitations/" + id);
+  await expect(page.getByText("Pindai QR tamu")).toHaveCount(0);
+  await page.getByRole("link", { name: "Lanjut bayar", exact: true }).click();
   await expect(page.getByTestId("checkout-total")).toContainText("49.000");
   await page.getByTestId("checkout-coupon-input").fill("WEDDING10");
   await page.getByTestId("checkout-referral-input").fill("RYNE-SITI");
@@ -161,15 +170,15 @@ test("Essential with coupon and referral cannot use scanner before or after paym
   await page.getByTestId("checkout-create-order").click();
   await page.getByTestId("payment-simulate-paid").click();
   await expect(page.getByTestId("result-publish-btn")).toBeVisible();
-  const snapshot = await page.evaluate(() => {
+  const snapshot = await page.evaluate((id) => {
     const db = JSON.parse(localStorage.getItem("ryneinvite_demo_store_v4")!);
     return [
       db.referrals.at(-1).commissionAmount,
-      db.invitations.find((i: { id: string }) => i.id === "inv-002").expiresAt,
+      db.invitations.find((i: { id: string }) => i.id === id).expiresAt,
     ];
-  });
+  }, id);
   expect(snapshot).toEqual([2205, null]);
-  await page.goto("/app/invitations/inv-002?scan=1");
+  await page.goto("/app/invitations/" + id + "?scan=1");
   await expect(page.getByText(/Naik ke Alive/)).toBeVisible();
   await expect(page.getByText("Pindai QR tamu")).toHaveCount(0);
   await expect(page.getByText("Unduh Ryne Memories")).toBeVisible();

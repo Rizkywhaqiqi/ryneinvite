@@ -7,6 +7,10 @@ Acuan aktif ada di [roadmap](../plan/plan.md) dan [panduan implementasi](../docs
 - Satu transaksi tambahan pada Alive ke atas memberi 100 QR seharga Rp15.000. Penerbitan menghabiskan satu kuota per token. RSVP, kunjungan dan jumlah anggota keluarga dipisahkan. Semua paket memperoleh arsip ringkas.
 - Versi demo v4 tidak memigrasikan data browser v3. QRIS, konfigurasi, publikasi, referral, check-in dan penjualan adalah simulasi. Belum ada endpoint produksi.
 
+## Alur demo publik
+
+Dari katalog atau beranda, pembeli bisa mencoba desain sebelum masuk. Pertahankan kategori pada halaman detail, pratinjau dan wizard. Percobaan tidak mengubah produk maupun undangan pelanggan lain. Simpan setelah masuk dan periksa kelengkapan ketika terbit. Harga, kuota dan periode tetap mengikuti roadmap. Lihat [alur yang sudah tersedia](../frontend/IMPLEMENTATION_STATUS.md).
+
 ---
 
 ## Referensi historis sebelum lima paket

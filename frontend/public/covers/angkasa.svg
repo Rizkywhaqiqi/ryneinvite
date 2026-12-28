@@ -1,0 +1,26 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 600 840">
+<defs>
+ <linearGradient id="day" x2="0" y2="1"><stop stop-color="#6e94bc"/><stop offset=".47" stop-color="#ffcaac"/><stop offset="1" stop-color="#9b5370"/></linearGradient>
+ <g id="balloon">
+ <path stroke="#833e42" stroke-width="3" fill="none" d="M-34 65L-14 118H14L34 65"/>
+ <path fill="#c9744b" d="M-21 105h42l-6 32h-30z"/>
+ <path fill="#ef7b66" d="M-30 73C-272 -176 272 -176 30 73Z"/>
+ <path fill="#fff0cd" d="M-20 73C-180 -176 180 -176 20 73Z"/>
+ <path fill="#df594c" d="M-9 73C-69 -176 69 -176 9 73Z"/>
+ <path fill="#844453" d="M-33 71h66v9h-66z"/>
+ </g>
+ <path id="cloud" fill="#fff3da" d="M0 0q12 -51 75 -43c6 -96 148 -96 170 0q64 -12 80 43Z"/>
+ <path id="spark" fill="#fff6dc" d="M0 -20Q2 -2 16 0Q2 2 0 20Q-2 2 -16 0Q-2 -2 0 -20"/>
+</defs>
+<path fill="url(#day)" d="M0 0h600v840H0z"/>
+<circle cx="298" cy="298" r="194" fill="#fcd19f" opacity=".55"/>
+<use href="#cloud" transform="translate(-98 264) scale(.95)"/><use href="#cloud" transform="translate(400 210) scale(.85)"/>
+<use href="#balloon" transform="translate(119 342) scale(.58) rotate(-9)"/><use href="#balloon" transform="translate(491 297) scale(.39) rotate(12)"/>
+<use href="#balloon" transform="translate(299 214) scale(1.32) rotate(7)"/>
+<use href="#spark" x="162" y="103"/><use href="#spark" x="414" y="356"/><use href="#spark" x="70" y="167"/><use href="#spark" x="442" y="74"/>
+<use href="#cloud" transform="translate(-130 518) scale(1.2)"/><use href="#cloud" transform="translate(342 493) scale(1.4)"/>
+<path fill="#bb6372" d="M0 467Q164 428 396 604L600 531V840H0Z"/>
+<path fill="#87465a" d="M0 694Q380 479 600 495V840H0Z"/>
+<path fill="#61394f" d="M0 604Q250 604 600 785V840H0Z"/>
+<use href="#spark" x="103" y="717"/><use href="#spark" x="519" y="673"/>
+</svg>

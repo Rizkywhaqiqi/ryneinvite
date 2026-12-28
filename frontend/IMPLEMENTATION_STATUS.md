@@ -7,6 +7,13 @@ Acuan aktif ada di [roadmap](../plan/plan.md) dan [panduan implementasi](../docs
 - Satu transaksi tambahan pada Alive ke atas memberi 100 QR seharga Rp15.000. Penerbitan menghabiskan satu kuota per token. RSVP, kunjungan dan jumlah anggota keluarga dipisahkan. Semua paket memperoleh arsip ringkas.
 - Versi demo v4 tidak memigrasikan data browser v3. QRIS, konfigurasi, publikasi, referral, check-in dan penjualan adalah simulasi. Belum ada endpoint produksi.
 
+## Alur penjualan di browser
+
+- Beranda, harga dan katalog menyediakan demo sebelum login. Lima desain baru ada di [panduan koleksi](../docs/template-system/README.md). Formulir percobaan memakai data contoh. Pada desain Studio dengan sampul tetap, kolom foto tidak muncul.
+- Nama, tanggal, desain dan acara mengikuti proses masuk. Draf sementara dipisahkan per akun dan pilihan awal di tab yang sama. Menyimpan atau membuka editor membuat draf. Ringkasan menunjukkan tindakan berikutnya.
+- Pemeriksaan responsif ada di tests/e2e/sales.spec.ts. Uji juga kegagalan pembayaran, akses lewat URL sukses saat pesanan masih tertunda, kupon pelanggan baru, dan publikasi draf belum lengkap.
+- Superadmin menampilkan hitungan tindakan lokal sepanjang waktu. Muat ulang dapat menambah jumlah kunjungan. Angka ini tidak mengukur pengguna unik, konversi lintas perangkat atau laba aktual. Belum ada analitik produksi, testimoni pelanggan terverifikasi, pembayaran nyata atau pembagian tautan lintas perangkat.
+
 ---
 
 ## Referensi historis sebelum lima paket

@@ -23,7 +23,7 @@ test("demo customer can change a draft package, pay and publish", async ({
   await page.goto("/app/invitations/inv-002");
   await page.getByText("Ganti paket", { exact: true }).first().click();
   await page.getByRole("dialog").getByRole("button", { name: /Alive/ }).click();
-  await page.getByText("Lanjut bayar").click();
+  await page.getByRole("link", { name: "Lanjut bayar", exact: true }).click();
   await expect(page.getByTestId("checkout-package-tier")).toHaveText("Alive");
   await page.getByTestId("checkout-create-order").click();
   await page.getByTestId("payment-simulate-paid").click();

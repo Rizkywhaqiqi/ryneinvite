@@ -1,3 +1,4 @@
+import {missingDetails} from "@/features/invitations/readiness";
 import {Tools} from "@/features/shop/Tools"
 import { useState, type ReactNode } from "react";
 import { Link, NavLink, useParams } from "react-router-dom";
@@ -125,7 +126,8 @@ function List({
               to={base + i.id + (target ? "/" + target : "")}
             >
               <StatusBadge status={i.status} />
-              <h2 className="font-heading text-xl">{i.title}</h2>
+              <h2 className="font-heading text-xl break-words">{i.title}</h2>
+              {dashboard&&<p className="text-sm font-medium text-olive-dark dark:text-sand">{nextAction(i)}</p>}
               <p className="text-sm text-muted-foreground">
                 {i.templateName} · {formatDate(i.updatedAt)}
                 {i.expiresAt&&<span className="mt-1 block">Aktif sampai {formatDate(i.expiresAt)}{Date.parse(i.expiresAt)-Date.now()<30*86400000?" · Simpan arsip":""}</span>}
@@ -136,6 +138,14 @@ function List({
       )}
     </div>
   );
+}
+function nextAction(i:Invitation){
+  if(i.status==="expired"||i.status==="archived")return "Periksa arsip";
+  if(i.revised)return "Tinjau perubahan sebelum terbit";
+  if(i.status==="published")return "Bagikan tautan dan pantau RSVP";
+  const missing=missingDetails(i.content);
+  if(missing.length)return "Lengkapi "+missing.join(", ");
+  return i.paid?"Siap diterbitkan":"Periksa pratinjau sebelum membayar";
 }
 export function Dashboard() {
   return <List title="Ringkasan" dashboard />;
@@ -195,6 +205,8 @@ export function InvitationOverview() {
               {i.paid ? "Kelola publikasi" : "Lanjut bayar"}
             </Link>
           </div>
+          <p className="text-sm" data-testid="next-action">{nextAction(i)}</p>
+          {i.status==="published"&&<Stats inv={i}/>}
           <Tools i={i}/>{i.status === "published" && <PublicLink inv={i} />}
           {open && (
             <PackageDialog invitationId={i.id} open onOpenChange={setOpen} />
@@ -211,6 +223,8 @@ function PublicLink({ inv }: { inv: Invitation }) {
         {publicUrl(inv)}
       </a>
       <CopyButton testId="copy-public-link" value={publicUrl(inv)} />
+      <Link className="underline" to={base+inv.id+"/guests"}>Siapkan tautan personal</Link>
+      <p className="w-full text-xs text-muted-foreground">Tautan umum dapat dibuka berulang kali tanpa memakai QR. Selama demo, tautan hanya berfungsi di browser ini.</p>
     </div>
   );
 }
@@ -218,7 +232,7 @@ export function InvitationPreviewPage() {
   return (
     <Detail>
       {(i) => (
-        <div className="mx-auto max-w-md overflow-hidden rounded-xl">
+        <div className="relative mx-auto h-[75svh] max-w-md overflow-y-auto rounded-xl">
           <InvitationRenderer
             content={i.content}
             mode="preview"
@@ -245,6 +259,7 @@ export function PublishPage() {
   return (
     <Detail>
       {(i) => {
+        const missing=missingDetails(i.content);
         const live = i.status === "published";
         const action = live&&i.revised?"Terbitkan perubahan":live ? "Batalkan publikasi" : "Publikasikan";
         return (
@@ -256,9 +271,10 @@ export function PublishPage() {
             ) : (
               <p className="break-all">{publicUrl(i)}</p>
             )}
+            {missing.length>0&&(!live||i.revised)&&<p role="alert" className="text-sm">Lengkapi {missing.join(", ")} sebelum terbit. <Link className="underline" to={base+i.id+"/editor"}>Buka editor</Link></p>}
             {i.paid ? (
               <Button
-                disabled={change.isPending||i.status==="expired"}
+                disabled={change.isPending||i.status==="expired"||((!live||i.revised)&&missing.length>0)}
                 onClick={() => {
                   if (window.confirm(action + " undangan " + i.title + "?"))
                     change.mutate(i);

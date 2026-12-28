@@ -14,6 +14,12 @@ yarn dev
 
 Buka http://localhost:3000. Data demo tersimpan di browser. Login, pembayaran, publikasi dan check-in belum terhubung ke backend produksi. Gunakan data fiktif.
 
+## Menguji alur pembeli
+
+Buka beranda dan pilih Pernikahan, Khitanan atau Ulang Tahun. Tekan **Coba demo**, isi data contoh, lalu masuk untuk melanjutkan. Periksa harga dan desain sebelum menyimpan draf ke editor. Gunakan simulasi pembayaran tanpa transfer uang. Lengkapi jadwal serta profil sebelum terbit.
+
+Di halaman harga, setiap paket memiliki tautan ke demo. Lihat [cakupan dan batas demo](frontend/IMPLEMENTATION_STATUS.md).
+
 ## Pemeriksaan
 
 Jalankan `yarn typecheck`, `yarn lint` dan `yarn build` di folder `frontend`. Hasil build berada di `frontend/dist`.

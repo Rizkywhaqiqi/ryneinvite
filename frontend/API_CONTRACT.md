@@ -7,6 +7,13 @@ Acuan aktif ada di [roadmap](../plan/plan.md) dan [panduan implementasi](../docs
 - Satu transaksi tambahan pada Alive ke atas memberi 100 QR seharga Rp15.000. Penerbitan menghabiskan satu kuota per token. RSVP, kunjungan dan jumlah anggota keluarga dipisahkan. Semua paket memperoleh arsip ringkas.
 - Versi demo v4 tidak memigrasikan data browser v3. QRIS, konfigurasi, publikasi, referral, check-in dan penjualan adalah simulasi. Belum ada endpoint produksi.
 
+## Kontrak demo pembelian
+
+- Katalog memproses pengurutan sebelum paginasi. published() mengambil halaman hingga selesai untuk pemilih desain frontend. Saat katalog membesar, gunakan filter dan paginasi server untuk setiap tampilan.
+- Parameter event hanya memilih kategori yang didukung template. Pesan ryne:trial memindahkan nama, tanggal dan sampul antara induk dan iframe dengan origin dan sumber yang diperiksa. Data percobaan disimpan sementara di sessionStorage ketika pengguna melanjutkan.
+- create menerima konten awal setelah pengguna masuk. Simpan judul, kategori, paket minimum dan desain bersama konten. Pratinjau wizard tidak menulis undangan. Saat publish, wajib ada judul, nama, tanggal dan lokasi setiap jadwal.
+- Periksa batas kupon per pengguna dan pembelian pertama saat menghitung harga dan menyimulasikan pelunasan. Halaman hasil memeriksa status pesanan. Produksi membutuhkan verifikasi webhook, transaksi atomik, idempotensi dan otorisasi pemilik di server.
+
 ---
 
 ## Referensi historis sebelum lima paket

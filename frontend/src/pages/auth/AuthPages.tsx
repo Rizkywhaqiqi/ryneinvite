@@ -120,7 +120,7 @@ export function LoginPage({ mode = "login" }: { mode?: "login" | "register" }) {
         </form>
       )}
       <p className="mt-8 text-center text-sm text-charcoal/65">
-        {mode === "login" ? <>Belum punya akun? <Link to="/register" className="text-olive underline" data-testid="auth-to-register">Daftar</Link></> : <>Sudah punya akun? <Link to="/login" className="text-olive underline" data-testid="auth-to-login">Masuk</Link></>}
+        {mode === "login" ? <>Belum punya akun? <Link to={"/register"+location.search} className="text-olive underline" data-testid="auth-to-register">Daftar</Link></> : <>Sudah punya akun? <Link to={"/login"+location.search} className="text-olive underline" data-testid="auth-to-login">Masuk</Link></>}
       </p>
       <p className="mt-3 text-center text-xs text-charcoal/50">Tidak dapat mengakses email Anda? Hubungi <Link to="/contact" className="underline">dukungan</Link> untuk pemulihan akun.</p>
       <div className="mt-6 grid grid-cols-2 gap-2 border-t border-charcoal/10 pt-6">

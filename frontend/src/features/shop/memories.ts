@@ -1,3 +1,4 @@
+import {collection} from "@/services/mock/collection";
 import {artwork} from "@/features/studio/manifest";
 import {read,included} from "./rules";
 import { zip, strToU8 } from "fflate";
@@ -52,6 +53,15 @@ export async function download(
   for (const [j, url] of urls.entries()) {
     report("Foto " + (j + 1) + " / " + urls.length);
     try {
+      // Only these bundled covers are trusted. Never embed externally supplied SVG.
+      if(collection.some(([slug])=>url==="/covers/"+slug+".svg")){
+        const response=await fetch(url,{credentials:"omit",redirect:"error"});
+        if(!response.ok||!response.headers.get("content-type")?.startsWith("image/svg+xml"))throw Error();
+        const raw=await response.text();
+        if(raw.length>32000)throw Error();
+        images.push('<img alt="Sampul" src="data:image/svg+xml,'+encodeURIComponent(raw)+'">');
+        continue;
+      }
       if (!url||bytes >= 16e6 || !/^(https:\/\/|data:image\/webp;base64,)/i.test(url)) throw Error();
       const r = await fetch(url, {
         signal: AbortSignal.timeout(4000),

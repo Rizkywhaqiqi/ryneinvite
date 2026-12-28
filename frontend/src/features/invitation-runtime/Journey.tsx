@@ -25,50 +25,84 @@ export default function Journey({ content }: { content: InvitationContent }) {
         </Suspense>
       ) : (
         <div className="relative mx-auto max-w-md">
-          <svg className="w-full" viewBox="0 0 400 230" aria-hidden="true">
-            <rect
-              x="30"
-              width="340"
-              height="230"
-              rx="115"
-              fill="var(--inv-accent)"
-              opacity=".13"
-            />
-            <circle
-              cx={120 + step * 76}
-              cy={96 - step * 19}
-              r="39"
-              fill="var(--inv-accent)"
-              className="motion-safe:transition-all motion-safe:duration-700"
-            />
-            <path
-              d="M20 185Q117 71 224 156T380 131V222H20Z"
-              fill="var(--inv-accent)"
-              opacity=".55"
-            />
-            <path
-              d="M0 170Q86 227 215 177T400 165V230H0Z"
-              fill="var(--inv-fg)"
-              opacity=".75"
-            />
-            {[50, 80, 310, 344].map((x, j) => (
-              <g
-                key={x}
-                transform={`translate(${x} ${[170, 185, 155, 151][j]})`}
-              >
-                <path d="M0 0V-58" stroke="var(--inv-fg)" strokeWidth="3" />
-                <ellipse
-                  cy="-59"
-                  rx="15"
-                  ry={26 + j * 4}
-                  fill="var(--inv-fg)"
-                />
-              </g>
-            ))}
-            <path d="M175 185L199 159L224 185V216H175Z" fill="var(--inv-bg)" />
-            <path d="M165 189L199 151L233 189Z" fill="var(--inv-accent)" />
-            <path d="M193 216V196Q199 187 205 196V216" fill="var(--inv-fg)" />
-          </svg>
+          {master === "beyond" ? (
+            <div className="relative overflow-hidden rounded-t-full bg-[#492d52]">
+              <img
+                className="aspect-[4/3] w-full object-cover object-top opacity-80"
+                src={
+                  content.organizer.mode === "couple"
+                    ? "/covers/telaga.svg"
+                    : "/covers/angkasa.svg"
+                }
+                alt=""
+                loading="lazy"
+              />
+              <div className="absolute inset-x-0 bottom-0 bg-gradient-to-t from-[#35213c] to-transparent pt-16 pb-4">
+                <div
+                  className="mx-auto flex justify-center gap-2"
+                  aria-hidden="true"
+                >
+                  {[0, 1, 2].map((n) => (
+                    <span
+                      key={n}
+                      className={
+                        "h-1.5 w-10 rounded-full " +
+                        (n < found.length ? "bg-amber-200" : "bg-white/40")
+                      }
+                    />
+                  ))}
+                </div>
+              </div>
+            </div>
+          ) : (
+            <svg className="w-full" viewBox="0 0 400 230" aria-hidden="true">
+              <rect
+                x="30"
+                width="340"
+                height="230"
+                rx="115"
+                fill="var(--inv-accent)"
+                opacity=".13"
+              />
+              <circle
+                cx={120 + step * 76}
+                cy={96 - step * 19}
+                r="39"
+                fill="var(--inv-accent)"
+                className="motion-safe:transition-all motion-safe:duration-700"
+              />
+              <path
+                d="M20 185Q117 71 224 156T380 131V222H20Z"
+                fill="var(--inv-accent)"
+                opacity=".55"
+              />
+              <path
+                d="M0 170Q86 227 215 177T400 165V230H0Z"
+                fill="var(--inv-fg)"
+                opacity=".75"
+              />
+              {[50, 80, 310, 344].map((x, j) => (
+                <g
+                  key={x}
+                  transform={`translate(${x} ${[170, 185, 155, 151][j]})`}
+                >
+                  <path d="M0 0V-58" stroke="var(--inv-fg)" strokeWidth="3" />
+                  <ellipse
+                    cy="-59"
+                    rx="15"
+                    ry={26 + j * 4}
+                    fill="var(--inv-fg)"
+                  />
+                </g>
+              ))}
+              <path
+                d="M175 185L199 159L224 185V216H175Z"
+                fill="var(--inv-bg)"
+              />
+              <path d="M165 189L199 151L233 189Z" fill="var(--inv-accent)" />
+              <path d="M193 216V196Q199 187 205 196V216" fill="var(--inv-fg)" />
+            </svg>
+          )}
           {master === "story" ? (
             <>
               <p className="mt-6 font-heading text-2xl" aria-live="polite">
@@ -90,16 +124,24 @@ export default function Journey({ content }: { content: InvitationContent }) {
                   disabled={found.includes(i)}
                   onClick={() => mark([...found, i])}
                   className="absolute grid size-11 place-items-center rounded-full bg-white text-3xl text-amber-700 shadow disabled:opacity-20"
-                  style={{ top: [32, 5, 23][i] + "%", left: x + "%" }}
+                  style={{ top: [29, 12, 36][i] + "%", left: x + "%" }}
                 >
                   ✦
                 </button>
               ))}
               <p className="mt-6 font-heading text-xl" aria-live="polite">
                 {found.length === 3
-                  ? content.opening.greeting
+                  ? content.opening.greeting || "Sampai jumpa di acara kami!"
                   : "Temukan tiga bintang · " + found.length + "/3"}
               </p>
+              {found.length === 3 && (
+                <button
+                  className="mt-3 px-3 py-2 underline"
+                  onClick={() => mark([])}
+                >
+                  Main lagi
+                </button>
+              )}
             </>
           )}
         </div>
