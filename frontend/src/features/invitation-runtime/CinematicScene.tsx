@@ -204,7 +204,7 @@ function scenery(c: Content, slot: MotionSlot, film: boolean) {
     return {
       url:
         artwork(inside?.asset) ||
-        (film && slot === "header" && !theme.asset
+        (film && slot === "header"
           ? null
           : c.cover.image || artwork(theme.asset) || backdrop(theme.scene!)),
       props: inside ?? {
@@ -252,9 +252,13 @@ export function CinematicScene({
   const animatedBg =
     s.background !== "still" || (!film && (s.depth || s.camera));
   const poster = !film && (slot === "cover" || slot === "header");
+  // Lakeside already has a live panorama. Only render a local photograph
+  // when the scene explicitly has one; motion alone must not clone the cover.
   const image =
     s.fill === "master" &&
-    (url || (animatedBg ? backdrop(c.theme.scene!) : null));
+    (url || (!film && animatedBg ? backdrop(c.theme.scene!) : null));
+  const localBackground = !!image || s.fill !== "master";
+  const sharedPanorama = film && !localBackground;
   const manual = ctl?.slot === slot && ctl.playhead !== undefined;
   const seek = useRef<((ms: number, total: number) => void) | null>(null);
   const soft = reading || c.theme.motion === "soft";
@@ -269,10 +273,11 @@ export function CinematicScene({
     image: !!image,
   });
   useLayoutEffect(() => {
-    const { s, tracks, scrollIds } = JSON.parse(spec) as {
+    const { s, tracks, scrollIds, image: hasImage } = JSON.parse(spec) as {
       s: SceneStyle;
       tracks: MotionTrack[];
       scrollIds: string[];
+      image: boolean;
     };
     const host = root.current!,
       doc = host.ownerDocument,
@@ -443,7 +448,7 @@ export function CinematicScene({
               ),
             );
       }
-      if (s.background !== "still") {
+      if (s.background !== "still" && (!film || s.fill !== "master" || hasImage)) {
         const push = s.background === "push";
         const transforms =
           s.background === "drift"
@@ -581,6 +586,9 @@ export function CinematicScene({
       ref={root}
       data-poster={poster}
       data-film={film}
+      data-local-background={localBackground}
+      data-shared-panorama={sharedPanorama}
+      data-fill={s.fill}
       data-reading={reading}
     >
       <div className="cs-reveal">
@@ -608,7 +616,9 @@ export function CinematicScene({
               )}
             </div>
           </div>
-          {image && !poster && <div className="cs-scrim" />}
+          {((image && !poster) ||
+            (c.theme.scene === "aurora-film" && s.fill === "master")) &&
+            <div className="cs-scrim" />}
           {!!props.glare && (
             <div className="cs-glare" style={{ opacity: props.glare / 100 }} />
           )}

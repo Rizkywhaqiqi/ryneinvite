@@ -472,3 +472,25 @@ test("Cinematic Studio | independent inside and section artwork without a top ba
   await select("cover");
   await expect(image("cover")).toHaveAttribute("src",cover!);
 });
+
+test("Lakeside v6 uses one scenery and no section card", async ({page}) => {
+  const d = await studio(page);
+  await page.getByTestId("model-beyond").click();
+  await page.getByText("Buka Cinematic Studio").click();
+  const f = d.frameLocator("iframe");
+  await d.getByLabel("Bagian undangan").selectOption("schedule");
+  await d.getByRole("button",{name:"Latar",exact:true}).click();
+  const host=f.locator("[data-shot=schedule]");
+  await expect(host.locator(".cine-copy")).toHaveCSS("background-color","rgba(0, 0, 0, 0)");
+  await expect(host.locator(".cine-copy")).toHaveCSS("backdrop-filter","none");
+  await expect(host).toHaveAttribute("data-shared-panorama","true");
+  await d.getByLabel("Gerak latar").selectOption("push");
+  await expect(host.locator(".cs-background img")).toHaveCount(0);
+  await expect(host.locator(".cs-reveal")).toHaveCSS("background-color","rgba(0, 0, 0, 0)");
+  await d.getByLabel("Jenis latar").selectOption("solid");
+  await expect(host).toHaveAttribute("data-local-background","true");
+  await expect(host.locator(".cs-art")).not.toHaveCSS("background-color","rgba(0, 0, 0, 0)");
+  await d.getByLabel("Jenis latar").selectOption("master");
+  await expect(host).toHaveAttribute("data-shared-panorama","true");
+  await expect(f.getByTestId("inv-section-schedule")).toHaveCount(1);
+});

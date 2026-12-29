@@ -172,21 +172,27 @@ export default function Lakeside({
           manual?: number,
         ) {
           const cfg = settings.current?.[key === "intro" ? "header" : key];
-          if (!cfg || still || (!cfg.camera && !cfg.depth)) return base;
+          if (!cfg || still) return base;
+          const shared = stop.querySelector('[data-shared-panorama="true"]');
+          if (!shared) return base;
+          if (!cfg.camera && !cfg.depth && cfg.background === "still") return base;
           const rect = stop.getBoundingClientRect();
           const progress =
             manual ?? clamp((height - rect.top) / (height + rect.height));
           const at = (a: number, b: number) => (a + (b - a) * progress) / 100;
+          const drift = cfg.background === "drift" ? (progress - 0.5) * 0.1 : 0;
+          const zoom = cfg.background === "push" ? progress * 0.16
+            : cfg.background === "pull" ? (1 - progress) * 0.16 : 0;
           return {
             ...base,
-            x: cfg.camera ? at(cfg.x, cfg.endX) : base.x,
+            x: clamp((cfg.camera ? at(cfg.x, cfg.endX) : base.x) + drift),
             y: clamp(
               (cfg.camera ? at(cfg.y, cfg.endY) : base.y) +
                 ((progress - 0.5) * cfg.depth) / 100,
             ),
             zoom:
               (cfg.camera ? at(cfg.zoom, cfg.endZoom) : base.zoom) +
-              Math.abs(cfg.depth) / 100,
+              Math.abs(cfg.depth) / 100 + zoom,
           };
         }
         const seek = manualStop?.dataset.progress;
@@ -293,7 +299,7 @@ export default function Lakeside({
     </>
   );
   const index = Math.max(0, keys.indexOf(active));
-  const layer = active === "intro" ? undefined : c.theme.layers?.[active];
+  const layer = active === "intro" ? c.theme.layers?.header : c.theme.layers?.[active];
   return (
     <div
       ref={root}
@@ -313,11 +319,11 @@ export default function Lakeside({
         <canvas
           ref={canvas}
           style={{
-            filter: layer?.blur ? "blur(" + layer.blur + "px)" : undefined,
+            filter: layer?.blur && (!c.theme.cinema || !layer.asset) ? "blur(" + layer.blur + "px)" : undefined,
           }}
         />
         <div className="cine-shade" />
-        {!!layer?.glare && (
+        {!c.theme.cinema && !!layer?.glare && (
           <div className="cine-glare" style={{ opacity: layer.glare / 100 }} />
         )}
       </div>

@@ -779,7 +779,9 @@ export function CinemaPanels({
           <>
             <small>
               {sharedCover
-                ? "Halaman dalam memakai sampul jika belum memiliki latar sendiri."
+                ? (m.scene === "aurora-film"
+                    ? "Sampul terpisah dari panorama halaman dalam."
+                    : "Halaman dalam memakai sampul jika belum memiliki latar sendiri.")
                 : "Gambar ini hanya untuk bagian yang dipilih."}
             </small>
             {imagePicker}

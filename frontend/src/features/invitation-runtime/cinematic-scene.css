@@ -302,3 +302,29 @@
   cursor: grabbing;
   z-index: 20;
 }
+
+/* Lakeside v6: the entire scene is a single visual surface. Keep individual
+   fields/buttons usable without wrapping the entire section in a second card. */
+[data-cinema="true"][data-scene="aurora-film"] .cine-stop > .cs-host .cine-copy,
+[data-cinema="true"][data-scene="aurora-film"] .cine-intro > .cs-host .cine-intro-copy,
+[data-cinema="true"][data-scene="aurora-film"] .ry-letter {
+  background: transparent !important;
+  border: 0;
+  box-shadow: none;
+  backdrop-filter: none;
+  text-shadow: none;
+}
+[data-cinema="true"][data-scene="aurora-film"] .cs-host[data-film="true"] .cs-reveal {
+  background: transparent;
+}
+[data-cinema="true"][data-scene="aurora-film"] .cs-host[data-local-background="true"] .cs-art {
+  /* Transparent PNGs and moving/zoomed images must not reveal another panorama. */
+  background: var(--inv-bg);
+}
+[data-cinema="true"][data-scene="aurora-film"] .cs-host[data-film="true"] .cs-scrim,
+[data-cinema="true"][data-scene="aurora-film"] .ry-cinematic .cs-scrim {
+  background: color-mix(in srgb, var(--inv-bg) 58%, transparent);
+}
+[data-cinema="true"][data-scene="aurora-film"] .cine-stop > .cs-host .cine-copy {
+  padding: 0;
+}
