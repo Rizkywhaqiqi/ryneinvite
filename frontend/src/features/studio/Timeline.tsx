@@ -1,11 +1,6 @@
 import { bound, stamp, trackName, type Panel } from "./cinemaTools";
 import type { Playhead } from "../invitation-runtime/studioClock";
-import {
-  useRef,
-  useState,
-  useSyncExternalStore,
-  type PointerEvent,
-} from "react";
+import { useRef, useState, useLayoutEffect, type PointerEvent } from "react";
 import {
   Pause,
   Play,
@@ -49,10 +44,30 @@ export function Timeline({
   apply,
   addPoint,
 }: Props) {
-  const time = Math.min(
-    total,
-    useSyncExternalStore(playhead.subscribe, playhead.read),
-  );
+  // Advance a single CSS variable and timer instead of reconciling every clip on each frame.
+  const root = useRef<HTMLElement>(null);
+  const scrub = useRef<HTMLInputElement>(null);
+  const timer = useRef<HTMLSpanElement>(null);
+  const roll = useRef<HTMLDivElement>(null);
+  useLayoutEffect(() => {
+    const paint = () => {
+      const ms = Math.max(0, Math.min(total, playhead.read()));
+      root.current!.style.setProperty("--cursor", (100 * ms) / total + "%");
+      scrub.current!.value = String(Math.round(ms));
+      timer.current!.textContent = stamp(ms);
+    };
+    paint();
+    return playhead.subscribe(paint);
+  }, [total, playhead]);
+  useLayoutEffect(() => {
+    const el = roll.current!,
+      row = el.querySelector<HTMLElement>('[data-active="true"]');
+    if (!row) return;
+    const box = el.getBoundingClientRect(),
+      r = row.getBoundingClientRect();
+    if (r.bottom > box.bottom) el.scrollTop += r.bottom - box.bottom + 4;
+    else if (r.top < box.top + 24) el.scrollTop += r.top - box.top - 25;
+  }, [active?.id]);
   const effects: [Panel, string, number][] = [];
   if (
     scene.transition !== "none" ||
@@ -67,27 +82,40 @@ export function Timeline({
   const [zoom, setZoom] = useState(1);
   const drag = useRef<{
     start: number;
+    pointer: number;
     t: MotionTrack;
     mode: "move" | "end" | number;
     width: number;
     total: number;
   } | null>(null);
+  useLayoutEffect(() => {
+    if (drag.current && !tracks.some((t) => t.id === drag.current?.t.id))
+      drag.current = null;
+  }, [tracks]);
   function begin(
     e: PointerEvent<HTMLElement>,
     t: MotionTrack,
     mode: "move" | "end" | number,
   ) {
     e.stopPropagation();
+    if (e.button !== 0 || drag.current) return;
     e.currentTarget.setPointerCapture(e.pointerId);
     const width = e.currentTarget
       .closest(".rc-lane")!
       .getBoundingClientRect().width;
-    drag.current = { start: e.clientX, t, mode, width, total };
+    drag.current = {
+      start: e.clientX,
+      pointer: e.pointerId,
+      t,
+      mode,
+      width,
+      total,
+    };
     pick(t, typeof mode === "number" ? mode : undefined);
   }
   function move(e: PointerEvent) {
     const d = drag.current;
-    if (!d) return;
+    if (!d || d.pointer !== e.pointerId) return;
     const delta = ((e.clientX - d.start) * d.total) / d.width;
     const { t, mode } = d;
     if (mode === "move") {
@@ -111,9 +139,16 @@ export function Timeline({
     }
   }
   const scale = 100 / total;
-  const ticks = Math.max(4, Math.floor(total / 1000));
+  const ticks = Math.min(
+    Math.floor(8 * zoom),
+    Math.max(4, Math.floor(total / 1000)),
+  );
   return (
-    <section className="rc-timeline" aria-label="Timeline multitrack">
+    <section
+      ref={root}
+      className="rc-timeline"
+      aria-label="Timeline multitrack"
+    >
       <div className="rc-transport">
         <button aria-label="Kembali ke awal" onClick={() => seek(0)}>
           <RotateCcw />
@@ -126,7 +161,8 @@ export function Timeline({
           {playing ? <Pause /> : <Play />}
         </button>
         <output>
-          {stamp(time)} <span>/ {stamp(total)}</span>
+          <span className="rc-time" ref={timer} />{" "}
+          <span className="rc-total">/ {stamp(total)}</span>
         </output>
         <button
           title="Tambah keyframe"
@@ -152,10 +188,12 @@ export function Timeline({
         </button>
       </div>
       <div
+        ref={roll}
         className="rc-roll"
         onPointerMove={move}
-        onPointerUp={() => (drag.current = null)}
-        onPointerCancel={() => (drag.current = null)}
+        onLostPointerCapture={(e) => {
+          if (drag.current?.pointer === e.pointerId) drag.current = null;
+        }}
       >
         <div style={{ width: zoom * 100 + "%" }}>
           <div className="rc-row">
@@ -172,8 +210,8 @@ export function Timeline({
                 max={total}
                 step={1}
                 type="range"
-                value={time}
-                onChange={(e) => seek(e.target.valueAsNumber)}
+                ref={scrub}
+                onInput={(e) => seek(e.currentTarget.valueAsNumber)}
               />
             </div>
           </div>
@@ -183,12 +221,20 @@ export function Timeline({
               className="rc-row"
               data-active={t.id === active?.id}
             >
-              <button className="rc-track-name" onClick={() => pick(t)}>
+              <button
+                className="rc-track-name"
+                title={trackName(t, i, styles[t.id])}
+                onClick={() => pick(t)}
+              >
+                {styles[t.id]?.hidden && (
+                  <span aria-label="Tersembunyi">◌ </span>
+                )}
                 {trackName(t, i, styles[t.id])}
               </button>
               <div
                 className="rc-lane"
                 onPointerDown={(e) => {
+                  pick(t);
                   const r = e.currentTarget.getBoundingClientRect();
                   seek(((e.clientX - r.left) * total) / r.width);
                 }}
@@ -223,7 +269,7 @@ export function Timeline({
                     />
                   ))}
                 </div>
-                <i className="rc-cursor" style={{ left: time * scale + "%" }} />
+                <i className="rc-cursor" />
               </div>
             </div>
           ))}
@@ -247,7 +293,7 @@ export function Timeline({
                   className="rc-span"
                   style={{ width: end * scale + "%" }}
                 />
-                <i className="rc-cursor" style={{ left: time * scale + "%" }} />
+                <i className="rc-cursor" />
               </div>
             </div>
           ))}

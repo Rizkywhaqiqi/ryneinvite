@@ -271,3 +271,32 @@
 .cine-stop .cs-host[data-transition="stack"] .cs-reveal {
   background: color-mix(in srgb, var(--inv-bg) 45%, transparent);
 }
+
+.cs-anchor[data-selected="yes"] {
+  outline: 2px solid #16795f;
+  box-shadow: 0 0 0 3px #fffc;
+  outline-offset: 1px;
+}
+.cs-handle {
+  position: absolute;
+  right: -10px;
+  bottom: -10px;
+  width: 19px;
+  height: 19px;
+  border: 2px solid white;
+  border-radius: 6px;
+  box-shadow: 0 1px 5px #002b2588;
+  background: #16795f;
+  cursor: ew-resize;
+  z-index: 5;
+  touch-action: none;
+}
+.cs-handle::after {
+  content: "";
+  position: absolute;
+  inset: -5px;
+}
+.cs-anchor[data-edit="yes"]:active {
+  cursor: grabbing;
+  z-index: 20;
+}

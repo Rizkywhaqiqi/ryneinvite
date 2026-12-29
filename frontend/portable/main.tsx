@@ -10,6 +10,7 @@ import {
 } from "lucide-react-upstream";
 import "@/index.css";
 import CinematicStudio from "@/features/studio/CinematicStudio";
+import { recovered, type Session } from "@/features/studio/cinemaRecovery";
 import { supportsCinema } from "@/features/studio/cinema";
 import { validate, type Manifest } from "@/features/studio/manifest";
 import { backdrop } from "@/features/studio/models";
@@ -28,7 +29,19 @@ const client = new QueryClient({
   defaultOptions: { queries: { retry: false } },
 });
 export function Portable() {
-  const [m, set] = useState<Manifest>(examples[3]);
+  const [sessions, setSessions] = useState(recovered);
+  const [resume, setResume] = useState<Session | undefined>(sessions[0]);
+  const [m, set] = useState<Manifest>(() => {
+    if (resume) return resume.m;
+    for (const d of studioService.drafts()) {
+      try {
+        if (supportsCinema(d.m)) return validate(d.m);
+      } catch {
+        /* Keep usable masters available if a file is missing. */
+      }
+    }
+    return examples[3];
+  });
   const [editing, edit] = useState(true);
   const [message, say] = useState("");
   const [sample, example] = useState("");
@@ -46,10 +59,11 @@ export function Portable() {
       wait(false);
     }
   }
-  function open(source: Manifest) {
+  function open(source: Manifest, session?: Session) {
     if (!supportsCinema(source))
       throw Error("Pilih master sinematik Essential hingga Beyond v4–v6.");
     set(validate(source));
+    setResume(session);
     edit(true);
     say("");
   }
@@ -152,6 +166,25 @@ export function Portable() {
                 }}
               />
             </label>
+            {!!sessions.length && (
+              <select
+                value=""
+                aria-label="Pulihkan sesi"
+                onChange={(e) => {
+                  const item = sessions[Number(e.target.value)];
+                  if (item) void safely(async () => open(item.m, item));
+                }}
+              >
+                <option disabled value="">
+                  Pulihkan sesi ({sessions.length})
+                </option>
+                {sessions.map(({ m }, i) => (
+                  <option key={i} value={i}>
+                    {m.name} · {TIER_LABEL[m.master]}
+                  </option>
+                ))}
+              </select>
+            )}
             {!!drafts.length && (
               <select
                 value=""
@@ -174,17 +207,23 @@ export function Portable() {
           </div>
           {message && <p role="status">{message}</p>}
           <p>
-            Nama contoh hanya untuk pratinjau. Memilih master akan mengganti
-            desain aktif. Simpan draf dengan nama berbeda untuk membuat salinan.
+            Nama contoh hanya untuk pratinjau. Enam sesi terakhir dapat
+            dipulihkan di browser ini. Simpan draf dengan nama berbeda untuk
+            membuat salinan.
           </p>
         </section>
       </fieldset>
       {editing && (
         <CinematicStudio
           source={m}
+          resume={resume}
           sample={sample}
           guest={guest}
-          close={() => edit(false)}
+          close={() => {
+            setSessions(recovered());
+            setResume(undefined);
+            edit(false);
+          }}
           accept={(next, save) => {
             if (save) studioService.saveDraft(next);
             set(next);

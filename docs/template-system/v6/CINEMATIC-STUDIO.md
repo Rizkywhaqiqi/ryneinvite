@@ -8,8 +8,16 @@ Studio ini untuk pembuat master di Super Admin. Pelanggan memakai formulir undan
 2. Pilih bagian undangan di kiri. Di HP, geser deretan alat secara horizontal. Pilih **Tambah aset** lalu seret ornamen pada kanvas. Penggantian gambar mempertahankan titik gerak, durasi dan transformasi. Foto sampul pelanggan bisa menjadi sumber dinamis untuk layer.
 3. Pilih **Gerakan**. Gunakan preset atau tambah keyframe. Geser badan klip untuk mengubah jeda, tepi kanan untuk durasi, dan berlian di tengah untuk waktu keyframe. Penggeser di panel memberi kontrol yang sama. Putar semua layer di bagian tersebut bersama-sama.
 4. Atur transisi, warna, teks, foto, latar dan efek. Untuk efek berbasis gulir, timeline menyimulasikan progres. Gunakan **Mode tamu** untuk menilai jarak gulir sebenarnya dan menguji tombol. Uji lebar 360, 768 dan 1200 px, nama panjang, fitur opsional dan mode minim gerak.
-5. **Terapkan & kembali**, panah kembali dan Escape menerapkan perubahan ke desain aktif. **Simpan draf** menyimpan di browser ini. Gunakan nama berbeda sebelum menyimpan salinan. Ekspor ZIP sebagai cadangan sebelum membersihkan penyimpanan atau berpindah perangkat.
+5. **Simpan draf** menyimpan desain di browser tanpa menutup editor. Gunakan **Terapkan & kembali** atau panah kiri untuk kembali ke daftar master. Escape menutup bantuan, tampilan diperbesar atau mode tamu terlebih dahulu. Gunakan nama berbeda sebelum menyimpan salinan. Ekspor ZIP sebagai cadangan sebelum membersihkan penyimpanan atau berpindah perangkat.
 6. Di aplikasi, gunakan **Validasi & tinjau** lalu **Terbitkan desain**. Ini menambahkan versi katalog demo. Undangan lama tetap memakai versi yang sudah disimpan.
+
+## Mengedit lebih cepat
+
+- Tekan **Unggah** untuk menambah gambar langsung sebagai layer. **Ganti gambar** mempertahankan gerakan layer terpilih. Seret kotak hijau di sudut untuk mengatur ukuran. **Ke tengah** mengatur posisi ke 50% pada kedua sumbu. Klik angka di samping penggeser untuk mengetik nilai tepat lalu tekan Enter.
+- **Salin ke…** membawa layer beserta gambar dan gerakannya ke bagian lain. Menyalin ke sampul menghapus aksi dan efek gulir pada salinan. Tautan yang menuju bagian salinan itu sendiri juga dilepas. Gunakan panah di atas kanvas untuk berganti bagian atau gulir isi undangan. Interaksi tamu hanya berjalan di **Mode tamu**.
+- **Ctrl+S** menyimpan draf, **Ctrl+Z** mengurungkan, **Ctrl+Shift+Z** mengulangi dan **Ctrl+D** menduplikasi layer. Di Mac gunakan tombol Command. Saat fokus berada di kanvas, geser layer dengan panah, tahan Shift untuk langkah 5%, gunakan Delete untuk menghapus dan Spasi untuk putar atau jeda.
+- Studio menyimpan hingga enam sesi pemulihan lokal setelah jeda pengeditan 400 ms. Satu sesi memakai kombinasi nama desain, paket dan seri. Menu **Pulihkan sesi** mengembalikan bagian, panel dan layer. Versi HTML membuka sesi pemulihan terbaru, lalu memakai draf terakhir jika tidak ada sesi. Menyimpan draf menghapus cadangan sementara yang sesuai. Draf manual tetap terpisah.
+- Jika penyimpanan browser diblokir atau penuh, pertahankan tab terbuka dan gunakan **Ekspor ZIP** di bilah atas. Penyimpanan HTML lokal dapat berbeda menurut browser dan lokasi file. Gunakan ZIP untuk memindahkan desain.
 
 ## Empat contoh siap diimpor
 
@@ -35,7 +43,7 @@ Panel yang terkunci menjelaskan batas paket. Essential dan Alive tidak mendapat 
 
 ## Versi HTML lokal
 
-Dari direktori `frontend`, jalankan `node portable/build.mjs` setelah menginstal dependensi proyek. Hasilnya ada di `dist-portable/RyneInvite-Cinematic-Studio-v6.html`. Salinan ini memakai komponen React dan validator yang sama dengan aplikasi. Buka file hasil unduhan di Chromium dengan penyimpanan lokal aktif. Halaman awal membuka Beyond. Tekan panah kiri untuk memilih master, mengatur nama, menguji data contoh, memuat draf atau memindahkan ZIP. HTML tidak berisi akses admin server atau fitur penerbitan. Impor ZIP ke versi aplikasi yang mendukung v6 cinematic untuk menerbitkan.
+Dari direktori `frontend`, jalankan `node portable/build.mjs` setelah menginstal dependensi proyek. Hasilnya ada di `dist-portable/RyneInvite-Cinematic-Studio-v6.html`. Salinan ini memakai komponen React dan validator yang sama dengan aplikasi. Buka file hasil unduhan di Chromium dengan penyimpanan lokal aktif. Pada penggunaan pertama, halaman awal membuka Beyond. Tekan panah kiri untuk memilih master, mengatur nama, menguji data contoh, memuat draf atau memindahkan ZIP. HTML tidak berisi akses admin server atau fitur penerbitan. Impor ZIP ke versi aplikasi yang mendukung v6 cinematic untuk menerbitkan.
 
 ## Integrasi dan pengujian
 

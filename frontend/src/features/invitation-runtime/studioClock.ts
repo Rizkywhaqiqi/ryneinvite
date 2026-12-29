@@ -11,6 +11,7 @@ export type PreviewControl = {
   length: number;
   selected: string;
   select: (id: string) => void;
+  resize: (id: string, size: number) => void;
   move: (id: string, x: number, y: number) => void;
 };
 export const StudioClock = createContext<PreviewControl | null>(null);

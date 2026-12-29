@@ -1,4 +1,5 @@
 import { familyFor } from "./manifest";
+import {recovered,type Session} from "./cinemaRecovery";
 import {supportsCinema} from "./cinema";
 import { lazy,Suspense,useState, useRef } from "react";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
@@ -25,6 +26,8 @@ const field = "block w-full rounded border bg-background p-2 mt-1";
 const button = "rounded border px-3 py-2 hover:bg-muted";
 export default function Studio() {
   const [workspace,enter]=useState(false);
+  const [sessions,setSessions]=useState(recovered);
+  const [resume,setResume]=useState<Session>();
   const qc = useQueryClient();
   const [m, set] = useState<Manifest>(studioService.draft);
   const [width, resize] = useState(360);
@@ -271,12 +274,26 @@ export default function Studio() {
                 ))}
               </select>
             )}
-            {supportsCinema(m)&&<button type="button" className="rounded-lg bg-foreground text-background px-4 py-2 font-medium" disabled={!live} onClick={()=>enter(true)}>Buka Cinematic Studio</button>}
-            {workspace&&<Suspense fallback={<span role="status">Menyiapkan editor…</span>}><CinematicStudio source={m} sample={sample} guest={guest} close={()=>enter(false)} accept={(next,save)=>{
-              if(save)studioService.saveDraft(next,family);
-              load(next,family);
-              if(save){refresh(studioService.drafts());say("Draf tersimpan.")}
-            }}/></Suspense>}
+            {sessions.length>0&&<select aria-label="Pulihkan sesi" value="" className={button} onChange={e=>{
+              const session=sessions[Number(e.target.value)];
+              if(session){
+                setResume(session);
+                load(session.m,session.series);
+                enter(true)
+              }
+            }}>
+              <option disabled value="">Pulihkan sesi ({sessions.length})</option>
+              {sessions.map((item,i)=><option key={i} value={i}>{item.m.name} · {TIER_LABEL[item.m.master]}</option>)}
+            </select>}
+            {supportsCinema(m)&&<button type="button" className="rounded-lg bg-foreground text-background px-4 py-2 font-medium" disabled={!live} onClick={()=>{setResume(undefined);enter(true)}}>Buka Cinematic Studio</button>}
+            {workspace&&<Suspense fallback={<span role="status">Menyiapkan editor…</span>}><CinematicStudio source={m} sample={sample} guest={guest} series={family} resume={resume}
+              close={()=>{enter(false);setSessions(recovered())}} accept={(next,save)=>{
+                if(save){
+                   studioService.saveDraft(next,family);
+                   refresh(studioService.drafts());
+                }
+                if(m!==next)load(next,family);
+              }}/></Suspense>}
             <span className="text-xs text-muted-foreground">
               {family ? "Revisi seri " + family : "Desain baru"} · Format v
               {m.schema}

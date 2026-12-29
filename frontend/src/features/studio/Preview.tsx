@@ -1,5 +1,5 @@
 import { bundled } from "@/features/media/bundled";
-import { useState, useLayoutEffect } from "react";
+import { useState, useLayoutEffect, useRef, type RefObject } from "react";
 import { createPortal } from "react-dom";
 import InvitationRenderer from "../invitation-runtime/InvitationRenderer";
 import { demoContentFor } from "../invitation-runtime/demo";
@@ -16,10 +16,20 @@ export function Preview({
   sample,
   guest,
   focus,
+  editor = false,
+  skipJump,
+  onBlocked,
+  onSlotScroll,
+  onShortcut,
   height = 640,
 }: {
   height?: number;
   focus?: MotionSlot;
+  editor?: boolean;
+  skipJump?: RefObject<MotionSlot | null>;
+  onBlocked?: () => void;
+  onSlotScroll?: (slot: MotionSlot) => void;
+  onShortcut?: (event: KeyboardEvent) => void;
   sample: string;
   guest: string;
   design: Manifest;
@@ -29,15 +39,74 @@ export function Preview({
 }) {
   const [body, setBody] = useState<HTMLElement | null>(null);
   useLayoutEffect(() => {
-    body?.ownerDocument.defaultView?.scrollTo(0, 0);
+    if (!focus) body?.ownerDocument.defaultView?.scrollTo(0, 0);
     if (cover && !focus)
       body?.ownerDocument.defaultView?.frameElement?.scrollIntoView({
         block: "center",
         inline: "nearest",
       });
   }, [body, cover, focus, design.master, design.scene]);
+  const events = useRef({ onBlocked, onShortcut, onSlotScroll });
+  useLayoutEffect(() => {
+    events.current = { onBlocked, onShortcut, onSlotScroll };
+  });
+  useLayoutEffect(() => {
+    if (!body || !editor) return;
+    const doc = body.ownerDocument,
+      win = doc.defaultView!;
+    const guard = (e: Event) => {
+      if (
+        !(e.target as Element).closest?.(
+          "button,a,input,textarea,select,form,label,[role=button]",
+        )
+      )
+        return;
+      e.stopImmediatePropagation();
+      e.preventDefault();
+      if (e.type === "click") events.current.onBlocked?.();
+    };
+    const shortcut = (e: KeyboardEvent) => events.current.onShortcut?.(e);
+    let lastGesture = -Infinity,
+      timer = 0;
+    const gesture = () => {
+      lastGesture = performance.now();
+    };
+    const sync = () => {
+      if (performance.now() - lastGesture > 1600) return;
+      win.clearTimeout(timer);
+      timer = win.setTimeout(() => {
+        const y = win.innerHeight * 0.5;
+        const hit = Array.from(
+          body.querySelectorAll<HTMLElement>("[data-shot]"),
+        ).find((el) => {
+          const box = el.getBoundingClientRect();
+          return box.top <= y && box.bottom > y;
+        });
+        if (hit) events.current.onSlotScroll?.(hit.dataset.shot as MotionSlot);
+      }, 100);
+    };
+    doc.addEventListener("click", guard, true);
+    doc.addEventListener("submit", guard, true);
+    doc.addEventListener("keydown", shortcut, true);
+    win.addEventListener("wheel", gesture, { passive: true });
+    win.addEventListener("touchmove", gesture, { passive: true });
+    win.addEventListener("scroll", sync, { passive: true });
+    return () => {
+      win.clearTimeout(timer);
+      doc.removeEventListener("click", guard, true);
+      doc.removeEventListener("submit", guard, true);
+      doc.removeEventListener("keydown", shortcut, true);
+      win.removeEventListener("wheel", gesture);
+      win.removeEventListener("touchmove", gesture);
+      win.removeEventListener("scroll", sync);
+    };
+  }, [body, editor]);
   useLayoutEffect(() => {
     if (!body || !focus) return;
+    if (skipJump?.current === focus) {
+      skipJump.current = null;
+      return;
+    }
     const win = body.ownerDocument.defaultView!;
     let frame = 0;
     const jump = () => {
@@ -67,13 +136,13 @@ export function Preview({
       observer.disconnect();
       win.cancelAnimationFrame(frame);
     };
-  }, [body, focus, width, height]);
+  }, [body, focus, width, height, skipJump]);
   const template = variation(design, 0);
   const demo = demoContentFor(template);
   if (sample.trim()) demo.cover.title = sample.trim();
   const scene = design.schema >= 4;
   if (scene) {
-    if (focus === "story" && !demo.story.items.length)
+    if (focus && design.master !== "essential" && !demo.story.items.length)
       demo.story = {
         enabled: true,
         items: [

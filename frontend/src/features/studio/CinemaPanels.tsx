@@ -1,5 +1,6 @@
+import { storageError } from "./cinemaRecovery";
 import { bundled } from "@/features/media/bundled";
-import { useRef } from "react";
+import { useRef, useState } from "react";
 import {
   ArrowDown,
   ArrowUp,
@@ -49,7 +50,8 @@ type Props = {
   editScene: (p: Partial<SceneStyle>) => void;
   patch: (t: MotionTrack, p: Partial<MotionTrack>) => void;
   pick: (t: MotionTrack, i?: number) => void;
-  add: (t?: MotionTrack) => void;
+  add: (t?: MotionTrack, destination?: MotionSlot, asset?: string) => void;
+  slots: [string, string][];
   remove: (t: MotionTrack) => void;
   run: () => void;
   notify: (msg: string) => void;
@@ -73,25 +75,55 @@ function Range({
   step?: number;
   set: (n: number) => void;
 }) {
+  const [draft, edit] = useState<string | null>(null);
+  function commit(raw: string) {
+    if (raw.trim() && Number.isFinite(Number(raw))) {
+      const n = Math.max(min, Math.min(max, Math.round(Number(raw))));
+      if (n !== value) set(n);
+    }
+    edit(null);
+  }
   return (
-    <label className="rc-range">
+    <div className="rc-range">
       <span>
         {label}
-        <output>
-          {value}
+        <span className="rc-value">
+          <input
+            type="number"
+            inputMode={min < 0 ? "text" : "numeric"}
+            aria-label={"Nilai " + label}
+            min={min}
+            max={max}
+            step={1}
+            value={draft ?? value}
+            onFocus={(e) => e.currentTarget.select()}
+            onChange={(e) => edit(e.target.value)}
+            onBlur={(e) => commit(e.currentTarget.value)}
+            onKeyDown={(e) => {
+              if (e.key === "Enter") {
+                e.preventDefault();
+                e.currentTarget.blur();
+              }
+              if (e.key === "Escape") {
+                e.stopPropagation();
+                e.preventDefault();
+                edit(null);
+              }
+            }}
+          />
           {unit}
-        </output>
+        </span>
       </span>
       <input
         type="range"
         aria-label={label}
         min={min}
         max={max}
-        step={step}
+        step={value % step ? 1 : step}
         value={value}
         onChange={(e) => set(e.target.valueAsNumber)}
       />
-    </label>
+    </div>
   );
 }
 function Select<K extends string>({
@@ -211,6 +243,7 @@ export function CinemaPanels({
   patch,
   pick,
   add,
+  slots,
   remove,
   run,
   notify,
@@ -265,7 +298,8 @@ export function CinemaPanels({
       });
     }
   };
-  const assets = studioService.assets();
+  const assets =
+    panel === "assets" || panel === "background" ? studioService.assets() : [];
   const imagePicker = (
     <>
       <label className="rc-upload">
@@ -284,9 +318,7 @@ export function CinemaPanels({
               chooseImage(id);
               notify("Gambar siap digunakan.");
             } catch (err) {
-              notify(
-                err instanceof Error ? err.message : "Gagal memproses gambar.",
-              );
+              notify(storageError(err));
             } finally {
               setBusy(false);
             }
@@ -390,10 +422,36 @@ export function CinemaPanels({
   if (panel === "assets")
     return (
       <>
-        {addButton}
+        <div className="rc-import-row">
+          {addButton}
+          <label className="rc-upload" title="Unggah gambar sebagai layer baru">
+            <Upload /> Unggah
+            <input
+              type="file"
+              aria-label="Unggah layer baru"
+              disabled={m.motionTracks.length >= MAX_TRACKS}
+              accept="image/png,image/jpeg,image/webp"
+              onChange={async (e) => {
+                const file = e.target.files?.[0];
+                e.currentTarget.value = "";
+                if (!file) return;
+                setBusy(true);
+                try {
+                  const id = await upload(file);
+                  add(undefined, slot, id);
+                  notify("Gambar ditambahkan sebagai layer baru.");
+                } catch (err) {
+                  notify(storageError(err));
+                } finally {
+                  setBusy(false);
+                }
+              }}
+            />
+          </label>
+        </div>
         <small>
           {m.motionTracks.length} dari {MAX_TRACKS} layer di template ini. Seret
-          ornamen pada kanvas untuk memindahkannya.
+          aset untuk memindahkan, atau tarik kotak hijau untuk mengubah ukuran.
         </small>
         {!t ? null : (
           <>
@@ -410,6 +468,7 @@ export function CinemaPanels({
             </label>
             <div className="rc-tools">
               <button
+                title="Naik satu layer"
                 aria-label="Naik satu layer"
                 disabled={tracks.indexOf(t) === tracks.length - 1}
                 onClick={() => move(1)}
@@ -417,6 +476,7 @@ export function CinemaPanels({
                 <ArrowUp />
               </button>
               <button
+                title="Turun satu layer"
                 aria-label="Turun satu layer"
                 disabled={tracks.indexOf(t) === 0}
                 onClick={() => move(-1)}
@@ -430,15 +490,42 @@ export function CinemaPanels({
                 {st.hidden ? <EyeOff /> : <Eye />}
               </button>
               <button
+                title="Duplikasi layer"
                 aria-label="Duplikasi layer"
                 disabled={m.motionTracks.length >= MAX_TRACKS}
                 onClick={() => add(t)}
               >
                 <Copy />
               </button>
-              <button aria-label="Hapus layer" onClick={() => remove(t)}>
+              <button
+                title="Hapus layer"
+                aria-label="Hapus layer"
+                onClick={() => remove(t)}
+              >
                 <Trash2 />
               </button>
+            </div>
+            <div className="rc-pair">
+              <button onClick={() => patch(t, { left: 50, top: 50 })}>
+                Ke tengah
+              </button>
+              <select
+                aria-label="Salin layer ke bagian lain"
+                disabled={m.motionTracks.length >= MAX_TRACKS}
+                value=""
+                onChange={(e) => add(t, e.currentTarget.value as MotionSlot)}
+              >
+                <option value="" disabled>
+                  Salin ke…
+                </option>
+                {slots
+                  .filter(([key]) => key !== slot)
+                  .map(([key, label]) => (
+                    <option key={key} value={key}>
+                      {label}
+                    </option>
+                  ))}
+              </select>
             </div>
             <Select
               label="Sumber gambar"

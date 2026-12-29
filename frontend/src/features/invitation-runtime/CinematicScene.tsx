@@ -52,6 +52,11 @@ function Ornament({
     y: number;
     left: number;
     top: number;
+    size: number;
+    resize: boolean;
+    pointer: number;
+    width: number;
+    height: number;
   } | null>(null);
   const edit = ctl?.slot === t.slot && ctl.playhead !== undefined;
   const link =
@@ -68,9 +73,19 @@ function Ornament({
       onPointerDown={
         edit
           ? (e) => {
+              if (e.button !== 0 || drag.current) return;
               e.preventDefault();
               e.currentTarget.setPointerCapture(e.pointerId);
+              const box =
+                e.currentTarget.parentElement!.getBoundingClientRect();
               drag.current = {
+                size: t.size,
+                pointer: e.pointerId,
+                width: box.width,
+                height: box.height,
+                resize: (e.target as HTMLElement).classList.contains(
+                  "cs-handle",
+                ),
                 x: e.clientX,
                 y: e.clientY,
                 left: t.left,
@@ -84,9 +99,19 @@ function Ornament({
         edit
           ? (e) => {
               const d = drag.current;
-              if (!d) return;
-              const box =
-                e.currentTarget.parentElement!.getBoundingClientRect();
+              if (!d || d.pointer !== e.pointerId) return;
+              if (d.resize) {
+                e.currentTarget.style.width =
+                  Math.min(
+                    50,
+                    Math.max(
+                      4,
+                      Math.round(d.size + ((e.clientX - d.x) * 200) / d.width),
+                    ),
+                  ) + "%";
+                return;
+              }
+              const box = d;
               const x = Math.round(
                 100 * clamp(d.left / 100 + (e.clientX - d.x) / box.width),
               );
@@ -101,8 +126,16 @@ function Ornament({
       onPointerUp={
         edit
           ? (e) => {
-              if (!drag.current) return;
+              if (!drag.current || drag.current.pointer !== e.pointerId) return;
+              const resize = drag.current.resize;
               drag.current = null;
+              if (resize) {
+                ctl.resize(
+                  t.id,
+                  Math.round(parseFloat(e.currentTarget.style.width)),
+                );
+                return;
+              }
               ctl.move(
                 t.id,
                 Math.round(parseFloat(e.currentTarget.style.left)),
@@ -111,12 +144,20 @@ function Ornament({
             }
           : undefined
       }
-      onPointerCancel={(e) => {
+      onLostPointerCapture={(e) => {
+        if (!drag.current || drag.current.pointer !== e.pointerId) return;
+        e.currentTarget.style.width = t.size + "%";
         drag.current = null;
         e.currentTarget.style.left = t.left + "%";
         e.currentTarget.style.top = t.top + "%";
       }}
     >
+      {edit && ctl.selected === t.id && (
+        <span
+          className="cs-handle"
+          title="Seret ke samping untuk mengatur ukuran"
+        />
+      )}
       <div data-motion-id={t.id} className="cs-motion">
         <div
           style={{ transform: "rotate(" + style.rotation + "deg)" }}
@@ -287,7 +328,9 @@ export function CinematicScene({
             ? duration * clamp(entry)
             : drive === "scroll" && ms === undefined
               ? duration * normalized
-              : ms!;
+              : ms === duration && a.effect?.getTiming().iterations === Infinity
+                ? Math.max(0, ms - 0.001)
+                : ms!;
       }
       const p = normalized - 0.5;
       for (const el of anchors)

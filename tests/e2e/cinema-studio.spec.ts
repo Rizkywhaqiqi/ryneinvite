@@ -149,13 +149,11 @@ test("Cinematic Studio | shared timeline, PNG replacement, media, ZIP and guest 
       .filter((k) => k.startsWith("ryne:art:"))
       .forEach((k) => localStorage.removeItem(k)),
   );
-  await page
-    .getByLabel("Impor paket")
-    .setInputFiles({
-      name: "film.zip",
-      mimeType: "application/zip",
-      buffer: zip,
-    });
+  await page.getByLabel("Impor paket").setInputFiles({
+    name: "film.zip",
+    mimeType: "application/zip",
+    buffer: zip,
+  });
   await expect(page.getByText(/Impor berhasil/)).toBeVisible();
   await page.getByText("Validasi & tinjau").click();
   await page
@@ -211,13 +209,11 @@ test("Cinematic Studio | imports sample and rejects untrusted extra settings", a
     readFileSync("../docs/template-system/v6/Ivory-Editorial.json", "utf8"),
   );
   const upload = () =>
-    page
-      .getByLabel("Impor paket")
-      .setInputFiles({
-        name: "studio.json",
-        mimeType: "application/json",
-        buffer: Buffer.from(JSON.stringify(m)),
-      });
+    page.getByLabel("Impor paket").setInputFiles({
+      name: "studio.json",
+      mimeType: "application/json",
+      buffer: Buffer.from(JSON.stringify(m)),
+    });
   await upload();
   await expect(page.getByText(/Impor berhasil/)).toBeVisible();
   m.cinema.sections.schedule.camera = true;
@@ -291,4 +287,152 @@ test("Cinematic Studio | canvas drag, clip timing and a full 12-layer preview", 
   await expect(d.locator("iframe")).toHaveCSS("width", "1200px");
   await click("360 px");
   await expect(d.locator("iframe")).toHaveCSS("width", "360px");
+});
+
+test("Cinematic Studio | keep the canvas in sync and recover an interrupted edit", async ({
+  page,
+}) => {
+  const d = await studio(page);
+  await page.getByTestId("model-beyond").click();
+  await page.getByText("Buka Cinematic Studio").click();
+  const click = (name: string) =>
+    d.getByRole("button", { name, exact: true }).click();
+  const frame = d.frameLocator("iframe");
+  const control = (name: string) => d.getByLabel(name, { exact: true });
+  const section = control("Bagian undangan");
+  await frame.getByTestId("inv-open-btn").click();
+  await expect(frame.locator('[data-shot="cover"]')).toBeVisible();
+  for (let i = 0; i < 3; i++) await click("Tambah aset");
+  const positions = await frame
+    .locator(".cs-anchor[data-edit=yes]")
+    .evaluateAll((items) =>
+      items.map((el) => (el as HTMLElement).style.cssText),
+    );
+  expect(new Set(positions).size).toBe(3);
+  await control("Nama layer").fill("Daun sore");
+  await section.selectOption("schedule");
+  await click("Urungkan perubahan");
+  await expect(section).toHaveValue("cover");
+  await click("Ulangi perubahan");
+  await expect(control("Nama layer")).toHaveValue("Daun sore");
+  await control("Salin layer ke bagian lain").selectOption("opening");
+  await expect(section).toHaveValue("opening");
+  await click("Ke tengah");
+  await expect(control("Posisi X")).toHaveValue("50");
+  await control("Nilai Posisi X").fill("28");
+  await control("Nilai Posisi X").press("Enter");
+  await expect(control("Posisi X")).toHaveValue("28");
+  await page.reload();
+  await page.getByText("Template Studio", { exact: true }).click();
+  await page.getByLabel("Pulihkan sesi").selectOption("0");
+  await expect(section).toHaveValue("opening");
+  await expect(control("Posisi X")).toHaveValue("28");
+  await expect(control("Nama layer")).toHaveValue("Daun sore");
+  await click("Simpan draf");
+  await expect(d).toBeVisible();
+  await expect(
+    d.getByRole("status").filter({ hasText: "Draf tersimpan." }),
+  ).toBeVisible();
+  await expect
+    .poll(() =>
+      page.evaluate(
+        () =>
+          JSON.parse(localStorage.getItem("ryne:cinema-recovery-v1") ?? "[]")
+            .length,
+      ),
+    )
+    .toBe(0);
+  await click("Mode tamu");
+  await expect(d.locator(".rc-timeline")).toHaveCount(0);
+  await click("Edit");
+  await expect(d.locator(".rc-timeline")).toBeVisible();
+});
+
+test("Cinematic Studio | import a layer, resize on canvas, keyboard edits and export on quota failure", async ({
+  page,
+}) => {
+  const d = await studio(page);
+  await page.getByTestId("model-alive").click();
+  await page.getByText("Buka Cinematic Studio").click();
+  const click = (name: string) =>
+    d.getByRole("button", { name, exact: true }).click();
+  const frame = d.frameLocator("iframe");
+  const control = (name: string) => d.getByLabel(name, { exact: true });
+  await control("Unggah layer baru").setInputFiles(
+    "../frontend/public/covers/aurora.webp",
+  );
+  await expect(frame.locator(".cs-anchor img")).toHaveCount(1);
+  const handle = frame.locator(".cs-handle");
+  await expect(handle).toBeVisible();
+  const box = (await handle.boundingBox())!;
+  const x = box.x + box.width / 2,
+    y = box.y + box.height / 2;
+  await page.mouse.move(x, y);
+  await page.mouse.down();
+  await page.mouse.move(x + 15, y, { steps: 5 });
+  await page.mouse.up();
+  await expect
+    .poll(async () => Number(await control("Ukuran").inputValue()))
+    .toBeGreaterThan(16);
+  await click("Perbesar kanvas");
+  await click("Kembalikan panel");
+  await page.keyboard.press("Control+d");
+  await expect(d.locator(".rc-clip")).toHaveCount(2);
+  await page.keyboard.press("Control+z");
+  await expect(d.locator(".rc-clip")).toHaveCount(1);
+  await page.keyboard.press("Control+s");
+  await expect(
+    d.getByRole("status").filter({ hasText: "Draf tersimpan." }),
+  ).toBeVisible();
+  await page.evaluate(() => {
+    const write = Storage.prototype.setItem;
+    Storage.prototype.setItem = function (k, v) {
+      if (k.startsWith("ryne:cinema-recovery") || k === "ryne:studio-shelf")
+        throw new DOMException("Full", "QuotaExceededError");
+      return write.call(this, k, v);
+    };
+  });
+  await click("Tambah aset");
+  await expect(d.getByText(/Penyimpanan penuh atau diblokir/)).toBeVisible();
+  await click("Simpan draf");
+  await expect(
+    d.getByText(/Penyimpanan browser penuh atau diblokir/),
+  ).toBeVisible();
+  const download = page.waitForEvent("download");
+  await click("Ekspor ZIP");
+  const file = await download;
+  expect(readFileSync((await file.path())!).length).toBeGreaterThan(1000);
+  await expect(d).toBeVisible();
+});
+
+test("Cinematic Studio | navigating a section by scroll leaves the same preview mounted", async ({
+  page,
+}) => {
+  const d = await studio(page);
+  await page.getByTestId("model-beyond").click();
+  await page.getByText("Buka Cinematic Studio").click();
+  const section = d.getByLabel("Bagian undangan");
+  await section.selectOption("opening");
+  const frame = d.frameLocator("iframe");
+  const opening = frame.locator('[data-shot="opening"]');
+  await expect(opening).toBeInViewport();
+  await opening.evaluate((el) =>
+    el.setAttribute("data-preview-check", "same-document"),
+  );
+  const target = frame.locator('[data-shot="couple"]');
+  await target.evaluate((el) => {
+    const win = el.ownerDocument.defaultView!;
+    win.dispatchEvent(new win.WheelEvent("wheel", { deltaY: 140 }));
+    el.scrollIntoView({ behavior: "instant", block: "center" });
+  });
+  await expect(section).toHaveValue("couple");
+  await expect(opening).toHaveAttribute("data-preview-check", "same-document");
+  await d.getByRole("button", { name: "Tambah aset", exact: true }).click();
+  await expect(target.locator(".cs-anchor[data-edit=yes]")).toHaveCount(1);
+  await d.getByLabel("Salin layer ke bagian lain").selectOption("cover");
+  await expect(section).toHaveValue("cover");
+  await d.getByRole("button", { name: "Urungkan perubahan" }).click();
+  await expect(section).toHaveValue("couple");
+  await d.getByRole("button", { name: "Ulangi perubahan" }).click();
+  await expect(section).toHaveValue("cover");
 });
