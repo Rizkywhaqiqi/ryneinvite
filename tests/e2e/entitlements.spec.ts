@@ -12,7 +12,7 @@ test.beforeEach(async ({ page }) => {
 
 async function essential(page: Page) {
   const by = (name: string) => page.getByTestId(name);
-  await page.goto("/templates/linen-sederhana");
+  await page.goto("/templates/ivory-garden");
   await by("detail-use-btn").click();
   await by("auth-demo-customer").click();
   await expect(by("wizard-package-chip-price")).toContainText("49.000");
@@ -61,35 +61,35 @@ test("Essential stays locked through a pending upgrade and unlocks only the tier
   const initial = await read(page);
   await page.goto(editor);
   await designs(page, isMobile);
-  for (const slug of ["telaga", "savana", "gala-emas", "astara"]) {
+  for (const slug of ["puspa-agung", "enchanted-journey", "the-secret-manor", "pulau-melati"]) {
     await expect(by("editor-template-locked-" + slug)).toBeVisible();
     await expect(by("editor-template-pick-" + slug)).toHaveCount(0);
   }
-  await by("editor-template-locked-astara").click();
+  await by("editor-template-locked-pulau-melati").click();
   const dialog = page.getByRole("dialog");
   await expect(dialog.getByRole("button", { name: /Infinity/ })).toBeVisible();
   await expect(
     dialog.getByRole("button", { name: /Alive|Story|Beyond/ }),
   ).toHaveCount(0);
   await page.keyboard.press("Escape");
-  await by("editor-template-locked-telaga").click();
+  await by("editor-template-locked-puspa-agung").click();
   await dialog.getByRole("button", { name: /Alive/ }).click();
   await by("payment-simulate-paid").waitFor();
   const payment = page.url();
   await page.goto(editor);
   await designs(page, isMobile);
-  await expect(by("editor-template-locked-telaga")).toBeVisible();
+  await expect(by("editor-template-locked-puspa-agung")).toBeVisible();
   expect((await read(page)).packageCode).toBe("essential");
   await page.goto(payment);
   await by("payment-simulate-paid").click();
   await expect.poll(async () => (await read(page)).packageCode).toBe("alive");
   await page.goto(editor);
   await designs(page, isMobile);
-  await expect(by("editor-template-locked-savana")).toBeVisible();
-  await by("editor-template-pick-telaga").click();
+  await expect(by("editor-template-locked-enchanted-journey")).toBeVisible();
+  await by("editor-template-pick-puspa-agung").click();
   await expect
     .poll(async () => (await read(page)).templateId)
-    .toBe("ryne-telaga");
+    .toBe("ryne-puspa-agung");
   const next = await read(page);
   expect(next.expiresAt).toEqual(initial.expiresAt);
   expect(next.firstPublishedAt).toEqual(initial.firstPublishedAt);
@@ -136,8 +136,8 @@ test("old mismatched paid copies stay readable but cannot publish or use a premi
   ).toBeDisabled();
   await page.goto(editor);
   await expect(page.getByText(/Desain lama tidak sesuai/)).toBeVisible();
-  await expect(by("editor-template-locked-astara")).toBeVisible();
-  await by("editor-template-pick-linen-sederhana").click();
+  await expect(by("editor-template-locked-pulau-melati")).toBeVisible();
+  await by("editor-template-pick-ivory-garden").click();
   await expect(by("field-cover-title")).toHaveValue(
     initial.content.cover.title,
   );

@@ -482,7 +482,7 @@ export default function InvitationRenderer({ content: source, guestName, mode, i
     </SceneBoundary>
   ) : null;
   return (
-    <div data-cinema={!!t.cinema} data-scene={t.scene} data-family={familyFor(master, content.theme.scene)} data-master={master} data-motion={content.theme.motion} data-testid="invitation-runtime" className={`${palette} relative min-h-full break-words ${compact&&!opened?"h-full overflow-hidden":""}`} style={style}>
+    <div data-edition={t.edition} data-cinema={!!t.cinema} data-scene={t.scene} data-family={familyFor(master, content.theme.scene)} data-master={master} data-motion={content.theme.motion} data-testid="invitation-runtime" className={`${palette} relative min-h-full break-words ${compact&&!opened?"h-full overflow-hidden":""}`} style={style}>
       {t.scene?<>{!opened&&<div data-testid="inv-cover" className={`ry-backdrop ${compact?"absolute":"fixed"} inset-0 z-30`}>
   <InvitationArt content={content} guest={guestName} open={()=>setOpened(true)}/></div>}
   {opened&&!cinematic&&!infinityGame&&<header className="ry-header"><InvitationArt content={content}/></header>}</>:<>

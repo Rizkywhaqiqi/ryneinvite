@@ -7,8 +7,9 @@ import { CATEGORIES, PACKAGES } from "@/config/site";
 import { studioService } from "@/services/studio";
 import { Preview } from "./Preview";
 import { flagships } from "./flagships";
-import { masters } from "./library";
-import { slots, backdrop, emptyLayer, type Layers, type Layer } from "./models";
+import { signature, masterArt, filmArt } from "./signature";
+import { AssetRecipes } from "./AssetRecipes";
+import { slots, emptyLayer, type Layers, type Layer } from "./models";
 import { MotionEditor } from "./MotionEditor";
 import { LayerControls } from "./LayerControls";
 import { TIER_LABEL } from "../packages/tiers";
@@ -106,10 +107,9 @@ export default function Studio() {
   function change(patch: Partial<Manifest>) {
     const master = patch.master ?? m.master;
     if (v4 && patch.master) {
-      const model = masters.find((x) => x.master === master)!;
+      const model = flagships.find((x) => x.master === master)!;
       load(
-        { ...model, name: m.name, category: m.category, asset: m.asset },
-        family,
+        { ...structuredClone(model), name: m.name, category: m.category, asset: m.asset },
       );
       return;
     }
@@ -207,46 +207,34 @@ export default function Studio() {
             </div>
           </div>
           <div className="mb-4">
-            <h3 className="mb-2 text-sm font-medium">Koleksi pembuka · siap diedit</h3>
+            <h3 className="mb-2 text-sm font-medium">Lima master undangan</h3>
             <div className="grid grid-cols-2 gap-2 sm:grid-cols-3 xl:grid-cols-5">
               {flagships.map((x) => (
                 <button key={x.master} data-testid={"flagship-" + x.master}
-                  aria-pressed={x.name === m.name}
-                  className="overflow-hidden rounded-xl border text-left aria-pressed:ring-2 aria-pressed:ring-olive"
+                  aria-pressed={x.master === m.master && !!m.edition}
+                  className="flex flex-col overflow-hidden rounded-xl border text-left hover:border-olive aria-pressed:ring-2 aria-pressed:ring-olive"
                   onClick={() => load(structuredClone(x))}>
-                  <img alt="" src={backdrop(x.scene!)} className="h-24 w-full object-cover object-[50%_77%]" />
+                  <img alt="" src={masterArt(x,true)} className="aspect-[4/5] w-full object-cover object-[50%_72%]" />
                   <span className="block px-3 pt-2 text-xs text-muted-foreground">{TIER_LABEL[x.master]}</span>
-                  <strong className="block px-3 pb-3 font-heading text-base">{x.name}</strong>
+                  <strong className="block px-3 font-heading text-lg">{x.name}</strong>
+                  <span className="block px-3 pb-3 pt-1 text-xs text-muted-foreground">{signature[x.master].detail}</span>
                 </button>
               ))}
             </div>
           </div>
-          <h3 className="mb-2 text-sm font-medium">Master dasar</h3>
-          <div className="grid grid-cols-2 gap-2 sm:grid-cols-3 xl:grid-cols-6">
-            {masters.map((x) => (
-              <button
-                key={x.scene}
-                data-testid={
-                  "model-" + (x.scene === "pixel" ? "pixel" : x.scene === "aurora-walk" ? "infinity-trail" : x.master)
-                }
-                aria-pressed={x.scene === m.scene}
-                className="flex flex-col items-stretch overflow-hidden rounded-xl border text-left aria-pressed:ring-2 aria-pressed:ring-olive"
-                onClick={() => load(x)}
-              >
-                <img
-                  alt=""
-                  src={backdrop(x.scene!)}
-                  className="h-24 w-full object-cover object-[50%_77%]"
-                />
-                <span className="block px-3 pt-2 text-[10px] font-medium uppercase tracking-widest text-muted-foreground">
-                  {TIER_LABEL[x.master]}
-                </span>
-                <strong className="block px-3 pb-3 font-heading text-base">
-                  {x.name}
-                </strong>
-              </button>
-            ))}
-          </div>
+          {m.master === "infinity" && m.schema === 5 && (
+            <label className="block">Mode permainan
+              <select className={field} value={m.scene} onChange={e => {
+                const layers = { ...m.layers };
+                delete layers.map;
+                load({ ...m, layers, sceneAssets: {}, scene: e.target.value === "little" ? "little" : "aurora-walk" }, family);
+              }}>
+                <option value="little">Jelajah empat arah</option>
+                <option value="aurora-walk">Perjalanan horizontal</option>
+              </select>
+              <small>Ganti mode untuk mereset peta dan panorama. Gunakan Urungkan untuk memulihkan aset sebelumnya.</small>
+            </label>
+          )}
           <div className="my-4 flex flex-wrap items-center gap-2">
             <button
               className={button + " disabled:opacity-40"}
@@ -596,7 +584,7 @@ export default function Studio() {
                     </button>
                   )}
                   {m.schema >= 5 &&
-                    Object.entries(sceneSlots(m.scene)).map(([key, s]) => (
+                    Object.entries(sceneSlots(m.scene, m.edition)).map(([key, s]) => (
                       <div key={key} className="my-3 border-t pt-3">
                         <p className="font-medium">
                           {s.label} · {s.width}:{s.height}
@@ -611,9 +599,7 @@ export default function Studio() {
                             artwork(
                               m.sceneAssets?.[key as keyof SceneAssets],
                             ) ||
-                            (key === "vista"
-                              ? "/covers/aurora-film.webp"
-                              : "/covers/aurora-camp.webp")
+                            filmArt(m, key)
                           }
                         />
                         <label
@@ -635,6 +621,7 @@ export default function Studio() {
                                       [key]: await upload(
                                         f,
                                         key as keyof SceneAssets,
+                                        m.edition,
                                       ),
                                     },
                                   }),
@@ -669,6 +656,7 @@ export default function Studio() {
                       placeholder="Misal taman sakura"
                     />
                   </label>
+                  {m.edition && <AssetRecipes design={m} theme={assetTheme} change={change} perform={perform} />}
                   <button
                     type="button"
                     className={button + " mt-2"}

@@ -1,3 +1,4 @@
+import { masterArt } from "./signature";
 import { bundled } from "@/features/media/bundled";
 import { useState, useLayoutEffect, useRef, type RefObject } from "react";
 import { createPortal } from "react-dom";
@@ -156,7 +157,7 @@ export function Preview({
         ],
       };
     demo.gallery = [
-      template.thumbnail,
+      design.edition ? masterArt(design) : template.thumbnail,
       bundled("/covers/telaga.svg"),
       bundled("/covers/savana.svg"),
     ];

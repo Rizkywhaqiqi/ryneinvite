@@ -79,14 +79,15 @@ test("ZIP carries custom images into empty storage, corrupt packages and tier mi
   page,
 }) => {
   const s = await studio(page);
-  await s.getByTestId("model-alive").click();
+  await s.getByLabel("Impor paket").setInputFiles("../docs/template-system/v5/Pawiwahan-Agung.json");
+  await expect(s.getByText(/Impor berhasil/)).toBeVisible();
   await s.getByLabel("Latar yang diedit").selectOption("schedule");
   await s
     .locator('input[accept^="image/"]')
     .setInputFiles("../frontend/public/covers/aurora.webp");
   await expect(s.locator("img[alt^=Aset]")).toHaveCount(1);
   await s.getByLabel("Nama desain").fill("Langit Sore");
-  await s.getByText("Simpan draf").click();
+  await s.getByRole("button",{name:"Simpan draf",exact:true}).click();
   await expect(s.getByText("Draf tersimpan.")).toBeVisible();
   await page.reload();
   await page.getByText("Template Studio", { exact: true }).click();
@@ -99,7 +100,8 @@ test("ZIP carries custom images into empty storage, corrupt packages and tier mi
       .filter((k) => k.startsWith("ryne:art:"))
       .forEach((k) => localStorage.removeItem(k)),
   );
-  await s.getByTestId("model-essential").click();
+  await s.getByLabel("Impor paket").setInputFiles("../docs/template-system/v5/Ivory-Editorial.json");
+  await expect(s.getByText(/Impor berhasil/)).toBeVisible();
   const receive = (buffer: Buffer) =>
     s.getByLabel("Impor paket").setInputFiles({
       name: "desain.zip",
@@ -172,14 +174,16 @@ test("Beyond panorama supports manual viewing, same-tier Pixel and JSON validati
 }) => {
   const s = await studio(page);
   const frame = page.frameLocator('iframe[title="Pratinjau undangan"]');
-  await s.getByTestId("model-beyond").click();
+  await s.getByLabel("Impor paket").setInputFiles("../docs/template-system/v5/Aurora-Lakeside.json");
+  await expect(s.getByText(/Impor berhasil/)).toBeVisible();
   await expect(frame.getByTestId("lakeside")).toBeVisible();
   await expect(frame.getByLabel("Jeda film")).toHaveCount(0);
   await frame.locator('[data-cine-stop="opening"]').scrollIntoViewIfNeeded();
   await expect(frame.getByTestId("inv-section-opening")).toContainText("Ar-Rum");
   await frame.getByTestId("inv-rsvp-name").scrollIntoViewIfNeeded();
   await expect(frame.getByTestId("inv-rsvp-name")).toBeVisible();
-  await s.getByTestId("model-pixel").click();
+  await s.getByLabel("Impor paket").setInputFiles("../docs/template-system/v4/Pixel-Adventure.json");
+  await expect(s.getByText(/Impor berhasil/)).toBeVisible();
   await expect(frame.getByTestId("game-world")).toBeVisible();
   const file = "../docs/template-system/v4/Aurora-Lakeside.json";
   const m = JSON.parse(readFileSync(file, "utf8"));
@@ -225,7 +229,8 @@ test("Beyond follows scroll, renders each section once and preserves RSVP",async
 });
 test("v5 asset prompt, slot ratio and round-trip pack",async({page})=>{
  const s=await studio(page);
- await s.getByTestId("model-beyond").click();
+ await s.getByLabel("Impor paket").setInputFiles("../docs/template-system/v5/Aurora-Lakeside.json");
+  await expect(s.getByText(/Impor berhasil/)).toBeVisible();
  const pack=s.getByTestId("asset-pack-studio");
  await pack.getByText("Asset Pack & prompt AI").click();
  await pack.getByPlaceholder("Misal taman sakura").fill("Sakura");
@@ -241,7 +246,8 @@ test("v5 asset prompt, slot ratio and round-trip pack",async({page})=>{
  const downloaded=page.waitForEvent("download");
  await s.getByText("Ekspor ZIP",{exact:true}).click();
  const zip=await downloaded;
- await s.getByTestId("model-essential").click();
+ await s.getByLabel("Impor paket").setInputFiles("../docs/template-system/v5/Ivory-Editorial.json");
+  await expect(s.getByText(/Impor berhasil/)).toBeVisible();
  await page.evaluate(()=>{for(const k of Object.keys(localStorage))if(k.startsWith("ryne:art:"))localStorage.removeItem(k)});
  await s.getByLabel("Impor paket").setInputFiles({name:"restored.zip",mimeType:"application/zip",buffer:readFileSync((await zip.path())!)});
  await expect(s.getByText(/Impor berhasil/)).toBeVisible();

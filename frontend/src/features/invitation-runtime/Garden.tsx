@@ -109,7 +109,7 @@ export default function Garden({
       {!visited && <h2 className="font-heading text-2xl">
         {c.theme.worldTitle ?? "Taman Senja"}
       </h2>}
-      <p className="my-2 text-center text-xs">Tahan panah atau ketuk jalur. Pilih lokasi, lalu buka task saat dekat.</p>
+      <p className="my-2 text-center text-xs">Ketuk jalur atau tahan panah. Dekati lokasi untuk membuka misi.</p>
       <div
         tabIndex={0}
         aria-label="Peta taman"

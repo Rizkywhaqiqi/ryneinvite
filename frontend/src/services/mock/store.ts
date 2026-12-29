@@ -19,9 +19,21 @@ function load(): StoreData {
 }
 
 export const db: StoreData = load();
-// Upgrade saved demos without replacing Studio revisions or reactivating hidden designs.
+// Only built-in demo designs migrate. Customer snapshots, Studio series and
+// admin-created templates (tpl-0001, etc.) retain their original IDs and status.
+const collection = illustratedTemplates();
+if (!db.meta.signatureCollection) {
+  for (const old of db.templates) {
+    if (old.series || !/^(ryne-|tpl-[a-z])/.test(old.id)) continue;
+    const next = collection.find(t => t.id === old.id && t.manifest?.edition);
+    if (next && !old.manifest?.edition && old.version === "1.0.0")
+      Object.assign(old, next, { status: old.status, createdAt: old.createdAt });
+    if (!next && old.status === "published") old.status = "archived";
+  }
+  db.meta.signatureCollection = 1;
+}
 db.templates.unshift(
-  ...illustratedTemplates().filter(
+  ...collection.filter(
     (t) => !db.templates.some((x) => x.id === t.id || x.slug === t.slug),
   ),
 );

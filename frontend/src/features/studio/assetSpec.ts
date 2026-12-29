@@ -1,3 +1,4 @@
+import { signature, type Edition } from "./signature";
 import type { Scene } from "./models";
 import type { Manifest } from "./manifest";
 export type SceneAssets = Partial<Record<"vista" | "panorama", string>>;
@@ -20,21 +21,26 @@ export const panoramaSlots = {
       "Panorama horizontal utuh. Objek acara sekitar x=0.13, fokus pasangan x=0.42, cahaya utama x=0.53 y=0.85, area kanan x=0.87. Letakkan langit/ruang teks di atas. Tidak boleh ada teks atau QR yang tercetak di gambar.",
   },
 } as const;
-export function sceneSlots(scene?: Scene) {
+export function sceneSlots(scene?: Scene, edition?: Edition) {
+  if (edition && scene === "aurora-film") return {
+    vista: { ...panoramaSlots.vista, width: 864, height: 1536, ratio: 9 / 16, label: "Pintu istana", description: "Pintu di tengah bawah, bingkai di tepi dan ruang judul di tengah atas. Kamera maju menuju pintu." },
+    panorama: { ...panoramaSlots.panorama, label: "Meja istana", description: "Panorama 2:1. Meja kosong di 64–82% tinggi gambar, menyambung sepanjang lebar. Jam, surat dan bunga dipasang di Studio." },
+  };
   return scene === "aurora-film"
     ? panoramaSlots
-    : scene === "aurora-walk" ? {panorama: {...panoramaSlots.panorama, label:"Panorama perjalanan horizontal", description:"Latar dua banding satu, jalan horizontal utuh dekat bagian bawah, ruang aman untuk marker checkpoint, tanpa teks atau QR."}}
+    : scene === "aurora-walk" ? {panorama: {...panoramaSlots.panorama, label:"Panorama perjalanan horizontal", description:"Latar dua banding satu, jalan horizontal utuh pada y 72% untuk desa atau 84% untuk perkemahan, ruang aman untuk marker checkpoint, tanpa teks atau QR."}}
     : ({} as Partial<typeof panoramaSlots>);
 }
 export function checkRatio(
   key: keyof SceneAssets | "map",
   width: number,
   height: number,
+  edition?: Edition,
 ) {
   const spec =
     key === "map"
       ? { label: "Peta permainan", width: 1024, height: 1024, ratio: 1 }
-      : panoramaSlots[key];
+      : sceneSlots("aurora-film", edition)[key]!;
   if (
     width < 320 ||
     height < 240 ||
@@ -74,7 +80,7 @@ export function webpSize(url: string) {
   throw Error("Header WebP tidak didukung.");
 }
 export function promptFor(m: Manifest, theme: string) {
-  const spec = Object.entries(sceneSlots(m.scene)).map(([id, s]) => ({
+  const spec = Object.entries(sceneSlots(m.scene, m.edition)).map(([id, s]) => ({
     slot: id,
     ...s,
     anchor: "center",
@@ -85,6 +91,7 @@ export function promptFor(m: Manifest, theme: string) {
   const fixed = m.scene === "little" || m.scene === "pixel";
   return [
     "Buat variasi aset orisinal untuk RyneInvite.",
+    ...(m.edition ? [signature[m.master].brief, "Sampul vertikal, pertahankan pusat judul di area x 20–80% dan y 15–54%. Buat setiap objek bergerak sebagai PNG transparan terpisah. Efek partikel dirender otomatis."] : []),
     ...(m.schema === 6
       ? [
           "Ornamen motion sinematik (PNG transparan manual, pertahankan pivot tengah dan komposisi): " +
@@ -130,7 +137,7 @@ export function promptFor(m: Manifest, theme: string) {
     ...(spec.length
       ? ["Slot panorama terkunci:", JSON.stringify(spec, null, 2)]
       : []),
-    "Output: berkas gambar masing-masing slot. Gunakan Replace Assets, tinjau di semua viewport, lalu ekspor ZIP Studio. Tidak boleh menambah kode atau mengubah manifest gerak.",
+    "Output: berkas gambar masing-masing slot. Gunakan Replace Assets, tinjau di semua viewport, lalu simpan draf. Ekspor ZIP hanya bila perlu pindah perangkat. Tidak boleh menambah kode atau mengubah manifest gerak.",
     "Jika posisi, struktur, kamera atau mekanisme harus berubah, buat master baru melalui pengembangan kode dan versioning.",
   ].join("\n");
 }

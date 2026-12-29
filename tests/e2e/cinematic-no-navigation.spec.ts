@@ -2,7 +2,7 @@ import {test,expect} from "@playwright/test";
 
 test("old and new cinematic invitations are scroll-led without website navigation",async({page})=>{
   await page.emulateMedia({reducedMotion:"reduce"});
-  for(const slug of ["aurora-camping","aurora-lakeside","aurora-campfire","aurora-afterglow"]){
+  for(const slug of ["aurora-camping","aurora-lakeside","enchanted-journey","the-secret-manor"]){
     await page.goto("/render/template/"+slug);
     await page.getByTestId("inv-open-btn").click();
     const world=page.getByTestId("lakeside");
@@ -22,7 +22,7 @@ test("old and new cinematic invitations are scroll-led without website navigatio
 
  test("Beyond reading toggle preserves the RSVP entered inside a scene popup",async({page})=>{
    await page.emulateMedia({reducedMotion:"reduce"});
-   await page.goto("/render/template/aurora-afterglow");
+   await page.goto("/render/template/the-secret-manor");
    await page.getByTestId("inv-open-btn").click();
    await page.getByRole("button",{name:"Konfirmasi hadir",exact:true}).click();
    const dialog=page.getByRole("dialog",{name:"Konfirmasi hadir"});

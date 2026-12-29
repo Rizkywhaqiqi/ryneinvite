@@ -368,7 +368,7 @@ export function TemplatePreview() {
           !full && "lg:grid-cols-[minmax(0,1fr)_22rem]",
         )}
       >
-        <div className="min-w-0">
+        <div id="pratinjau" className="min-w-0 scroll-mt-3">
           <DeviceFrame
             device={device}
             trial={trial}
@@ -393,7 +393,7 @@ export function TemplatePreview() {
           />
           <a
             className="mt-4 block text-center text-sm underline lg:hidden"
-            href="#"
+            href="#pratinjau"
           >
             Kembali ke pratinjau
           </a>
@@ -422,8 +422,8 @@ export function RenderTemplate() {
     return () => window.removeEventListener("message", receive);
   }, []);
   const q = useQuery({
-    queryKey: ["template", slug],
-    queryFn: () => templateService.bySlug(slug!),
+    queryKey: ["template-render", slug],
+    queryFn: () => templateService.preview(slug!),
     retry: false,
   });
   if (!q.data) return null;

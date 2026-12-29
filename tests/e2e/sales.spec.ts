@@ -11,9 +11,9 @@ test.beforeEach(async ({ page }) => {
 test("showcase, five demos, mobile catalog and help", async ({ page }) => {
   await page.goto("/");
   for (const [name, slug] of [
-    ["pernikahan", "telaga"],
-    ["khitanan", "hilal"],
-    ["ulang-tahun", "angkasa"],
+    ["pernikahan", "enchanted-journey"],
+    ["khitanan", "puspa-agung"],
+    ["ulang-tahun", "pulau-melati"],
   ]) {
     await page.getByTestId("home-category-" + name).click();
     await expect(page.getByTestId("hero-cta-create")).toHaveAttribute(
@@ -35,7 +35,7 @@ test("showcase, five demos, mobile catalog and help", async ({ page }) => {
       () => document.documentElement.scrollWidth <= innerWidth,
     ),
   ).toBe(true);
-  await page.getByTestId("template-preview-angkasa").click();
+  await page.getByTestId("template-preview-pulau-melati").click();
   const frame = page.frameLocator("iframe").first();
   await expect(frame.getByTestId("inv-title")).toHaveText("Ulang Tahun Nara");
   await frame.getByTestId("inv-open-btn").click();
@@ -50,19 +50,15 @@ test("showcase, five demos, mobile catalog and help", async ({ page }) => {
 });
 
 test("shared design carries event, trial and photo through registration and reload", async ({
-  page,
+  page, isMobile,
 }) => {
   await page.emulateMedia({ reducedMotion: "reduce" });
   await page.goto("/categories/khitanan");
-  await page.getByTestId("template-use-linen-sederhana").click();
+  await page.getByTestId("template-use-ivory-garden").click();
   await page.getByTestId("detail-preview-btn").click();
   await expect(page).toHaveURL(/event=khitanan/);
   const frame = page.frameLocator("iframe").first();
   await expect(frame.getByTestId("inv-title")).toHaveText("Khitanan Arka");
-  await expect(frame.getByTestId("inv-section-gift")).toHaveCount(0);
-  await expect(frame.getByTestId("inv-section-opening")).not.toContainText(
-    "pasangan",
-  );
   await page.getByTestId("try-first").fill("Bima");
   await page.getByTestId("try-date").fill("2027-09-19");
   const png = await page.evaluate(
@@ -75,11 +71,17 @@ test("shared design carries event, trial and photo through registration and relo
       mimeType: "image/png",
       buffer: Buffer.from(png, "base64"),
     });
-  await expect(frame.getByTestId("inv-cover").locator("img")).toHaveAttribute(
+  await expect(frame.getByTestId("inv-cover").locator(".cs-background img")).toHaveAttribute(
     "src",
     /^data:image\/webp/,
   );
   await expect(frame.getByTestId("inv-title")).toHaveText("Khitanan Bima");
+  if (isMobile) await page.getByRole("link", { name: "Kembali ke pratinjau" }).click();
+  await frame.getByTestId("inv-open-btn").click();
+  await expect(frame.getByTestId("inv-section-gift")).toHaveCount(0);
+  await expect(frame.getByTestId("inv-section-opening")).not.toContainText(
+    "pasangan",
+  );
   await page.getByTestId("preview-use-btn").click();
   await page.getByTestId("auth-to-register").click();
   expect(page.url()).not.toContain("Bima");
@@ -123,7 +125,7 @@ test("repeat customer coupon, pending result, retry and incomplete publication",
   page,
 }) => {
   const by = (id: string) => page.getByTestId(id);
-  await page.goto("/preview/telaga");
+  await page.goto("/preview/puspa-agung");
   await by("try-first").fill("Arya");
   await by("try-second").fill("Mira");
   await by("preview-use-btn").click();
@@ -163,9 +165,9 @@ test("pricing links open the chosen master, including offline artwork and 3D ges
   for (const [code, slug] of [
     ["essential", "ivory-garden"],
     ["alive", "puspa-agung"],
-    ["story", "aurora-campfire"],
-    ["beyond", "aurora-afterglow"],
-    ["infinity", "melati-little-world"],
+    ["story", "enchanted-journey"],
+    ["beyond", "the-secret-manor"],
+    ["infinity", "pulau-melati"],
   ]) {
     await expect(page.getByTestId("demo-" + code)).toHaveAttribute(
       "href",

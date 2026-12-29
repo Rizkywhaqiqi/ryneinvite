@@ -60,8 +60,8 @@ export default function InfinityGame({content, sections, renderSection, guestPas
         <button type="button" onClick={toggleRead} className="infinity-read"><BookOpen size={16}/> Lewati interaksi</button>
       </header>
       <div className="infinity-progress">
-        <span>Task dibuka</span><strong data-testid="task-progress">{completed}/{tasks.length}</strong>
-        <progress max={Math.max(1,tasks.length)} value={completed} aria-label="Task dibuka"/>
+        <span>Misi dibuka</span><strong data-testid="task-progress">{completed}/{tasks.length}</strong>
+        <progress max={Math.max(1,tasks.length)} value={completed} aria-label="Misi dibuka"/>
       </div>
       <Suspense fallback={<p role="status">Menyiapkan dunia…</p>}>
         {horizontal
@@ -69,8 +69,8 @@ export default function InfinityGame({content, sections, renderSection, guestPas
           : <Garden content={content} sections={sections} visit={visit} visited={visited}/>}
       </Suspense>
       <details className="infinity-task-list" open>
-        <summary><Map size={18}/> Daftar task <span>{completed}/{tasks.length}</span></summary>
-        <nav aria-label="Daftar task undangan">
+        <summary><Map size={18}/> Daftar misi <span>{completed}/{tasks.length}</span></summary>
+        <nav aria-label="Daftar misi undangan">
           {tasks.map(key => <button key={key} type="button" data-testid={"visit-"+key} onClick={()=>visit(key)}>
             <span>{title(key)}</span>{visited.has(key) && <Check size={16} aria-label="Sudah dibuka"/>}
           </button>)}

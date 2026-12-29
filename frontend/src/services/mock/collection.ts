@@ -1,3 +1,5 @@
+import { CATEGORIES } from "@/config/site";
+import { signature } from "@/features/studio/signature";
 import { flagships, flagshipSlugs } from "@/features/studio/flagships";
 import { cinematicBeyond, masters } from "@/features/studio/library";
 import { variation } from "@/features/studio/manifest";
@@ -127,9 +129,18 @@ export function illustratedTemplates(): Template[] {
     ...variation(m, 1),
     id: "ryne-" + flagshipSlugs[m.master],
     slug: flagshipSlugs[m.master],
-    version: "1.0.0",
+    categoryIds: CATEGORIES.filter(c => c.status === "active").map(c => c.id),
+    style: signature[m.master].style,
+    palette: {
+      essential: ["#D8C5A9", "#68765A"], alive: ["#C9A24B", "#20241F"],
+      story: ["#68765A", "#C9A24B"], beyond: ["#41586B", "#C9A24B"],
+      infinity: ["#41586B", "#C46B7A"],
+    }[m.master],
+    version: "2.0.0",
     featured: true,
     createdAt: "2026-12-29T00:00:00Z",
   }));
-  return [...launch, ...designs, film, ...masterDesigns];
+  return [...launch, ...[...designs, film, ...masterDesigns].map(t => ({
+    ...t, status: "archived" as const, featured: false,
+  }))];
 }

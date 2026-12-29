@@ -13,18 +13,15 @@ import CinematicStudio from "@/features/studio/CinematicStudio";
 import { recovered, type Session } from "@/features/studio/cinemaRecovery";
 import { supportsCinema } from "@/features/studio/cinema";
 import { validate, type Manifest } from "@/features/studio/manifest";
-import { backdrop } from "@/features/studio/models";
+import { masterArt } from "@/features/studio/signature";
+import { flagships } from "@/features/studio/flagships";
 import { importPack, exportPack } from "@/features/studio/pack";
 import { studioService } from "@/services/studio";
 import { TIER_LABEL } from "@/features/packages/tiers";
 import { CATEGORIES } from "@/config/site";
-import ivory from "../../docs/template-system/v6/Ivory-Editorial.json";
-import bali from "../../docs/template-system/v6/Pawiwahan-Agung.json";
-import story from "../../docs/template-system/v6/Aurora-Camping.json";
-import film from "../../docs/template-system/v6/Aurora-Lakeside.json";
 import "./portable.css";
 
-const examples = [ivory, bali, story, film] as Manifest[];
+const examples = flagships.filter(supportsCinema);
 const client = new QueryClient({
   defaultOptions: { queries: { retry: false } },
 });
@@ -95,7 +92,7 @@ export function Portable() {
         <div className="p-cards">
           {examples.map((item) => (
             <button key={item.master} onClick={() => open(item)}>
-              <img alt="" src={backdrop(item.scene!)} />
+              <img alt="" src={masterArt(item)} />
               <div>
                 <b>{TIER_LABEL[item.master]}</b>
                 <ArrowUpRight />

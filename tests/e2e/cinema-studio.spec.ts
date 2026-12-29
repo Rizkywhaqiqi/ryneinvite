@@ -18,7 +18,7 @@ test("Cinematic Studio | eligible masters, editable sections and package limits"
   const open = page.getByRole("button", { name: "Buka Cinematic Studio" });
   const screen = d.frameLocator("iframe");
   for (const tier of ["essential", "alive", "story", "beyond"]) {
-    await page.getByTestId("model-" + tier).click();
+    await page.getByTestId("flagship-" + tier).click();
     await open.click();
     await expect(screen.locator('[data-shot="cover"]')).toBeVisible();
     await d.getByLabel("Bagian undangan").selectOption("schedule");
@@ -32,8 +32,8 @@ test("Cinematic Studio | eligible masters, editable sections and package limits"
       await expect(d.getByText(/Objek yang dapat ditekan/)).toBeVisible();
     await d.getByRole("button", { name: "Kembali ke Template Studio" }).click();
   }
-  for (const tier of ["pixel", "infinity"]) {
-    await page.getByTestId("model-" + tier).click();
+  for (const tier of ["infinity"]) {
+    await page.getByTestId("flagship-" + tier).click();
     await expect(open).toHaveCount(0);
   }
 });
@@ -49,7 +49,8 @@ test("Cinematic Studio | shared timeline, PNG replacement, media, ZIP and guest 
   const click = (name: string) =>
     d.getByRole("button", { name, exact: true }).click();
   const control = (name: string) => d.getByLabel(name, { exact: true });
-  await page.getByTestId("model-beyond").click();
+  await page.getByLabel("Impor paket").setInputFiles("../docs/template-system/v5/Aurora-Lakeside.json");
+  await expect(page.getByText(/Impor berhasil/)).toBeVisible();
   await page.getByText("Buka Cinematic Studio").click();
   await control("Bagian undangan").selectOption("schedule");
   await click("Tambah aset");
@@ -195,8 +196,9 @@ test("Cinematic Studio | shared timeline, PNG replacement, media, ZIP and guest 
     .toBe(0);
   await link.focus();
   await link.press("Enter");
-  await expect(page.locator("[data-cine-stop=rsvp]")).toBeFocused();
-  await expect(page.locator("[data-cine-stop=rsvp]")).toBeInViewport();
+  const popup = page.getByRole("dialog", { name: "Konfirmasi hadir" });
+  await expect(popup).toBeInViewport();
+  await expect(popup.getByRole("button", { name: "Tutup popup" })).toBeFocused();
   await expect(page.getByTestId("inv-rsvp-name")).toBeVisible();
   await expect(page.getByTestId("inv-section-schedule")).toHaveCount(1);
   expect(errors).toEqual([]);
@@ -227,7 +229,8 @@ test("Cinematic Studio | canvas drag, clip timing and a full 12-layer preview", 
 }) => {
   const d = await studio(page);
   const screen = d.frameLocator("iframe");
-  await page.getByTestId("model-alive").click();
+  await page.getByLabel("Impor paket").setInputFiles("../docs/template-system/v5/Pawiwahan-Agung.json");
+  await expect(page.getByText(/Impor berhasil/)).toBeVisible();
   await page.getByText("Buka Cinematic Studio").click();
   const click = (name: string) =>
     d.getByRole("button", { name, exact: true }).click();
@@ -294,7 +297,8 @@ test("Cinematic Studio | keep the canvas in sync and recover an interrupted edit
   page,
 }) => {
   const d = await studio(page);
-  await page.getByTestId("model-beyond").click();
+  await page.getByLabel("Impor paket").setInputFiles("../docs/template-system/v5/Aurora-Lakeside.json");
+  await expect(page.getByText(/Impor berhasil/)).toBeVisible();
   await page.getByText("Buka Cinematic Studio").click();
   const click = (name: string) =>
     d.getByRole("button", { name, exact: true }).click();
@@ -353,7 +357,8 @@ test("Cinematic Studio | import a layer, resize on canvas, keyboard edits and ex
   page,
 }) => {
   const d = await studio(page);
-  await page.getByTestId("model-alive").click();
+  await page.getByLabel("Impor paket").setInputFiles("../docs/template-system/v5/Pawiwahan-Agung.json");
+  await expect(page.getByText(/Impor berhasil/)).toBeVisible();
   await page.getByText("Buka Cinematic Studio").click();
   const click = (name: string) =>
     d.getByRole("button", { name, exact: true }).click();
@@ -410,7 +415,8 @@ test("Cinematic Studio | navigating a section by scroll leaves the same preview 
   page,
 }) => {
   const d = await studio(page);
-  await page.getByTestId("model-beyond").click();
+  await page.getByLabel("Impor paket").setInputFiles("../docs/template-system/v5/Aurora-Lakeside.json");
+  await expect(page.getByText(/Impor berhasil/)).toBeVisible();
   await page.getByText("Buka Cinematic Studio").click();
   const section = d.getByLabel("Bagian undangan");
   await section.selectOption("opening");
@@ -440,7 +446,8 @@ test("Cinematic Studio | navigating a section by scroll leaves the same preview 
 
 test("Cinematic Studio | independent inside and section artwork without a top bar", async ({page}) => {
   const d = await studio(page);
-  await page.getByTestId("model-beyond").click();
+  await page.getByLabel("Impor paket").setInputFiles("../docs/template-system/v5/Aurora-Lakeside.json");
+  await expect(page.getByText(/Impor berhasil/)).toBeVisible();
   await page.getByText("Buka Cinematic Studio").click();
   const frame = d.frameLocator("iframe");
   const select = (slot: string) => d.getByLabel("Bagian undangan").selectOption(slot);
@@ -475,7 +482,8 @@ test("Cinematic Studio | independent inside and section artwork without a top ba
 
 test("Lakeside v6 uses one scenery and no section card", async ({page}) => {
   const d = await studio(page);
-  await page.getByTestId("model-beyond").click();
+  await page.getByLabel("Impor paket").setInputFiles("../docs/template-system/v5/Aurora-Lakeside.json");
+  await expect(page.getByText(/Impor berhasil/)).toBeVisible();
   await page.getByText("Buka Cinematic Studio").click();
   const f = d.frameLocator("iframe");
   await d.getByLabel("Bagian undangan").selectOption("schedule");
@@ -497,7 +505,8 @@ test("Lakeside v6 uses one scenery and no section card", async ({page}) => {
 
 test("Cinematic Studio | both zoom directions and direct saving", async ({page}) => {
   const d = await studio(page);
-  await page.getByTestId("model-beyond").click();
+  await page.getByLabel("Impor paket").setInputFiles("../docs/template-system/v5/Aurora-Lakeside.json");
+  await expect(page.getByText(/Impor berhasil/)).toBeVisible();
   await page.getByText("Buka Cinematic Studio").click();
   const f = d.frameLocator("iframe");
   await d.getByLabel("Bagian undangan").selectOption("schedule");

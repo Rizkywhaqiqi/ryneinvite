@@ -7,7 +7,8 @@ Acuan terbaru: [standar produk](../docs/template-system/PRODUCT-AND-ASSET-STANDA
 
 ## Progres frontend sebelum integrasi backend
 
-- [x] Lima contoh master yang dapat dipilih dari Studio dan demo paket.
+- [x] [Lima master aktif](../docs/template-system/LIMA-MASTER.md) untuk Studio, katalog dan demo paket. Setiap desain memiliki referensi gambar dan prompt yang bisa dipakai ulang.
+- [x] Meja Beyond dengan tiga objek interaktif, gerak daun mengikuti guliran di Story dan pilihan dua mode permainan di Infinity.
 - [x] Story dan film Beyond mengikuti gulir, memuat informasi satu kali, menyediakan akses langsung dan mode baca.
 - [x] Little World memiliki avatar, kamera mengikuti gerak, gerak empat arah, kontrol tahan sentuh/keyboard, pencarian rute di jalur, collision titik kaki dan navigasi informasi. Desain game lama tetap tersedia.
 - [x] Guest Pass QR terotorisasi pada browser demo, akses sebelum sampul, simpan QR, kuota sesuai paket, tanpa kuota kunjungan ulang.

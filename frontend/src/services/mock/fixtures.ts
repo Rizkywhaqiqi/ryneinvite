@@ -73,7 +73,7 @@ const IMG = {
 const AUDIO = "";
 
 export interface StoreData {
-  meta: { nextId: number };
+  meta: { nextId: number; signatureCollection?: 1 };
   users: User[];
   templates: Template[];
   invitations: Invitation[];

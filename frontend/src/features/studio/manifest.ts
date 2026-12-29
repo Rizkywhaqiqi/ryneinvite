@@ -12,13 +12,14 @@ import {
 
 import {
   supportsScene,
-  backdrop,
   slots,
   isLayer,
   type Layers,
   type Scene,
 } from "./models";
+import { masterArt, type Edition } from "./signature";
 export type Manifest = {
+  edition?: Edition;
   schema: 1 | 2 | 3 | 4 | 5 | 6;
   cinema?: Cinema;
   motionTracks?: MotionTrack[];
@@ -72,7 +73,7 @@ export function validate(
     if (Object.hasOwn(m, "cinema")) validateCinema(m);
   }
   if (m?.schema === 5 || m?.schema === 6) {
-    const spec = sceneSlots(m.scene);
+    const spec = sceneSlots(m.scene, m.edition);
     if (
       m.masterVersion !== MASTER_VERSION ||
       !m.sceneAssets ||
@@ -90,7 +91,7 @@ export function validate(
         throw Error("Slot aset master tidak valid: " + key.slice(0, 30));
       const value = available(id);
       if (typeof value === "string")
-        checkRatio(key as keyof SceneAssets, ...webpSize(value));
+        checkRatio(key as keyof SceneAssets, ...webpSize(value), m.edition);
     }
   }
   if (m?.schema === 4 || m?.schema === 5 || m?.schema === 6) {
@@ -141,6 +142,7 @@ export function validate(
     Object.keys(m).sort().join() !==
       [
         ...Object.keys(starter),
+        ...(Object.hasOwn(m, "edition") ? ["edition"] : []),
         ...(m.schema >= 4 ? ["scene", "layers", "titleScale"] : []),
         ...(m.schema >= 5 ? ["masterVersion", "sceneAssets"] : []),
         ...(m.schema === 6 ? ["motionTracks"] : []),
@@ -158,6 +160,11 @@ export function validate(
         !(m.schema === 6 && ["motionTracks", "cinema"].includes(k)) &&
         typeof v !== "string",
     ) ||
+    (Object.hasOwn(m, "edition") &&
+      (m.edition !== "signature-1" ||
+        (m.master === "infinity"
+          ? m.schema !== 5
+          : m.schema !== 6 || !m.cinema || m.family !== "cinematic"))) ||
     ![1, 2, 3, 4, 5, 6].includes(m.schema) ||
     (m.schema !== 1 && m.family !== familyFor(m.master, m.scene)) ||
     (game &&
@@ -183,6 +190,7 @@ export function validate(
 export function variation(m: Manifest, version: number): Template {
   validate(m);
   const theme: InvitationContent["theme"] = {
+    ...(m.edition ? { edition: m.edition } : {}),
     palette: m.palette,
     fontHeading: m.cinema?.heading ?? "Playfair Display",
     fontBody: m.cinema?.body ?? "DM Sans",
@@ -221,7 +229,7 @@ export function variation(m: Manifest, version: number): Template {
     version: String(version),
     categoryIds: [m.category],
     thumbnail: m.scene
-      ? backdrop(m.scene)
+      ? masterArt(m, true)
       : CATEGORIES.find((c) => c.id === m.category)!.thumbnail,
     style: "Modern",
     palette: [m.accent],
@@ -245,7 +253,7 @@ export function variation(m: Manifest, version: number): Template {
     createdAt: new Date().toISOString(),
   };
 }
-export async function upload(file: File, slot?: keyof SceneAssets | "map") {
+export async function upload(file: File, slot?: keyof SceneAssets | "map", edition?: Edition) {
   if (
     file.size > 2_000_000 ||
     !["image/jpeg", "image/png", "image/webp"].includes(file.type)
@@ -267,7 +275,7 @@ export async function upload(file: File, slot?: keyof SceneAssets | "map") {
   if (!artwork(id)) {
     const img = await createImageBitmap(file);
     try {
-      if (slot) checkRatio(slot, img.width, img.height);
+      if (slot) checkRatio(slot, img.width, img.height, edition);
       if (img.width * img.height > 16000000)
         throw Error("Resolusi melebihi 16 MP.");
       const ratio = Math.min(1, 1024 / Math.max(img.width, img.height));
@@ -285,12 +293,12 @@ export async function upload(file: File, slot?: keyof SceneAssets | "map") {
       img.close();
     }
   }
-  if (slot) checkRatio(slot, ...webpSize(artwork(id)!));
+  if (slot) checkRatio(slot, ...webpSize(artwork(id)!), edition);
   return id;
 }
 
 export function coverFor(t: Template, categoryId?: string) {
-  if (t.manifest?.scene) return t.thumbnail;
+  if (t.manifest?.scene) return masterArt(t.manifest);
   if (categoryId && t.categoryIds.includes("cat-wedding")) {
     if (["cat-khitanan", "cat-birthday"].includes(categoryId)) {
       const birthday = categoryId === "cat-birthday";
@@ -311,7 +319,7 @@ export function coverFor(t: Template, categoryId?: string) {
   return t.thumbnail;
 }
 export function thumbnail(t: Template, width: number, categoryId?: string) {
-  const source = coverFor(t, categoryId);
+  const source = t.manifest?.edition && width <= 640 ? t.thumbnail : coverFor(t, categoryId);
   return (
     artwork(t.manifest?.asset) ??
     (source.startsWith("data:") || source.startsWith("/")

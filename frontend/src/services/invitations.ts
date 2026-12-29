@@ -91,6 +91,7 @@ export const invitationService = {
     content.theme.master = tpl.tier;
     content.theme.asset = masterTheme?.asset;
     content.theme.scene = masterTheme?.scene;
+    content.theme.edition = masterTheme?.edition;
     content.theme.masterVersion = masterTheme?.masterVersion;
     content.theme.sceneAssets = structuredClone(masterTheme?.sceneAssets);
     content.theme.layers = structuredClone(masterTheme?.layers);
@@ -172,6 +173,7 @@ export const invitationService = {
       content.theme.master !== inv.content.theme.master ||
       content.theme.asset !== inv.content.theme.asset ||
       content.theme.scene !== inv.content.theme.scene ||
+      content.theme.edition !== inv.content.theme.edition ||
       content.theme.masterVersion !== inv.content.theme.masterVersion ||
       JSON.stringify(content.theme.sceneAssets) !== JSON.stringify(inv.content.theme.sceneAssets) ||
       JSON.stringify(content.theme.layers) !==
