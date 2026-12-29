@@ -1,0 +1,26 @@
+{
+  "schema": 5,
+  "name": "Aurora Trail",
+  "master": "infinity",
+  "palette": "sage",
+  "accent": "#356551",
+  "category": "cat-wedding",
+  "motion": "full",
+  "asset": "",
+  "scene": "aurora-walk",
+  "titleScale": 100,
+  "layers": {
+    "cover": {
+      "asset": "",
+      "blur": 0,
+      "glare": 0,
+      "focus": 50,
+      "zoom": 100
+    }
+  },
+  "family": "game",
+  "worldTitle": "Aurora Trail",
+  "start": "opening",
+  "masterVersion": "1",
+  "sceneAssets": {}
+}

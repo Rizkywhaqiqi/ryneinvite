@@ -56,7 +56,9 @@ test("five v4 masters load, publish, and lead to the guest runtime", async ({
         .getByTestId("garden")
         .getByText("Pos", { exact: true })
         .click();
+      await preview.getByRole("button",{name:"Buka Pos",exact:true}).click();
     }
+    if (i === 4) await preview.getByRole("button",{name:"Tutup task"}).click();
     if (i >= 3) await preview.getByText("Lewati interaksi").click();
     await expect(preview.getByTestId("inv-section-schedule")).toBeVisible();
     await expect(preview.getByTestId("inv-rsvp-name")).toBeVisible();

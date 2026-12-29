@@ -269,13 +269,15 @@ test("QR packages, invitation garden and bundled song", async ({ page }) => {
   await expect(page.getByTestId("inv-section-schedule")).toContainText(
     "Resepsi",
   );
-  await garden.getByRole("button", { name: "Gerbang", exact: true }).click();
+  await page.getByRole("button",{name:"Tutup task"}).click();
+  await garden.getByRole("button", { name: /Gerbang/ }).click();
   await expect(page.getByTestId("inv-section-schedule")).toContainText(
     "Pontianak",
   );
   await expect(page.locator("audio")).toHaveAttribute("src", "/taman.mp3");
+  await page.getByRole("button",{name:"Tutup task"}).click();
   await page.getByText("Lewati interaksi").click();
-  await expect(garden).toHaveCount(0);
+  await expect(garden).toBeHidden();
   await expect(page.getByTestId("inv-section-schedule").first()).toBeVisible();
 });
 

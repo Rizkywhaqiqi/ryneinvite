@@ -475,11 +475,17 @@ export default function InvitationRenderer({ content: source, guestName, mode, i
   };
 
   const render=(key:Destination)=><Surface key={key} section={key} content={content} cinematic={cinematic}>{renderSection(key)}</Surface>;
+  const infinityGame = master === "infinity" && game && !readDirectly && opened;
+  const pass = mode==="live" && guestToken && !!seats ? (
+    <SceneBoundary fallback={<p role="alert" className="p-4 text-center">QR belum bisa ditampilkan. Muat ulang atau hubungi penerima tamu.</p>}>
+      <Suspense fallback={<p role="status">Menyiapkan QR…</p>}><GuestPass seats={seats} token={guestToken} guestName={guestName} compact={compact} embedded={infinityGame}/></Suspense>
+    </SceneBoundary>
+  ) : null;
   return (
     <div data-cinema={!!t.cinema} data-scene={t.scene} data-family={familyFor(master, content.theme.scene)} data-master={master} data-motion={content.theme.motion} data-testid="invitation-runtime" className={`${palette} relative min-h-full break-words ${compact&&!opened?"h-full overflow-hidden":""}`} style={style}>
       {t.scene?<>{!opened&&<div data-testid="inv-cover" className={`ry-backdrop ${compact?"absolute":"fixed"} inset-0 z-30`}>
   <InvitationArt content={content} guest={guestName} open={()=>setOpened(true)}/></div>}
-  {opened&&!cinematic&&<header className="ry-header"><InvitationArt content={content}/></header>}</>:<>
+  {opened&&!cinematic&&!infinityGame&&<header className="ry-header"><InvitationArt content={content}/></header>}</>:<>
   {!opened && (
         <div data-testid="inv-cover" className={`${compact ? "absolute" : "fixed"} inset-0 z-30 flex flex-col items-center overflow-y-auto bg-[#29463c] text-center text-white`}>
           {art && <img style={photoStyle} src={art} alt="" className="absolute inset-0 h-full w-full object-cover" fetchPriority="high" />}
@@ -499,7 +505,7 @@ export default function InvitationRenderer({ content: source, guestName, mode, i
           </div>
         </div>
       )}
-      {!cinematic&&<header inert={!opened} className={`relative flex flex-col items-center justify-center overflow-hidden px-6 text-center text-white ${game && opened?"min-h-44 py-8":"min-h-[70vh] py-20"}`}>
+      {!cinematic&&!infinityGame&&<header inert={!opened} className={`relative flex flex-col items-center justify-center overflow-hidden px-6 text-center text-white ${game && opened?"min-h-44 py-8":"min-h-[70vh] py-20"}`}>
         {art && <img style={photoStyle} src={art} alt="" className="absolute inset-0 h-full w-full object-cover" />}
         <div className="pointer-events-none absolute inset-0" style={{opacity:(t.glare??0)/100,background:"linear-gradient(115deg,transparent 12%,white 34%,transparent 55%)"}}/>
         <div className="absolute inset-0 bg-black/55" />
@@ -510,11 +516,7 @@ export default function InvitationRenderer({ content: source, guestName, mode, i
           <p className="mt-4 text-sm opacity-85">{content.cover.subtitle}</p>
         </div>
       </header>}</>}
-      {mode==="live"&&guestToken&&!!seats&&(
-        <SceneBoundary fallback={<p role="alert" className="p-4 text-center">QR belum bisa ditampilkan. Muat ulang atau hubungi penerima tamu.</p>}>
-          <Suspense fallback={<p role="status">Menyiapkan QR…</p>}><GuestPass seats={seats} token={guestToken} guestName={guestName} compact={compact}/></Suspense>
-        </SceneBoundary>
-      )}
+      {!infinityGame && pass}
 
       <div inert={!opened} className="inv-body">
       {cinematic ? opened&&(
@@ -524,9 +526,9 @@ export default function InvitationRenderer({ content: source, guestName, mode, i
           </Suspense>
         </SceneBoundary>
       ) : game && !readDirectly ? opened && (
-        <SceneBoundary key={master} fallback={sections.map(render)}>
+        <SceneBoundary key={master} fallback={<>{infinityGame && pass}{sections.map(render)}</>}>
           <Suspense fallback={<button type="button" className="mx-auto block p-5 underline" onClick={()=>setReadDirectly(true)}>Langsung baca undangan</button>}>
-            <Game content={content} sections={sections} renderSection={render}/>
+            <Game content={content} sections={sections} renderSection={render} guestPass={infinityGame ? pass : null}/>
           </Suspense>
         </SceneBoundary>
       ):(!t.cinema||opened)&&sections.map(render)}

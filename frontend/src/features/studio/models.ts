@@ -9,12 +9,13 @@ export const scenes = {
   beyond: "pixel",
   infinity: "little",
 } as const;
-export type Scene = (typeof scenes)[Template["tier"]] | "aurora-film";
+export type Scene = (typeof scenes)[Template["tier"]] | "aurora-film" | "aurora-walk";
 export const supportsScene = (master: Template["tier"], scene?: Scene) =>
   Object.hasOwn(scenes, master) &&
   (scenes[master] === scene ||
-    (master === "beyond" && scene === "aurora-film"));
-export const backdrop = (scene: Scene) => bundled("/covers/" + scene + ".webp");
+    (master === "beyond" && scene === "aurora-film") ||
+    (master === "infinity" && scene === "aurora-walk"));
+export const backdrop = (scene: Scene) => bundled("/covers/" + (scene === "aurora-walk" ? "aurora-camp" : scene) + ".webp");
 export type Layer = {
   asset: string;
   blur: number;

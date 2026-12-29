@@ -111,7 +111,7 @@ export function validate(
         !Object.hasOwn(slots, key) ||
         (key === "header" && (m.schema !== 6 || !m.cinema)) ||
         !isLayer(v) ||
-        (key === "map" && m.family !== "game") ||
+        (key === "map" && (m.family !== "game" || m.scene === "aurora-walk")) ||
         (key === "cover" && v.asset) ||
         (v.asset && !available(v.asset))
       )

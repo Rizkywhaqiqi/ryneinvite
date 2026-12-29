@@ -1,5 +1,6 @@
 import { lazy, Suspense, useRef, useState, type ReactNode } from "react";
 import type { InvitationContent } from "@/types";
+import InfinityGame from "./InfinityGame";
 import { destinations, type Destination } from "./sections";
 
 const Island = lazy(() => import("./Island"));
@@ -10,9 +11,13 @@ type Props = {
   content: InvitationContent;
   sections: Destination[];
   renderSection: (key: Destination) => ReactNode;
+  guestPass?: ReactNode;
 };
 
-export default function Game({ content, sections, renderSection }: Props) {
+export default function Game(props: Props) {
+  return props.content.theme.master === "infinity" ? <InfinityGame {...props}/> : <LegacyGame {...props}/>;
+}
+function LegacyGame({ content, sections, renderSection }: Props) {
   const [direct, setDirect] = useState(false);
   const [selected, setSelected] = useState<Destination>(
     content.theme.start ?? "schedule",
