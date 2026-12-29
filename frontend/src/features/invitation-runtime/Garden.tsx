@@ -4,13 +4,15 @@ import { useRef, useState } from "react";
 import type { InvitationContent } from "@/types";
 
 import type { Destination } from "./sections";
+import { cameraOffset, spawn, vectors, type Direction } from "./worldNavigation";
+import { useWorldMovement } from "./useWorldMovement";
+import "./world-navigation.css";
 const directions = [
-  ["ArrowLeft", "←", -6, 0],
-  ["ArrowUp", "↑", 0, -6],
-  ["ArrowDown", "↓", 0, 6],
-  ["ArrowRight", "→", 6, 0],
+  ["ArrowLeft", "←", "Kiri"],
+  ["ArrowUp", "↑", "Atas"],
+  ["ArrowDown", "↓", "Bawah"],
+  ["ArrowRight", "→", "Kanan"],
 ] as const;
-const clamp = (n: number) => Math.max(6, Math.min(94, n));
 
 export default function Garden({
   content: c,
@@ -22,50 +24,12 @@ export default function Garden({
   visit: (key: Destination) => void;
 }) {
   const isometric = c.theme.scene === "little";
-  const [[x, y], place] = useState(isometric ? [53, 84] : [50, 80]);
   const plane = useRef<HTMLDivElement>(null);
+  const movement = useWorldMovement(isometric ? spawn : [50, 80], isometric, plane);
+  const [x,y] = movement.position;
   const [overview, setOverview] = useState(false);
-  const scale = isometric && !overview ? 1.15 : 1;
-  // Walkable land of the versioned island illustration. Buildings, pond and sea are blocked.
-  const paths = [
-    [53, 84, 13, 8],
-    [45, 73, 12, 9],
-    [44, 61, 14, 13],
-    [50, 49, 22, 15],
-    [39, 38, 15, 6],
-    [62, 37, 13, 11],
-    [52, 24, 8, 15],
-    [73, 29, 8, 8],
-  ];
-  const walkable = (a: number, b: number) =>
-    !isometric ||
-    paths.some(
-      ([cx, cy, rx, ry]) => ((a - cx) / rx) ** 2 + ((b - cy) / ry) ** 2 <= 1,
-    );
-  function walk(dx: number, dy: number) {
-    place(([a, b]) => {
-      const nx = clamp(a + dx),
-        ny = clamp(b + dy);
-      return walkable(nx, ny) ? [nx, ny] : [a, b];
-    });
-  }
-  function land(a: number, b: number): [number, number] {
-    if (walkable(a, b)) return [a, b];
-    let best: [number, number] = [x, y],
-      distance = Infinity;
-    for (let yy = 6; yy <= 94; yy += 2)
-      for (let xx = 6; xx <= 94; xx += 2) {
-        const d = (xx - a) ** 2 + (yy - b) ** 2;
-        if (d < distance && walkable(xx, yy)) {
-          best = [xx, yy];
-          distance = d;
-        }
-      }
-    return best;
-  }
-  // A small camera movement keeps every map hotspot reachable without a forced game.
-  const offset = (n: number) =>
-    -Math.min((scale - 1) * 100, Math.max(0, (n / 100) * (scale - 1) * 100));
+  const scale = isometric && !overview ? 1.42 : 1;
+  function open(key: Destination) { movement.stop(); visit(key); }
 
   const schedule =
     c.hiddenSections.includes("schedule") ||
@@ -75,8 +39,8 @@ export default function Garden({
   const spots = (
     [
       {
-        x: 22,
-        y: 37,
+        x: 32,
+        y: 39,
         name: c.theme.scene ? "Acara" : "Pendopo",
         key: "schedule",
         text: schedule
@@ -89,8 +53,8 @@ export default function Garden({
           : c.cover.subtitle,
       },
       {
-        x: 77,
-        y: 35,
+        x: 72,
+        y: 29,
         name: "Gerbang",
         key: "schedule",
         text: schedule
@@ -98,72 +62,75 @@ export default function Garden({
           : "",
       },
       {
-        x: 51,
-        y: 66,
+        x: 59,
+        y: 43,
         name: "Taman",
         key: "opening",
         text: c.hiddenSections.includes("opening") ? "" : c.opening.greeting,
       },
-      { x: 18, y: 74, name: "Pos", key: "rsvp", text: "Konfirmasi kehadiran" },
+      { x: 32, y: 78, name: "Pos", key: "rsvp", text: "Konfirmasi kehadiran" },
       {
-        x: 80,
-        y: 75,
+        x: 49,
+        y: 68,
         name: "Danau",
         key: "guestbook",
         text: "Kirim ucapan dan doa",
       },
       {
-        x: 51,
-        y: 17,
+        x: 48,
+        y: 15,
         name: "Galeri",
         key: "gallery",
         text: "Lihat foto dan video",
       },
     ] as const
-  ).filter((s) => s.text && sections.includes(s.key));
-  const active = spots.find((s) => Math.hypot(x - s.x, y - s.y) < 11);
+  ).map((s,i) => {
+    if (isometric) return s;
+    // Keep the generic garden's pre-existing landmarks.
+    const [x,y] = [[22,37],[77,35],[51,66],[18,74],[80,75],[51,17]][i];
+    return {...s,x,y};
+  }).filter((s) => s.text && sections.includes(s.key));
+  const active = spots.find((s) => Math.hypot(x - s.x, y - s.y) < 5);
   return (
-    <div className="mx-auto mb-6 max-w-md" data-testid="garden">
+    <div className="mx-auto mb-6 max-w-md" data-testid="garden"
+      onKeyDown={(e) => {
+        if (Object.hasOwn(vectors,e.key) && !e.altKey && !e.ctrlKey && !e.metaKey) {
+          e.preventDefault(); movement.begin(e.key as Direction);
+        }
+      }}
+      onKeyUp={(e) => {
+        if (Object.hasOwn(vectors,e.key)) { e.preventDefault(); movement.end(e.key as Direction); }
+      }}
+      onBlur={(e) => { if (!e.currentTarget.contains(e.relatedTarget)) movement.stop(); }}
+    >
       <h2 className="font-heading text-2xl">
         {c.theme.worldTitle ?? "Taman Senja"}
       </h2>
       <p className="my-3 text-sm">
-        Ketuk tempat untuk membuka informasi, atau gunakan panah untuk berjalan.
+        Tekan dan tahan panah untuk berjalan, atau ketuk jalur. Ketuk lokasi untuk membuka informasi.
         Semua bagian juga tersedia di menu.
       </p>
       <div
         tabIndex={0}
         aria-label="Peta taman"
         className="relative aspect-square overflow-hidden rounded-[2rem] bg-[#b6ca97]"
-        onKeyDown={(e) => {
-          const d = directions.find((a) => a[0] === e.key);
-          if (d) {
-            e.preventDefault();
-            walk(d[2], d[3]);
-          }
-        }}
         onClick={(e) => {
           const r = (plane.current ?? e.currentTarget).getBoundingClientRect();
-          place(
-            land(
-              clamp(((e.clientX - r.left) * 100) / r.width),
-              clamp(((e.clientY - r.top) * 100) / r.height),
-            ),
-          );
+          movement.tap([(e.clientX-r.left)*100/r.width,(e.clientY-r.top)*100/r.height]);
         }}
       >
         <div
           ref={plane}
           data-testid="garden-camera"
-          className="absolute origin-top-left transition-[transform] duration-300 motion-reduce:transition-none"
+          className="absolute origin-top-left world-camera"
           style={{
             width: scale * 100 + "%",
             height: scale * 100 + "%",
             transform:
               "translate(" +
-              offset(x) / scale +
+              cameraOffset(x,scale) +
               "%, " +
-              offset(y) / scale +
+              cameraOffset(y,scale) +
               "%)",
           }}
         >
@@ -266,8 +233,7 @@ export default function Garden({
               style={{ left: s.x + "%", top: s.y + "%" }}
               onClick={(e) => {
                 e.stopPropagation();
-                place(land(s.x, s.y));
-                visit(s.key);
+                open(s.key);
               }}
             >
               {s.name}
@@ -276,7 +242,10 @@ export default function Garden({
           <svg
             aria-hidden="true"
             viewBox="0 0 32 42"
-            className="travel pointer-events-none absolute w-8 -translate-x-1/2 -translate-y-1/2"
+            className="world-avatar pointer-events-none absolute w-8"
+            data-moving={movement.moving}
+            data-facing={movement.facing}
+            data-x={x.toFixed(3)} data-y={y.toFixed(3)}
             data-testid="world-character"
             style={{ left: x + "%", top: y + "%" }}
           >
@@ -298,7 +267,7 @@ export default function Garden({
             type="button"
             onClick={(e) => {
               e.stopPropagation();
-              setOverview((v) => !v);
+              movement.stop(); setOverview((v) => !v);
             }}
             className="absolute right-2 top-2 rounded-full bg-white/90 px-3 py-2 text-xs text-[#243d30]"
           >
@@ -307,12 +276,21 @@ export default function Garden({
         )}
       </div>
       <div className="my-3 flex justify-center gap-2">
-        {directions.map(([key, label, a, b]) => (
+        {directions.map(([key, label, name]) => (
           <button
             key={key}
             aria-label={key}
-            className="size-11 rounded-full border"
-            onClick={() => walk(a, b)}
+            title={name}
+            className="size-12 rounded-full border touch-none select-none"
+            onPointerDown={(e) => {
+              if(e.button!==0) return;
+              e.currentTarget.setPointerCapture(e.pointerId);
+              movement.begin(key);
+            }}
+            onPointerUp={() => movement.end(key)}
+            onPointerCancel={() => movement.end(key)}
+            onLostPointerCapture={() => movement.end(key)}
+            onClick={(e) => { if(e.detail===0) movement.step(key); }}
           >
             {label}
           </button>
@@ -325,7 +303,7 @@ export default function Garden({
         <button
           type="button"
           className="min-h-11 underline"
-          onClick={() => visit(active.key)}
+          onClick={() => open(active.key)}
         >
           Buka {active.name}
         </button>

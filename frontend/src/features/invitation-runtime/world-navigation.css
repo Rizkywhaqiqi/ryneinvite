@@ -1,0 +1,13 @@
+.world-avatar {
+  transform: translate(-50%, -86%);
+}
+.world-avatar[data-moving="true"] {
+  animation: world-walk .28s ease-in-out infinite alternate;
+}
+@keyframes world-walk {
+  from { transform: translate(-50%, -86%) rotate(-3deg); }
+  to { transform: translate(-50%, -93%) rotate(3deg); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .world-avatar { animation: none !important; }
+}
