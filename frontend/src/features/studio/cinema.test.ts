@@ -66,6 +66,13 @@ describe("Cinematic Studio v6", () => {
       },
     );
   }
+  it("preserves both zoom transitions across export and import", async () => {
+    const m = sample("Pawiwahan Agung");
+    expect(m.cinema.sections.cover?.transition).toBe("zoomDeep");
+    expect(m.cinema.sections.schedule?.transition).toBe("zoomIn");
+    expect(validate(m)).toBe(m);
+    expect(await importPack(new File([await exportPack(m)], "zoom.zip"))).toEqual(m);
+  });
   it("limits independent inside backgrounds to eligible v6 cinema tiers", () => {
     for (const master of eligible) {
       const m = upgradeCinema(master);

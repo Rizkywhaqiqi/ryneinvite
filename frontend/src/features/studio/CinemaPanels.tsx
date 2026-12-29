@@ -724,6 +724,11 @@ export function CinemaPanels({
               </button>
             ))}
         </div>
+        {(s.transition === "zoomIn" || s.transition === "zoomDeep") && (
+          <small>{s.transition === "zoomIn"
+            ? "Adegan muncul dari 72% ke ukuran normal."
+            : "Latar mendekat dari 100% ke 135%; teks dan formulir tetap pada ukuran aslinya."}</small>
+        )}
         {g.depth && !cover && (
           <Select
             label="Pemicu transisi"

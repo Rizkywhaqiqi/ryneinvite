@@ -245,6 +245,7 @@
     display: none;
   }
   .cs-reveal,
+  .cs-art,
   .cs-camera,
   .cs-motion {
     transform: none !important;

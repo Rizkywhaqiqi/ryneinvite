@@ -181,8 +181,9 @@ export default function Studio() {
         <fieldset disabled={busy} className="min-w-0">
           <div className="my-4 flex flex-wrap items-center justify-between gap-3">
             <p className="max-w-lg text-muted-foreground">
-              Pilih desain awal atau impor satu paket. Pratinjau memakai data
-              fiktif. Draf dan katalog demo tersimpan di browser ini.
+              Edit langsung, simpan draf, lalu validasi dan terbitkan tanpa
+              ekspor ZIP. ZIP hanya untuk cadangan atau pindah perangkat.
+              Pratinjau memakai data fiktif. Draf dan katalog demo masih lokal di browser ini.
             </p>
             <div className="flex flex-wrap gap-2">
               <label className={button + " cursor-pointer focus-within:ring-2"}>
@@ -199,7 +200,7 @@ export default function Studio() {
                   }}
                 />
               </label>
-              <button className={button} onClick={() => perform(download)}>
+              <button className={button} onClick={() => perform(download)} title="Cadangan atau pindah perangkat (opsional)">
                 Ekspor ZIP
               </button>
             </div>

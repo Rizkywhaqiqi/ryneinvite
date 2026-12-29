@@ -92,7 +92,7 @@
         "from": "#fbf6eb",
         "to": "#ccb37d",
         "angle": 140,
-        "transition": "fade",
+        "transition": "zoomDeep",
         "duration": 900,
         "curve": "ease-out",
         "trigger": "enter",
