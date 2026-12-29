@@ -12,6 +12,13 @@
   "scene": "aurora",
   "titleScale": 100,
   "layers": {
+    "header": {
+      "asset": "",
+      "blur": 0,
+      "glare": 0,
+      "focus": 55,
+      "zoom": 105
+    },
     "cover": {
       "asset": "",
       "blur": 0,

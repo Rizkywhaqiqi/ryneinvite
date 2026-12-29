@@ -120,7 +120,7 @@ export function Preview({
             : win.scrollY +
               target.getBoundingClientRect().top -
               (el.closest("[data-cine-stop]")
-                ? 110
+                ? 0
                 : Math.max(0, (win.innerHeight - el.offsetHeight) / 2)),
         behavior: "instant",
       });

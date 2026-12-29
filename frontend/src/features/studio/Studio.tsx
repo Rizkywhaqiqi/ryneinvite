@@ -456,6 +456,7 @@ export default function Studio() {
                           ([k]) =>
                             k === "cover" ||
                             (m.master !== "essential" &&
+                              (k !== "header" || !!m.cinema) &&
                               (k !== "map" || m.family === "game")),
                         )
                         .map(([k, label]) => (

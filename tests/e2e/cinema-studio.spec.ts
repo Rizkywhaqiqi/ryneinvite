@@ -178,7 +178,8 @@ test("Cinematic Studio | shared timeline, PNG replacement, media, ZIP and guest 
   await page.goto("/render/template/" + latest.slug);
   await page.getByTestId("inv-open-btn").click();
   await expect(page.locator("dialog.rc-studio")).toHaveCount(0);
-  await page.getByTestId("visit-schedule").click();
+  await expect(page.locator(".cine-nav")).toHaveCount(0);
+  await page.locator("[data-cine-stop=schedule]").scrollIntoViewIfNeeded();
   const link = page.getByRole("button", { name: "Ke konfirmasi", exact: true });
   await expect(link).toHaveCount(1);
   await expect(
@@ -195,7 +196,7 @@ test("Cinematic Studio | shared timeline, PNG replacement, media, ZIP and guest 
   await link.focus();
   await link.press("Enter");
   await expect(page.locator("[data-cine-stop=rsvp]")).toBeFocused();
-  await page.getByRole("button", { name: "Mode baca" }).click();
+  await expect(page.locator("[data-cine-stop=rsvp]")).toBeInViewport();
   await expect(page.getByTestId("inv-rsvp-name")).toBeVisible();
   await expect(page.getByTestId("inv-section-schedule")).toHaveCount(1);
   expect(errors).toEqual([]);
@@ -435,4 +436,39 @@ test("Cinematic Studio | navigating a section by scroll leaves the same preview 
   await expect(section).toHaveValue("couple");
   await d.getByRole("button", { name: "Ulangi perubahan" }).click();
   await expect(section).toHaveValue("cover");
+});
+
+test("Cinematic Studio | independent inside and section artwork without a top bar", async ({page}) => {
+  const d = await studio(page);
+  await page.getByTestId("model-beyond").click();
+  await page.getByText("Buka Cinematic Studio").click();
+  const frame = d.frameLocator("iframe");
+  const select = (slot: string) => d.getByLabel("Bagian undangan").selectOption(slot);
+  const image = (slot: string) => frame.locator('[data-shot="'+slot+'"] .cs-background img');
+  const cover = await image("cover").getAttribute("src");
+  await select("header");
+  await expect(frame.locator(".cine-nav")).toHaveCount(0);
+  await d.getByRole("button", {name:"Latar",exact:true}).click();
+  for (const [slot,color] of [["header","red"],["schedule","blue"]]) {
+    await select(slot);
+    const data = await page.evaluate((color) => {
+      const canvas = document.createElement("canvas");
+      canvas.width = canvas.height = 128;
+      const ctx = canvas.getContext("2d")!;
+      ctx.fillStyle = color;
+      ctx.fillRect(0,0,128,128);
+      return canvas.toDataURL().split(",")[1];
+    }, color);
+    await d.getByLabel("Unggah latar").setInputFiles({
+      name:slot+".png", mimeType:"image/png", buffer:Buffer.from(data,"base64")
+    });
+    await expect(image(slot)).toHaveAttribute("src",/^data:image\/webp/);
+  }
+  const inside = await image("header").getAttribute("src");
+  expect(inside).not.toEqual(await image("schedule").getAttribute("src"));
+  await d.getByRole("button",{name:"Pulihkan latar master"}).click();
+  await expect(image("schedule")).toHaveCount(0);
+  await expect(image("header")).toHaveAttribute("src",inside!);
+  await select("cover");
+  await expect(image("cover")).toHaveAttribute("src",cover!);
 });

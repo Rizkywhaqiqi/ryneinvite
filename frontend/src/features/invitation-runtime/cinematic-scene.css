@@ -206,6 +206,8 @@
 [data-cinema="true"] .cine-world .cine-stop:has(> .cs-host) {
   display: block;
   padding: 0;
+  scroll-margin-top: 0;
+  min-height: 100svh;
 }
 .cine-stop > .cs-host {
   min-height: inherit;

@@ -255,9 +255,10 @@ export function CinemaPanels({
     st = (t && c.tracks[t.id]) || normalTrack;
   const cover = slot === "cover",
     poster = cover || slot === "header";
-  const layerKey = poster ? "cover" : slot;
+  const sharedCover = cover || (poster && !g.depth);
+  const layerKey = sharedCover ? "cover" : slot;
   const layer = m.layers?.[layerKey] ?? emptyLayer;
-  const layerAsset = poster ? m.asset : layer.asset;
+  const layerAsset = sharedCover ? m.asset : layer.asset;
   const settings = (p: Partial<typeof c>, key = Object.keys(p).join()) =>
     change({ cinema: { ...c, ...p } }, key);
   const style = (p: Partial<TrackStyle>) => {
@@ -279,14 +280,14 @@ export function CinemaPanels({
         [slot]: { ...s, fill: "master" as const },
       };
       const layers = { ...m.layers };
-      if (!poster) {
+      if (!sharedCover) {
         if (id) layers[layerKey] = { ...layer, asset: id };
         else delete layers[layerKey];
       }
       change({
         cinema: { ...c, sections },
         layers,
-        ...(poster ? { asset: id } : {}),
+        ...(sharedCover ? { asset: id } : {}),
       });
     } else if (t) {
       const styles = { ...c.tracks, [t.id]: { ...st, source: "art" as const } };
@@ -776,12 +777,11 @@ export function CinemaPanels({
           </>
         ) : poster || g.depth ? (
           <>
-            {poster && (
-              <small>
-                Sampul dan halaman dalam memakai foto yang sama. Film memakai
-                panorama master setelah dibuka.
-              </small>
-            )}
+            <small>
+              {sharedCover
+                ? "Halaman dalam memakai sampul jika belum memiliki latar sendiri."
+                : "Gambar ini hanya untuk bagian yang dipilih."}
+            </small>
             {imagePicker}
             {(
               [

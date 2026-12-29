@@ -199,13 +199,15 @@ function Ornament({
 
 function scenery(c: Content, slot: MotionSlot, film: boolean) {
   const theme = c.theme;
+  const inside = slot === "header" ? theme.layers?.header : undefined;
   if (slot === "cover" || slot === "header")
     return {
       url:
-        film && slot === "header" && !theme.asset
+        artwork(inside?.asset) ||
+        (film && slot === "header" && !theme.asset
           ? null
-          : c.cover.image || artwork(theme.asset) || backdrop(theme.scene!),
-      props: {
+          : c.cover.image || artwork(theme.asset) || backdrop(theme.scene!)),
+      props: inside ?? {
         ...emptyLayer,
         zoom: theme.zoom ?? 100,
         focus: theme.focus ?? 50,

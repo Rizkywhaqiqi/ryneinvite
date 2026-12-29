@@ -28,13 +28,13 @@ Studio ini untuk pembuat master di Super Admin. Pelanggan memakai formulir undan
 | Story | [Aurora Camping](Aurora-Camping.json) | Ilustrasi bertahap, panorama, kamera hingga 220%, navigasi adegan dan mode baca |
 | Beyond | [Aurora Lakeside](Aurora-Lakeside.json) | Film dengan objek yang mengarah ke bagian undangan seperti jadwal atau RSVP, kamera hingga 220% dan mode baca |
 
-Panel yang terkunci menjelaskan batas paket. Essential dan Alive tidak mendapat QR check-in. Beyond versi game lama dan Infinity memakai editor master lama. Mode baca, menu adegan, jadwal dan formulir dapat digunakan tanpa mengeklik ornamen. Gerakan dan interaksi tidak menggandakan data acara.
+Panel yang terkunci menjelaskan batas paket. Essential dan Alive tidak mendapat QR check-in. Beyond versi game lama dan Infinity memakai editor master lama. Di v6, gulir langsung ke jadwal dan formulir tanpa bilah atas. Menu adegan tetap tersedia pada versi lama. Gerakan dan interaksi tidak menggandakan data acara.
 
 ## Alat dan batas penyimpanan
 
 - **Aset dan gerakan** mendukung urutan layer, duplikasi, sembunyikan, rotasi, posisi, skala, opasitas, preset, jeda, durasi dan kurva gerak. Maksimum 12 layer per master, 2–8 keyframe per layer. ID dipertahankan saat ganti gambar. Posisi dasar dihitung terhadap bagian, sedangkan geser keyframe dihitung terhadap ukuran aset.
 - **Transisi** mendukung pudar, tumpuk, geser, zoom dan tirai sesuai paket. Sampul dipicu waktu. Di bagian lain, rentang gulir bisa mengatur kapan transisi selesai. Gerak berhenti di luar layar dan ketika tab disembunyikan. Preferensi sistem untuk mengurangi gerakan tetap dihormati.
-- **Latar, parallax dan kamera** mengatur fokus, gerak, kedalaman bertanda dan titik awal serta akhir. Kamera pada sampul bergerak otomatis. Kamera bagian dalam mengikuti gulir. Foto sampul dan halaman dalam menggunakan sumber bersama. Panorama utama Beyond tersedia di bagian penggantian aset Template Studio.
+- **Latar, parallax dan kamera** mengatur fokus, gerak, kedalaman bertanda dan titik awal serta akhir. Kamera pada sampul bergerak otomatis. Kamera bagian dalam mengikuti gulir. Mulai Alive, pilih **Bagian undangan → Latar → Ilustrasi atau foto → Unggah latar** untuk setiap bagian. Halaman dalam mengikuti sampul hingga diberi gambar sendiri lewat `layers.header`. Pilih **Pulihkan latar master** untuk kembali ke bawaan. Panorama utama Beyond tersedia di bagian penggantian aset Template Studio.
 - **Gaya, masker dan cahaya** mengatur warna global, font judul dan isi, ukuran judul, potongan gambar, gelap dan terang. Pastikan judul dan tombol tetap terbaca di atas latar. Jangan menutup formulir dengan ornamen.
 - **Musik** memakai lagu bawaan Taman Senja. Admin dapat mendengarkan, mengatur status awal, volume dan pengulangan. Pemutaran undangan dimulai atas tindakan tamu. Unggahan pribadi pelanggan tetap tersedia mulai Alive dan tidak dibagikan melalui paket template.
 - **Interaksi** memilih tujuan internal yang tersedia. Objek tidak menangkap klik bila tujuan tidak ada atau disembunyikan. Tidak ada JavaScript atau URL aksi bebas.

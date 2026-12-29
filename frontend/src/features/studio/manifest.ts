@@ -109,6 +109,7 @@ export function validate(
     for (const [key, v] of Object.entries(m.layers)) {
       if (
         !Object.hasOwn(slots, key) ||
+        (key === "header" && (m.schema !== 6 || !m.cinema)) ||
         !isLayer(v) ||
         (key === "map" && m.family !== "game") ||
         (key === "cover" && v.asset) ||

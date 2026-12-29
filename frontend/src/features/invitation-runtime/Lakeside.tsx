@@ -322,7 +322,7 @@ export default function Lakeside({
         )}
       </div>
       <div className="cine-path">
-        <nav className="cine-nav" aria-label="Menu adegan">
+        {!c.theme.cinema && <nav className="cine-nav" aria-label="Menu adegan">
           <div className="cine-nav-line">
             <button
               type="button"
@@ -399,7 +399,7 @@ export default function Lakeside({
               ))}
             </div>
           )}
-        </nav>
+        </nav>}
         <div className="cine-scenes">
           <article
             className="cine-stop cine-intro"

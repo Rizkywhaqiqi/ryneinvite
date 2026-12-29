@@ -22,7 +22,7 @@ export type Layer = {
   focus: number;
   zoom: number;
 };
-export type Layers = Partial<Record<Destination | "map" | "cover", Layer>>;
+export type Layers = Partial<Record<Destination | "map" | "cover" | "header", Layer>>;
 export const emptyLayer: Layer = {
   asset: "",
   blur: 0,
@@ -32,6 +32,7 @@ export const emptyLayer: Layer = {
 };
 export const slots = {
   cover: "Sampul",
+  header: "Halaman dalam",
   ...destinations,
   map: "Peta permainan",
 };

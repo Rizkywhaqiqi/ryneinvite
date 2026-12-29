@@ -66,6 +66,21 @@ describe("Cinematic Studio v6", () => {
       },
     );
   }
+  it("limits independent inside backgrounds to eligible v6 cinema tiers", () => {
+    for (const master of eligible) {
+      const m = upgradeCinema(master);
+      m.layers!.header = { ...m.layers!.cover!, asset: "a".repeat(64) };
+      expect(() => validate(m, () => false)).toThrow();
+      if (master.master === "essential") {
+        expect(() => validate(m, () => true)).toThrow();
+      } else {
+        expect(validate(m, () => true)).toBe(m);
+      }
+      const old = structuredClone(master);
+      old.layers!.header = m.layers!.header;
+      expect(() => validate(old, () => true)).toThrow();
+    }
+  });
   it("validates exact shapes and scoped destinations", () => {
     const m = sample(cinematicBeyond.name);
     for (const input of [
