@@ -47,7 +47,7 @@ export const stamp = (ms: number) => (ms / 1000).toFixed(2) + " s";
 export function trackName(t: MotionTrack, i: number, style?: TrackStyle) {
   return (
     style?.label.trim() ||
-    (style?.source === "photo" ? "Foto" : t.asset ? "Gambar" : "Daun") +
+    (style?.source === "clock" ? "Jam" : style?.source === "letter" ? "Surat" : style?.source === "flower" ? "Bunga" : style?.source === "photo" ? "Foto" : t.asset ? "Gambar" : "Daun") +
       " " +
       (i + 1)
   );

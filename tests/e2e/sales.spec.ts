@@ -161,11 +161,11 @@ test("pricing links open the chosen master, including offline artwork and 3D ges
 }) => {
   await page.goto("/pricing");
   for (const [code, slug] of [
-    ["essential", "ivory-editorial"],
-    ["alive", "pawiwahan-agung"],
-    ["story", "aurora-camping"],
-    ["beyond", "aurora-lakeside"],
-    ["infinity", "little-world"],
+    ["essential", "ivory-garden"],
+    ["alive", "puspa-agung"],
+    ["story", "aurora-campfire"],
+    ["beyond", "aurora-afterglow"],
+    ["infinity", "melati-little-world"],
   ]) {
     await expect(page.getByTestId("demo-" + code)).toHaveAttribute(
       "href",

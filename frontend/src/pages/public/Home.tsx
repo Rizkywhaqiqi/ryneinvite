@@ -1,3 +1,4 @@
+import { flagshipSlugs } from "@/features/studio/flagships";
 import Showcase from "./Showcase";
 import { record } from "@/features/sales/metrics";
 import { useEffect } from "react";
@@ -68,7 +69,7 @@ export default function Home() {
     queryFn: templateService.published,
   });
   const items = catalog.data ?? [];
-  const featured = items.filter((t) => t.featured).slice(0, 3);
+  const featured = Object.values(flagshipSlugs).flatMap((slug) => items.filter((t) => t.slug === slug && t.featured));
   const plans = useQuery({
     queryKey: ["packages-public"],
     queryFn: () => packageService.listPublic(),
@@ -82,7 +83,7 @@ export default function Home() {
         className="mx-auto max-w-7xl px-5 py-20 sm:px-8"
         data-testid="home-featured"
       >
-        <div className="grid gap-10 lg:grid-cols-[0.8fr_2fr]">
+        <div className="grid gap-10">
           <div>
             <p className="label-caps">Koleksi pilihan</p>
             <h2 className="mt-3 font-heading text-3xl leading-tight tracking-tight sm:text-4xl">
@@ -110,9 +111,9 @@ export default function Home() {
               Semua jenis acara
             </Link>
           </div>
-          <div className="grid gap-8 sm:grid-cols-3">
+          <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-5">
             {featured.map((t, i) => (
-              <div key={t.id} className={cn(i === 1 && "sm:mt-12")}>
+              <div key={t.id} className={cn(i % 2 === 1 && "lg:mt-8")}>
                 <TemplateCard t={t} tall />
               </div>
             ))}

@@ -1,3 +1,4 @@
+import { flagships, flagshipSlugs } from "@/features/studio/flagships";
 import { cinematicBeyond, masters } from "@/features/studio/library";
 import { variation } from "@/features/studio/manifest";
 import type { Template } from "@/types";
@@ -122,5 +123,13 @@ export function illustratedTemplates(): Template[] {
         createdAt: "2026-12-28T00:00:00Z",
       };
     });
-  return [...designs, film, ...masterDesigns];
+  const launch = flagships.map((m): Template => ({
+    ...variation(m, 1),
+    id: "ryne-" + flagshipSlugs[m.master],
+    slug: flagshipSlugs[m.master],
+    version: "1.0.0",
+    featured: true,
+    createdAt: "2026-12-29T00:00:00Z",
+  }));
+  return [...launch, ...designs, film, ...masterDesigns];
 }

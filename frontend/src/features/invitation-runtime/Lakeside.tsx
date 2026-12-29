@@ -1,6 +1,7 @@
 import { bundled } from "@/features/media/bundled";
 import { CinematicScene } from "./CinematicScene";
 import {
+  useContext,
   useEffect,
   useRef,
   useState,
@@ -20,6 +21,9 @@ import { destinations, type Destination } from "./sections";
 import { artwork } from "../studio/manifest";
 import { backdrop } from "../studio/models";
 import { deepZoom } from "../studio/cinema";
+import { FilmPopup } from "./FilmPopup";
+import { popupDestinations } from "./filmPopupState";
+import { StudioClock } from "./studioClock";
 
 type Stop = Destination | "intro";
 type Props = {
@@ -67,6 +71,8 @@ export default function Lakeside({
   const [active, setActive] = useState<Stop>("intro");
   const [menu, setMenu] = useState(false);
   const [reading, setReading] = useState(false);
+  const editing = !!useContext(StudioClock)?.playhead;
+  const popups = popupDestinations(c, sections);
   const keys: Stop[] = ["intro", ...sections];
   const signature = keys.join("|");
   const film = c.theme.scene === "aurora-film";
@@ -295,6 +301,13 @@ export default function Lakeside({
         <h1 data-testid="inv-title">{c.cover.title}</h1>
         <p>{c.cover.subtitle}</p>
       </div>
+      {c.theme.cinema && !editing && (
+        <div className="cine-read-access">
+          <button type="button" onClick={() => setReading(!reading)} aria-pressed={reading}>
+            {reading ? "Kembali ke adegan" : "Baca langsung"}
+          </button>
+        </div>
+      )}
       {keys[1] && (
         <button type="button" className="cine-next" onClick={() => go(keys[1])}>
           Jelajahi cerita <ArrowDown size={15} />
@@ -429,7 +442,9 @@ export default function Lakeside({
               data-cine-stop={k}
               tabIndex={-1}
             >
-              {wrap(k, <div className="cine-copy">{renderSection(k)}</div>)}
+              {wrap(k, popups.has(k) && !reading && !editing
+                ? <FilmPopup destination={k}>{renderSection(k)}</FilmPopup>
+                : <div className="cine-copy">{renderSection(k)}</div>)}
             </article>
           ))}
         </div>

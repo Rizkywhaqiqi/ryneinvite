@@ -201,6 +201,7 @@
   --inv-bg: var(--film-paper);
   --inv-fg: var(--film-ink);
   --inv-accent: var(--film-accent);
+  --inv-on-accent: var(--film-on-accent);
   --inv-soft: var(--film-soft);
 }
 [data-cinema="true"] .cine-world .cine-stop:has(> .cs-host) {
@@ -329,3 +330,11 @@
 [data-cinema="true"][data-scene="aurora-film"] .cine-stop > .cs-host .cine-copy {
   padding: 0;
 }
+
+/* The read-only alternative must remain compact without the old sticky scene bar. */
+[data-cinema="true"] .cine-world[data-reading="true"] .cine-stop:has(> .cs-host) {
+  min-height: 0;
+}
+
+.cs-object { display:grid; place-items:center; aspect-ratio:1; width:100%; border-radius:50%; color:#ffedbf; background:radial-gradient(circle at 35% 25%,#486367,#172b35 65%); border:1px solid #e6cb9d; box-shadow:0 4px 18px #0007, inset 0 0 16px #e6cb9d22; }
+.cs-object svg { width:56%; height:56%; filter:drop-shadow(0 1px 2px #0008); }

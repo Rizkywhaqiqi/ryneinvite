@@ -1,4 +1,6 @@
+import { Clock, Mail, Flower2 } from "lucide-react-upstream";
 import { StudioClock } from "./studioClock";
+import { openFilmPopup } from "./filmPopupState";
 import { useContext, useLayoutEffect, useRef, type ReactNode } from "react";
 import type { InvitationContent } from "@/types";
 import { artwork } from "../studio/manifest";
@@ -48,6 +50,7 @@ function Ornament({
     style.source === "photo"
       ? c.cover.image || artwork(c.theme.asset) || backdrop(c.theme.scene!)
       : artwork(t.asset);
+  const ObjectIcon = style.source === "clock" ? Clock : style.source === "letter" ? Mail : style.source === "flower" ? Flower2 : null;
   const drag = useRef<{
     x: number;
     y: number;
@@ -164,7 +167,9 @@ function Ornament({
           style={{ transform: "rotate(" + style.rotation + "deg)" }}
           data-mask={style.mask}
         >
-          {src ? (
+          {ObjectIcon ? (
+            <span className="cs-object" aria-hidden="true"><ObjectIcon strokeWidth={1.4} /></span>
+          ) : src ? (
             <img alt="" src={src} draggable={false} loading="lazy" />
           ) : (
             <span className="ry-motion-leaf" />
@@ -175,10 +180,18 @@ function Ornament({
             type="button"
             aria-label={style.label.trim() || "Lihat " + destinations[link]}
             className="cs-hotspot"
+            aria-haspopup={c.theme.master === "beyond" && c.theme.scene === "aurora-film" ? "dialog" : undefined}
             onClick={(e) => {
               const root = e.currentTarget.closest(
                 '[data-testid="invitation-runtime"]',
               );
+              const popup = root?.querySelector<HTMLDialogElement>(
+                '[data-film-popup="' + link + '"]',
+              );
+              if (popup) {
+                openFilmPopup(popup, e.currentTarget);
+                return;
+              }
               const target =
                 root?.querySelector<HTMLElement>(
                   '[data-cine-stop="' + link + '"]',
@@ -271,6 +284,7 @@ export function CinematicScene({
       .filter((t) => cinema.tracks[t.id]?.basedOn === "scroll")
       .map((t) => t.id),
     hidden: tracks.map((t) => cinema.tracks[t.id]?.hidden),
+    depths: tracks.map((t) => cinema.tracks[t.id]?.depth),
     image: !!image,
   });
   useLayoutEffect(() => {
