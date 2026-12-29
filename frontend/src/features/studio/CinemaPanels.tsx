@@ -134,7 +134,7 @@ function Select<K extends string>({
 }: {
   label: string;
   value: K;
-  options: Record<K, string>;
+  options: Record<string, string | undefined>;
   set: (n: K) => void;
 }) {
   return (
@@ -145,7 +145,7 @@ function Select<K extends string>({
         value={value}
         onChange={(e) => set(e.target.value as K)}
       >
-        {Object.entries<string>(options).map(([k, v]) => (
+        {Object.entries(options).map(([k, v]) => (
           <option key={k} value={k}>
             {v}
           </option>
@@ -533,6 +533,7 @@ export function CinemaPanels({
               options={{
                 art: "Ornamen master",
                 photo: "Foto sampul pelanggan",
+                ...(m.master === "beyond" ? { clock: "Jam", letter: "Surat", flower: "Bunga" } : {}),
               }}
               value={st.source}
               set={(v) => style({ source: v })}
@@ -1057,8 +1058,10 @@ export function CinemaPanels({
           />
         </label>
         <small>
-          Uji di mode tamu. Tombol muncul jika bagian tujuan tersedia dan tidak
-          disembunyikan.
+          Pilih informasi yang akan dibuka dalam popup. Tanpa aksi, objek
+          hanya bergerak. Bagian tujuan tetap dapat dibuka lewat tombolnya
+          sendiri. Uji di Mode tamu. Jika tujuan tidak tersedia atau
+          disembunyikan, aksi tidak ditampilkan.
         </small>
       </>
     ) : (

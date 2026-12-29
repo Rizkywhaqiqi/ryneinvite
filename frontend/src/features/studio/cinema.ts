@@ -89,7 +89,7 @@ export type TrackStyle = {
   link: Destination | "";
   label: string;
   basedOn: "time" | "scroll";
-  source: "art" | "photo";
+  source: "art" | "photo" | "clock" | "letter" | "flower";
 };
 export type Cinema = {
   heading: Font;
@@ -289,7 +289,8 @@ export function validateCinema(m: Manifest) {
       typeof t.label !== "string" ||
       t.label.length > 40 ||
       !["time", "scroll"].includes(t.basedOn) ||
-      !["art", "photo"].includes(t.source) ||
+      !["art", "photo", "clock", "letter", "flower"].includes(t.source) ||
+      (["clock", "letter", "flower"].includes(t.source) && !interaction) ||
       ((item.slot === "cover" || !depth) &&
         (t.depth || t.basedOn === "scroll")) ||
       (t.link &&

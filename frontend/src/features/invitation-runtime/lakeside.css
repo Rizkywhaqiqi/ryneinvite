@@ -26,6 +26,7 @@
   --inv-bg: #0b2035;
   --inv-soft: #132d40;
   --inv-accent: #f0d49b;
+  --inv-on-accent: #111;
   color: var(--inv-fg);
   background: #061425;
   isolation: isolate;
@@ -294,4 +295,79 @@
 }
 .cine-copy .ry-surface img {
   opacity: 0.47;
+}
+
+/* Opt-in Beyond interaction. Native dialog stays in the top layer, above camera transforms. */
+.cine-popup {
+  position: fixed;
+  inset: 0;
+  margin: auto;
+  box-sizing: border-box;
+  width: min(92vw, 540px);
+  max-width: calc(100% - 24px);
+  max-height: min(86dvh, 760px);
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  background: var(--inv-bg);
+  color: var(--inv-fg);
+  border: 1px solid color-mix(in srgb, var(--inv-accent) 60%, transparent);
+  border-radius: 20px;
+  padding: 0 8px 12px;
+  box-shadow: 0 24px 84px #0008;
+  text-shadow: none;
+}
+.cine-popup::backdrop { background: #031020b3; }
+.cine-popup-bar {
+  position: sticky;
+  top: 0;
+  z-index: 2;
+  display: flex;
+  justify-content: flex-end;
+  padding: 8px;
+  background: var(--inv-bg);
+}
+.cine-popup-close {
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  border: 1px solid currentColor;
+  border-radius: 50%;
+}
+.cine-popup .cine-copy {
+  color: var(--inv-fg);
+  border: 0;
+  box-shadow: none;
+  background: transparent !important;
+  backdrop-filter: none;
+  text-shadow: none;
+}
+.cine-popup .cine-copy :is(h1,h2,img) {
+  opacity: 1 !important;
+  transform: none !important;
+}
+.cine-popup .cine-copy :is(input,textarea,select) {
+  background: var(--inv-soft) !important;
+  color: var(--inv-fg);
+  color-scheme: normal;
+}
+.cine-popup-trigger, .cine-read-access button {
+  justify-self: center;
+  background: var(--inv-bg);
+  color: var(--inv-fg);
+  border: 1px solid var(--inv-accent);
+  border-radius: 999px;
+  padding: 12px 20px;
+  min-height: 44px;
+  max-width: 100%;
+  overflow-wrap: anywhere;
+}
+.cine-read-access {
+  display: flex;
+  justify-content: center;
+  margin-block: 16px;
+}
+.cine-popup :focus-visible, .cine-popup-trigger:focus-visible, .cine-read-access button:focus-visible {
+  outline: 2px solid var(--inv-accent);
+  outline-offset: 3px;
 }

@@ -6,6 +6,7 @@ import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { CATEGORIES, PACKAGES } from "@/config/site";
 import { studioService } from "@/services/studio";
 import { Preview } from "./Preview";
+import { flagships } from "./flagships";
 import { masters } from "./library";
 import { slots, backdrop, emptyLayer, type Layers, type Layer } from "./models";
 import { MotionEditor } from "./MotionEditor";
@@ -205,6 +206,22 @@ export default function Studio() {
               </button>
             </div>
           </div>
+          <div className="mb-4">
+            <h3 className="mb-2 text-sm font-medium">Koleksi pembuka · siap diedit</h3>
+            <div className="grid grid-cols-2 gap-2 sm:grid-cols-3 xl:grid-cols-5">
+              {flagships.map((x) => (
+                <button key={x.master} data-testid={"flagship-" + x.master}
+                  aria-pressed={x.name === m.name}
+                  className="overflow-hidden rounded-xl border text-left aria-pressed:ring-2 aria-pressed:ring-olive"
+                  onClick={() => load(structuredClone(x))}>
+                  <img alt="" src={backdrop(x.scene!)} className="h-24 w-full object-cover object-[50%_77%]" />
+                  <span className="block px-3 pt-2 text-xs text-muted-foreground">{TIER_LABEL[x.master]}</span>
+                  <strong className="block px-3 pb-3 font-heading text-base">{x.name}</strong>
+                </button>
+              ))}
+            </div>
+          </div>
+          <h3 className="mb-2 text-sm font-medium">Master dasar</h3>
           <div className="grid grid-cols-2 gap-2 sm:grid-cols-3 xl:grid-cols-6">
             {masters.map((x) => (
               <button

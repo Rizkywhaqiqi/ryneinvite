@@ -44,6 +44,12 @@ function safeUrl(u: string): string | null {
   }
 }
 
+function onAccent(hex:string) {
+  if (!/^#[a-f0-9]{6}$/i.test(hex)) return "#fff";
+  const channels = [1,3,5].map(i => parseInt(hex.slice(i,i+2),16)/255)
+    .map(v => v <= .04045 ? v / 12.92 : ((v+.055)/1.055)**2.4);
+  return .2126*channels[0]+.7152*channels[1]+.0722*channels[2] > .179 ? "#111" : "#fff";
+}
 function font(name:string){
   return name==="Georgia"?"Georgia, serif":name==="DM Sans"?"'DM Sans Variable', sans-serif":name==="Lora"?"'Lora Variable', Georgia, serif":"'Playfair Display Variable', Georgia, serif";
 }
@@ -117,7 +123,7 @@ function LazyMap({ s }: { s: EventSchedule }) {
         </button>
       )}
       <div className="mt-3 flex flex-wrap justify-center gap-2 text-xs">
-        <a href={directions} target="_blank" rel="noopener noreferrer" data-testid={`inv-directions-${s.id}`} className="inline-flex items-center gap-1.5 px-3 py-2 text-white" style={{ background: "var(--inv-accent)" }}>
+        <a href={directions} target="_blank" rel="noopener noreferrer" data-testid={`inv-directions-${s.id}`} className="inline-flex items-center gap-1.5 px-3 py-2 text-white" style={{ background: "var(--inv-accent)", color: "var(--inv-on-accent, #fff)" }}>
           <Navigation className="h-3.5 w-3.5" /> Petunjuk arah
         </a>
         <button type="button" data-testid={`inv-copy-address-${s.id}`} onClick={() => copy(s.address)} className="inline-flex items-center gap-1.5 border px-3 py-2" style={{ borderColor: "var(--inv-accent)" }}>
@@ -186,7 +192,7 @@ const Story = memo(function Story({ items }: { items: InvitationContent["story"]
       <ol className="relative space-y-8 border-l pl-6" style={{ borderColor: "var(--inv-accent)" }}>
         {items.map((it) => (
           <li key={it.id} className="relative">
-            <span className="absolute top-1.5 -left-[1.95rem] h-3 w-3 rounded-full" style={{ background: "var(--inv-accent)" }} />
+            <span className="absolute top-1.5 -left-[1.95rem] h-3 w-3 rounded-full" style={{ background: "var(--inv-accent)", color: "var(--inv-on-accent, #fff)" }} />
             <p className="text-xs tracking-widest uppercase opacity-60">{it.date}</p>
             <p className="mt-1 font-heading text-xl">{it.title}</p>
             <p className="mt-2 text-sm leading-relaxed opacity-80">{it.text}</p>
@@ -267,7 +273,7 @@ function RsvpForm({ content, mode, invitationId, guestName, guestToken }: { cont
             <legend className="mb-1 text-sm">Kehadiran</legend>
             <div className="grid grid-cols-3 gap-2 text-sm">
               {([["attending", "Hadir"], ["not_attending", "Tidak hadir"], ["undecided", "Ragu-ragu"]] as const).map(([v, l]) => (
-                <button key={v} type="button" data-testid={`inv-rsvp-status-${v}`} aria-pressed={status === v} onClick={() => setStatus(v)} className="border px-2 py-2.5" style={status === v ? { background: "var(--inv-accent)", color: "#fff", borderColor: "var(--inv-accent)" } : { borderColor: "color-mix(in srgb, var(--inv-fg) 25%, transparent)" }}>
+                <button key={v} type="button" data-testid={`inv-rsvp-status-${v}`} aria-pressed={status === v} onClick={() => setStatus(v)} className="border px-2 py-2.5" style={status === v ? { background: "var(--inv-accent)", color: "var(--inv-on-accent, #fff)", borderColor: "var(--inv-accent)" } : { borderColor: "color-mix(in srgb, var(--inv-fg) 25%, transparent)" }}>
                   {l}
                 </button>
               ))}
@@ -292,7 +298,7 @@ function RsvpForm({ content, mode, invitationId, guestName, guestToken }: { cont
             <textarea data-testid="inv-rsvp-message" value={message} onChange={(e) => setMessage(e.target.value)} rows={3} maxLength={300} className="mt-1 w-full border bg-transparent px-3 py-2.5" style={{ borderColor: "color-mix(in srgb, var(--inv-fg) 25%, transparent)" }} />
           </label>
           {error && <p role="alert" className="text-sm text-red-600">{error}</p>}
-          <button data-testid="inv-rsvp-submit" type="submit" disabled={m.isPending} className="w-full py-3 text-sm font-medium text-white" style={{ background: "var(--inv-accent)" }}>Kirim Konfirmasi</button>
+          <button data-testid="inv-rsvp-submit" type="submit" disabled={m.isPending} className="w-full py-3 text-sm font-medium text-white" style={{ background: "var(--inv-accent)", color: "var(--inv-on-accent, #fff)" }}>Kirim Konfirmasi</button>
         </form>
       )}
     </Section>
@@ -337,7 +343,7 @@ function Guestbook({ mode, invitationId, slug }: { mode: RuntimeMode; invitation
         <input data-testid="inv-guestbook-name" placeholder="Nama Anda" value={name} onChange={(e) => setName(e.target.value)} maxLength={60} className="w-full border bg-transparent px-3 py-2.5 text-sm" style={{ borderColor: "color-mix(in srgb, var(--inv-fg) 25%, transparent)" }} />
         <textarea data-testid="inv-guestbook-message" placeholder="Tulis ucapan & doa" value={message} onChange={(e) => setMessage(e.target.value)} rows={3} maxLength={500} className="w-full border bg-transparent px-3 py-2.5 text-sm" style={{ borderColor: "color-mix(in srgb, var(--inv-fg) 25%, transparent)" }} />
         {error && <p role="alert" className="text-sm text-red-600">{error}</p>}
-        <button data-testid="inv-guestbook-submit" type="submit" disabled={m.isPending} className="w-full py-3 text-sm font-medium text-white" style={{ background: "var(--inv-accent)" }}>Kirim Ucapan</button>
+        <button data-testid="inv-guestbook-submit" type="submit" disabled={m.isPending} className="w-full py-3 text-sm font-medium text-white" style={{ background: "var(--inv-accent)", color: "var(--inv-on-accent, #fff)" }}>Kirim Ucapan</button>
       </form>
       <ul className="mt-8 space-y-4" data-testid="inv-guestbook-list">
         {mode === "preview" && <li className="text-center text-xs opacity-60">Ucapan tamu akan tampil di sini setelah undangan dipublikasikan.</li>}
@@ -411,7 +417,7 @@ function MusicControl({ url, title,volume=100,loop=true }: { url: string; title:
         aria-label={playing ? `Jeda musik ${title}` : `Putar musik ${title}`}
         onClick={() => { const a = ref.current; if (!a) return; if (a.paused) void a.play().catch(() => setPlaying(false)); else a.pause(); }}
         className="sticky bottom-4 z-20 ml-auto mr-4 -mt-14 flex h-11 w-11 items-center justify-center rounded-full text-white shadow-md"
-        style={{ background: "var(--inv-accent)" }}
+        style={{ background: "var(--inv-accent)", color: "var(--inv-on-accent, #fff)" }}
       >
         {playing ? <Pause className="h-4 w-4" /> : <Music className="h-4 w-4" />}
       </button>
@@ -433,7 +439,7 @@ export default function InvitationRenderer({ content: source, guestName, mode, i
   const photoStyle={scale:String((t.zoom??100)/100),objectPosition:"50% "+(t.focus??50)+"%",filter:"blur("+(t.blur??0)+"px)"};
   const titleStyle={fontSize:"clamp(1.6rem,"+(9*(t.titleScale??100)/100)+"vw,"+(3*(t.titleScale??100)/100)+"rem)",overflowWrap:"anywhere" as const};
   const palette = PALETTES[content.theme.palette] ?? PALETTES.sage;
-  const style = { "--font-heading":font(t.fontHeading), fontFamily:font(t.fontBody), "--inv-accent": content.theme.accent, background: "var(--inv-bg)", color: "var(--inv-fg)" } as React.CSSProperties;
+  const style = { "--font-heading":font(t.fontHeading), fontFamily:font(t.fontBody), "--inv-accent": content.theme.accent, "--inv-on-accent":onAccent(t.accent), "--film-on-accent":onAccent(t.accent), background: "var(--inv-bg)", color: "var(--inv-fg)" } as React.CSSProperties;
 
   if(t.cinema)Object.assign(style,{"--inv-bg":t.cinema.paper,"--inv-soft":t.cinema.soft,"--inv-fg":t.cinema.ink,"--film-paper":t.cinema.paper,"--film-ink":t.cinema.ink,"--film-soft":t.cinema.soft,"--film-accent":t.accent});
   const renderSection = (key: Destination) => {

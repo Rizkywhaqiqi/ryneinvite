@@ -1,3 +1,4 @@
+import { flagshipSlugs } from "@/features/studio/flagships";
 import { linksFor } from "@/features/sales/selection";
 import { thumbnail } from "@/features/studio/manifest";
 import { Favorite } from "@/features/shop/Shop";
@@ -98,7 +99,7 @@ export function PricingTable({
   return (
     <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-5">
       {plans.map((p) => {
-        const demoSlug={essential:"ivory-editorial",alive:"pawiwahan-agung",story:"aurora-camping",beyond:"aurora-lakeside",infinity:"little-world"}[p.code];
+        const demoSlug = flagshipSlugs[p.code];
         const demo = templates.find((t) => t.tier === p.code && t.slug === demoSlug) ?? templates.find((t) => t.tier === p.code);
         return (
           <div
