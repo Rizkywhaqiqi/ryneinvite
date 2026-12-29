@@ -22,7 +22,15 @@ function saveVersions(templates: Template[]) {
 
 export const studioService = {
   drafts() {
-    return read<{ m: Manifest; series: string }[]>("studio-shelf", []);
+    const drafts = read<{ m: Manifest; series: string }[]>("studio-shelf", []);
+    return Array.isArray(drafts)
+      ? drafts.filter(
+          (d) =>
+            d?.m &&
+            typeof d.m.name === "string" &&
+            typeof d.series === "string",
+        )
+      : [];
   },
   draft(): Manifest {
     const first = studioService.drafts()[0];
@@ -52,13 +60,20 @@ export const studioService = {
   saveDraft(m: Manifest, series = "") {
     const rest = studioService
       .drafts()
-      .filter((d) => d.series !== series || d.m.name !== m.name);
+      .filter(
+        (d) =>
+          d.series !== series || d.m.master !== m.master || d.m.name !== m.name,
+      );
     write("studio-shelf", [{ m: validate(m), series }, ...rest].slice(0, 30));
   },
   assets() {
-    return Object.keys(localStorage)
-      .filter((k) => /^ryne:art:[a-f0-9]{64}$/.test(k))
-      .map((k) => k.slice(9));
+    try {
+      return Object.keys(localStorage)
+        .filter((k) => /^ryne:art:[a-f0-9]{64}$/.test(k))
+        .map((k) => k.slice(9));
+    } catch {
+      return [];
+    }
   },
   async versions(): Promise<Template[]> {
     return structuredClone(

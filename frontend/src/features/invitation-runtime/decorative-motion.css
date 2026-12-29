@@ -1,0 +1,10 @@
+.ry-motion-section { position: relative; isolation: isolate; }
+.ry-motion-layer { position: absolute; inset: 0; overflow: clip; pointer-events: none; z-index: 0; }
+.ry-motion-section > section > div, .ry-poster > .ry-letter { position: relative; z-index: 1; }
+.ry-motion-anchor { position: absolute; transform: translate(-50%, -50%); pointer-events: none; }
+.ry-motion-asset { transform-origin: center; pointer-events: none; }
+.ry-motion-asset img { display: block; width: 100%; height: auto; }
+.ry-motion-leaf { display: block; aspect-ratio: 1; background: var(--inv-accent, #879265); opacity: .65; border-radius: 85% 0 85% 0; transform: rotate(-35deg); }
+@media (prefers-reduced-motion: reduce) {
+  .ry-motion-asset { transform: none !important; opacity: 1 !important; }
+}

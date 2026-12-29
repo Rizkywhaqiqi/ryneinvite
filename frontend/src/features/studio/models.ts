@@ -1,3 +1,4 @@
+import {bundled} from "@/features/media/bundled";
 import { destinations, type Destination } from "../invitation-runtime/sections";
 import type { Template } from "@/types";
 
@@ -13,7 +14,7 @@ export const supportsScene = (master: Template["tier"], scene?: Scene) =>
   Object.hasOwn(scenes, master) &&
   (scenes[master] === scene ||
     (master === "beyond" && scene === "aurora-film"));
-export const backdrop = (scene: Scene) => "/covers/" + scene + ".webp";
+export const backdrop = (scene: Scene) => bundled("/covers/" + scene + ".webp");
 export type Layer = {
   asset: string;
   blur: number;
@@ -21,7 +22,7 @@ export type Layer = {
   focus: number;
   zoom: number;
 };
-export type Layers = Partial<Record<Destination | "map" | "cover", Layer>>;
+export type Layers = Partial<Record<Destination | "map" | "cover" | "header", Layer>>;
 export const emptyLayer: Layer = {
   asset: "",
   blur: 0,
@@ -31,6 +32,7 @@ export const emptyLayer: Layer = {
 };
 export const slots = {
   cover: "Sampul",
+  header: "Halaman dalam",
   ...destinations,
   map: "Peta permainan",
 };

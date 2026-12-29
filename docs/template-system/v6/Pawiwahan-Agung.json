@@ -1,0 +1,194 @@
+{
+  "schema": 6,
+  "masterVersion": "1",
+  "sceneAssets": {},
+  "name": "Pawiwahan Agung Studio",
+  "master": "alive",
+  "palette": "royal",
+  "accent": "#915423",
+  "category": "cat-wedding",
+  "motion": "full",
+  "asset": "",
+  "scene": "pawiwahan",
+  "titleScale": 100,
+  "layers": {
+    "cover": {
+      "asset": "",
+      "blur": 0,
+      "glare": 0,
+      "focus": 50,
+      "zoom": 100
+    },
+    "opening": {
+      "asset": "",
+      "blur": 4,
+      "glare": 15,
+      "focus": 25,
+      "zoom": 100
+    },
+    "closing": {
+      "asset": "",
+      "blur": 2,
+      "glare": 12,
+      "focus": 90,
+      "zoom": 100
+    }
+  },
+  "family": "cinematic",
+  "motionTracks": [
+    {
+      "id": "leaf",
+      "slot": "schedule",
+      "asset": "",
+      "left": 14,
+      "top": 26,
+      "size": 10,
+      "duration": 4800,
+      "delay": 0,
+      "repeat": "loop",
+      "easing": "ease-in-out",
+      "frames": [
+        {
+          "at": 0,
+          "x": 0,
+          "y": 0,
+          "scale": 100,
+          "rotate": 0,
+          "opacity": 100
+        },
+        {
+          "at": 50,
+          "x": 0,
+          "y": -12,
+          "scale": 100,
+          "rotate": 6,
+          "opacity": 100
+        },
+        {
+          "at": 100,
+          "x": 0,
+          "y": 0,
+          "scale": 100,
+          "rotate": 0,
+          "opacity": 100
+        }
+      ]
+    }
+  ],
+  "cinema": {
+    "heading": "Playfair Display",
+    "body": "DM Sans",
+    "paper": "#1e1b16",
+    "ink": "#f3ead8",
+    "soft": "#2c2820",
+    "audio": {
+      "enabled": true,
+      "volume": 65,
+      "loop": true
+    },
+    "sections": {
+      "cover": {
+        "fill": "master",
+        "from": "#fbf6eb",
+        "to": "#ccb37d",
+        "angle": 140,
+        "transition": "fade",
+        "duration": 900,
+        "curve": "ease-out",
+        "trigger": "enter",
+        "overlap": 30,
+        "title": "rise",
+        "photo": "none",
+        "background": "drift",
+        "depth": 0,
+        "camera": false,
+        "x": 50,
+        "y": 50,
+        "zoom": 100,
+        "endX": 50,
+        "endY": 50,
+        "endZoom": 115,
+        "particles": "petal",
+        "count": 8,
+        "speed": 8,
+        "wind": 12,
+        "radius": 6,
+        "color": "#ffe6a8",
+        "light": 0,
+        "shade": 0
+      },
+      "schedule": {
+        "fill": "master",
+        "from": "#fbf6eb",
+        "to": "#ccb37d",
+        "angle": 140,
+        "transition": "zoomIn",
+        "duration": 850,
+        "curve": "ease-out",
+        "trigger": "scroll",
+        "overlap": 30,
+        "title": "dissolve",
+        "photo": "none",
+        "background": "still",
+        "depth": 8,
+        "camera": false,
+        "x": 50,
+        "y": 50,
+        "zoom": 100,
+        "endX": 68,
+        "endY": 50,
+        "endZoom": 135,
+        "particles": "none",
+        "count": 8,
+        "speed": 8,
+        "wind": 12,
+        "radius": 6,
+        "color": "#ffe6a8",
+        "light": 18,
+        "shade": 0
+      },
+      "closing": {
+        "fill": "gradient",
+        "from": "#1e1b16",
+        "to": "#2c2820",
+        "angle": 140,
+        "transition": "fade",
+        "duration": 850,
+        "curve": "ease-out",
+        "trigger": "enter",
+        "overlap": 30,
+        "title": "none",
+        "photo": "none",
+        "background": "still",
+        "depth": 0,
+        "camera": false,
+        "x": 50,
+        "y": 50,
+        "zoom": 100,
+        "endX": 50,
+        "endY": 50,
+        "endZoom": 125,
+        "particles": "none",
+        "count": 8,
+        "speed": 8,
+        "wind": 12,
+        "radius": 6,
+        "color": "#ffe6a8",
+        "light": 0,
+        "shade": 0
+      }
+    },
+    "tracks": {
+      "leaf": {
+        "rotation": -30,
+        "depth": -8,
+        "mask": "none",
+        "hidden": false,
+        "link": "",
+        "label": "Daun",
+        "basedOn": "time",
+        "source": "art"
+      }
+    }
+  }
+}

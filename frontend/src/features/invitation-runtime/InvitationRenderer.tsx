@@ -397,14 +397,15 @@ const GiftSection = memo(function GiftSection({ gift }: { gift: InvitationConten
   );
 });
 
-function MusicControl({ url, title }: { url: string; title: string }) {
+function MusicControl({ url, title,volume=100,loop=true }: { url: string; title: string;volume?:number;loop?:boolean }) {
   const ref = useRef<HTMLAudioElement>(null);
   const [playing, setPlaying] = useState(false);
   const src = useSong(url);
+  useEffect(()=>{if(ref.current)ref.current.volume=volume/100},[volume,src]);
   if (!src) return null;
   return (
     <>
-      <audio ref={ref} src={src} loop preload="none" onPause={() => setPlaying(false)} onPlay={() => setPlaying(true)} />
+      <audio ref={ref} src={src} loop={loop} preload="none" onPause={() => setPlaying(false)} onPlay={() => setPlaying(true)} />
       <button
         type="button" data-testid="inv-music-toggle"
         aria-label={playing ? `Jeda musik ${title}` : `Putar musik ${title}`}
@@ -434,6 +435,7 @@ export default function InvitationRenderer({ content: source, guestName, mode, i
   const palette = PALETTES[content.theme.palette] ?? PALETTES.sage;
   const style = { "--font-heading":font(t.fontHeading), fontFamily:font(t.fontBody), "--inv-accent": content.theme.accent, background: "var(--inv-bg)", color: "var(--inv-fg)" } as React.CSSProperties;
 
+  if(t.cinema)Object.assign(style,{"--inv-bg":t.cinema.paper,"--inv-soft":t.cinema.soft,"--inv-fg":t.cinema.ink,"--film-paper":t.cinema.paper,"--film-ink":t.cinema.ink,"--film-soft":t.cinema.soft,"--film-accent":t.accent});
   const renderSection = (key: Destination) => {
     switch (key) {
       case "guestbook": return <Guestbook key={key} mode={mode} invitationId={invitationId} slug={slug} />;
@@ -468,7 +470,7 @@ export default function InvitationRenderer({ content: source, guestName, mode, i
 
   const render=(key:Destination)=><Surface key={key} section={key} content={content} cinematic={cinematic}>{renderSection(key)}</Surface>;
   return (
-    <div data-scene={t.scene} data-family={familyFor(master, content.theme.scene)} data-master={master} data-motion={content.theme.motion} data-testid="invitation-runtime" className={`${palette} relative min-h-full break-words ${compact&&!opened?"h-full overflow-hidden":""}`} style={style}>
+    <div data-cinema={!!t.cinema} data-scene={t.scene} data-family={familyFor(master, content.theme.scene)} data-master={master} data-motion={content.theme.motion} data-testid="invitation-runtime" className={`${palette} relative min-h-full break-words ${compact&&!opened?"h-full overflow-hidden":""}`} style={style}>
       {t.scene?<>{!opened&&<div data-testid="inv-cover" className={`ry-backdrop ${compact?"absolute":"fixed"} inset-0 z-30`}>
   <InvitationArt content={content} guest={guestName} open={()=>setOpened(true)}/></div>}
   {opened&&!cinematic&&<header className="ry-header"><InvitationArt content={content}/></header>}</>:<>
@@ -521,10 +523,10 @@ export default function InvitationRenderer({ content: source, guestName, mode, i
             <Game content={content} sections={sections} renderSection={render}/>
           </Suspense>
         </SceneBoundary>
-      ):sections.map(render)}
+      ):(!t.cinema||opened)&&sections.map(render)}
       </div>
       {!hideBrand&&<footer className="px-6 py-8 text-center text-[0.65rem] tracking-widest uppercase opacity-50">Dibuat dengan RyneInvite</footer>}
-      {content.music.enabled && opened && <MusicControl url={content.music.url} title={content.music.title||"Taman Senja"} />}
+      {content.music.enabled && opened && <MusicControl volume={t.cinema?.audio.volume} loop={t.cinema?.audio.loop} url={content.music.url} title={content.music.title||"Taman Senja"} />}
     </div>
   );
 }

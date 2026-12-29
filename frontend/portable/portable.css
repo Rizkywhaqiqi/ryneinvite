@@ -1,0 +1,156 @@
+.portable {
+  max-width: 1090px;
+  margin: 0 auto;
+  padding: 24px clamp(18px, 5vw, 60px) 60px;
+  color: #19322c;
+  font:
+    14px/1.55 "DM Sans Variable",
+    sans-serif;
+}
+.portable header,
+.portable header strong,
+.p-actions,
+.p-actions button,
+.p-actions label,
+.p-cards button div {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+.portable header,
+.p-cards button div {
+  justify-content: space-between;
+}
+.portable header {
+  border-bottom: 1px solid #cedcd7;
+  padding-bottom: 20px;
+}
+.portable header strong {
+  font-size: 18px;
+}
+.portable svg {
+  width: 18px;
+  height: 18px;
+}
+.portable h1 {
+  font:
+    500 clamp(32px, 5vw, 56px) / 1.2 "Playfair Display Variable",
+    serif;
+  letter-spacing: -0.03em;
+  margin-top: 28px;
+}
+.portable h2 {
+  font-weight: 700;
+  font-size: 18px;
+  margin-bottom: 14px;
+}
+.portable p {
+  margin-top: 10px;
+  color: #4c625e;
+}
+.p-cards,
+.p-form {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 14px;
+}
+.p-cards {
+  margin-block: 24px;
+}
+.p-cards button {
+  display: block;
+  text-align: left;
+  font-size: 13px;
+  cursor: pointer;
+}
+.p-cards img {
+  width: 100%;
+  aspect-ratio: 1.35;
+  object-fit: cover;
+  border-radius: 12px;
+  margin-bottom: 10px;
+}
+.p-cards button:hover img {
+  outline: 3px solid #6bb7a2;
+}
+.p-cards b {
+  font-size: 16px;
+}
+.portable section {
+  background: #f3f7f5;
+  padding: 24px;
+  border: 1px solid #d5e2db;
+  border-radius: 16px;
+}
+.p-form label {
+  font-size: 12px;
+  font-weight: 550;
+}
+.p-form input,
+.portable select,
+.p-actions label,
+.p-actions button {
+  border-radius: 7px;
+  padding: 10px 12px;
+  border: 1px solid #cddcd3;
+  background: white;
+}
+.p-form input,
+.p-form select {
+  display: block;
+  width: 100%;
+  margin-top: 5px;
+  font-size: 14px;
+  font-weight: 400;
+}
+.p-actions {
+  flex-wrap: wrap;
+  margin-top: 18px;
+}
+.p-actions label,
+.p-actions button {
+  cursor: pointer;
+  position: relative;
+  font-weight: 600;
+}
+.p-actions button:first-child {
+  background: #134f3e;
+  color: white;
+}
+.p-actions label input {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  opacity: 0;
+  cursor: pointer;
+}
+.p-actions label:focus-within {
+  outline: 2px solid #166255;
+}
+.portable [role="status"] {
+  color: #134f3e;
+  font-weight: 700;
+}
+.portable section p {
+  font-size: 12px;
+}
+@media (max-width: 780px) {
+  .p-cards,
+  .p-form {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .portable section {
+    padding: 16px;
+  }
+  .p-actions > * {
+    max-width: 100%;
+  }
+}
+@media (max-width: 440px) {
+  .p-form {
+    grid-template-columns: 1fr;
+  }
+  .p-cards b {
+    font-size: 14px;
+  }
+}

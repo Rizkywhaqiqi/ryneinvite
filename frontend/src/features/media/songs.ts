@@ -1,3 +1,4 @@
+import {bundled} from "@/features/media/bundled";
 import { useEffect, useState } from "react";
 
 export async function song(
@@ -44,5 +45,5 @@ export function useSong(key: string) {
       if (url) URL.revokeObjectURL(url);
     };
   }, [key]);
-  return (local.key === key && local.url) || "/taman.mp3";
+  return (local.key === key && local.url) || bundled("/taman.mp3");
 }

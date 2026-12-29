@@ -1,11 +1,14 @@
 import { familyFor } from "./manifest";
-import { useState, useRef } from "react";
+import {recovered,type Session} from "./cinemaRecovery";
+import {supportsCinema} from "./cinema";
+import { lazy,Suspense,useState, useRef } from "react";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { CATEGORIES, PACKAGES } from "@/config/site";
 import { studioService } from "@/services/studio";
 import { Preview } from "./Preview";
 import { masters } from "./library";
 import { slots, backdrop, emptyLayer, type Layers, type Layer } from "./models";
+import { MotionEditor } from "./MotionEditor";
 import { LayerControls } from "./LayerControls";
 import { TIER_LABEL } from "../packages/tiers";
 import { importPack, exportPack } from "./pack";
@@ -18,9 +21,13 @@ import {
   type SceneAssets,
 } from "./assetSpec";
 
+const CinematicStudio=lazy(()=>import("./CinematicStudio"));
 const field = "block w-full rounded border bg-background p-2 mt-1";
 const button = "rounded border px-3 py-2 hover:bg-muted";
 export default function Studio() {
+  const [workspace,enter]=useState(false);
+  const [sessions,setSessions]=useState(recovered);
+  const [resume,setResume]=useState<Session>();
   const qc = useQueryClient();
   const [m, set] = useState<Manifest>(studioService.draft);
   const [width, resize] = useState(360);
@@ -267,6 +274,26 @@ export default function Studio() {
                 ))}
               </select>
             )}
+            {sessions.length>0&&<select aria-label="Pulihkan sesi" value="" className={button} onChange={e=>{
+              const session=sessions[Number(e.target.value)];
+              if(session){
+                setResume(session);
+                load(session.m,session.series);
+                enter(true)
+              }
+            }}>
+              <option disabled value="">Pulihkan sesi ({sessions.length})</option>
+              {sessions.map((item,i)=><option key={i} value={i}>{item.m.name} · {TIER_LABEL[item.m.master]}</option>)}
+            </select>}
+            {supportsCinema(m)&&<button type="button" className="rounded-lg bg-foreground text-background px-4 py-2 font-medium" disabled={!live} onClick={()=>{setResume(undefined);enter(true)}}>Buka Cinematic Studio</button>}
+            {workspace&&<Suspense fallback={<span role="status">Menyiapkan editor…</span>}><CinematicStudio source={m} sample={sample} guest={guest} series={family} resume={resume}
+              close={()=>{enter(false);setSessions(recovered())}} accept={(next,save)=>{
+                if(save){
+                   studioService.saveDraft(next,family);
+                   refresh(studioService.drafts());
+                }
+                if(m!==next)load(next,family);
+              }}/></Suspense>}
             <span className="text-xs text-muted-foreground">
               {family ? "Revisi seri " + family : "Desain baru"} · Format v
               {m.schema}
@@ -330,9 +357,8 @@ export default function Studio() {
                   <select
                     className={field}
                     value={m.palette}
-                    onChange={(e) =>
-                      change({ palette: e.target.value as Manifest["palette"] })
-                    }
+                    disabled={!!m.cinema} title={m.cinema?"Atur palet di Cinematic Studio":undefined}
+                    onChange={(e) => change({palette:e.target.value as Manifest["palette"]})}
                   >
                     {["sage", "royal", "editorial"].map((s) => (
                       <option key={s}>{s}</option>
@@ -430,6 +456,7 @@ export default function Studio() {
                           ([k]) =>
                             k === "cover" ||
                             (m.master !== "essential" &&
+                              (k !== "header" || !!m.cinema) &&
                               (k !== "map" || m.family === "game")),
                         )
                         .map(([k, label]) => (
@@ -513,6 +540,11 @@ export default function Studio() {
                   </button>
                 ))}
               </div>
+              {m.master === "essential" && !m.cinema && m.schema >= 4 && (m.schema === 6 ? (
+                <MotionEditor tracks={m.motionTracks!} assets={assets} change={motionTracks => change({motionTracks})} perform={perform}/>
+              ) : (
+                <button type="button" className={button} onClick={()=>load({...m, schema:6, masterVersion:"1", sceneAssets:{}, motionTracks:[]},family)}>Aktifkan Motion Studio v6</button>
+              ))}
               {v4 && (
                 <details
                   className="rounded-lg border p-3"
@@ -545,7 +577,7 @@ export default function Studio() {
                       Tingkatkan draf ke standar aset v5
                     </button>
                   )}
-                  {m.schema === 5 &&
+                  {m.schema >= 5 &&
                     Object.entries(sceneSlots(m.scene)).map(([key, s]) => (
                       <div key={key} className="my-3 border-t pt-3">
                         <p className="font-medium">

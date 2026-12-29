@@ -1,0 +1,330 @@
+.cs-host {
+  position: relative;
+  width: 100%;
+  isolation: isolate;
+  min-width: 0;
+  overflow: clip;
+  scroll-margin-top: 120px;
+}
+.cs-reveal {
+  position: relative;
+  isolation: isolate;
+  transform-origin: center;
+  min-height: inherit;
+}
+.cs-host:focus-within .cs-reveal {
+  transform: none !important;
+  opacity: 1 !important;
+  clip-path: none !important;
+}
+.cs-content {
+  position: relative;
+  min-height: inherit;
+  z-index: 1;
+}
+.cs-content > section {
+  background: transparent !important;
+}
+.cs-art,
+.cs-art > div,
+.cs-background,
+.cs-ornaments {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+.cs-art,
+.cs-ornaments {
+  overflow: hidden;
+  container-type: size;
+}
+.cs-art {
+  z-index: 0;
+}
+.cs-ornaments {
+  z-index: 2;
+}
+.cs-background img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+.cs-host[data-poster="true"] .cs-background img[data-illustration="ivory"],
+.cs-host[data-poster="true"] .cs-background img[data-illustration="pawiwahan"] {
+  object-fit: fill;
+}
+.cs-scrim {
+  background: color-mix(in srgb, var(--inv-bg) 73%, transparent);
+}
+.cs-light {
+  background: radial-gradient(
+    ellipse at 20% 6%,
+    #fff9de 0%,
+    #ffe6a866 23%,
+    transparent 62%
+  );
+  mix-blend-mode: screen;
+}
+.cs-glare {
+  background: linear-gradient(
+    120deg,
+    transparent 8%,
+    #fff 30%,
+    transparent 56%
+  );
+}
+.cs-anchor {
+  position: absolute;
+  transform: translate(-50%, -50%);
+  pointer-events: none;
+}
+.cs-anchor[data-edit="yes"] {
+  pointer-events: auto;
+  touch-action: none;
+  cursor: grab;
+}
+.cs-anchor[data-selected="yes"] {
+  outline: 1px dashed #12ad88;
+  outline-offset: 3px;
+}
+.cs-motion img {
+  display: block;
+  width: 100%;
+  height: auto;
+  user-select: none;
+}
+.cs-motion [data-mask="circle"] {
+  clip-path: circle(49%);
+  aspect-ratio: 1;
+  overflow: hidden;
+}
+.cs-motion [data-mask="arch"] {
+  border-radius: 50% 50% 0 0;
+  overflow: hidden;
+}
+.cs-motion [data-mask="diamond"] {
+  clip-path: polygon(50% 0, 100% 50%, 50% 100%, 0 50%);
+}
+.cs-motion [data-mask="soft"] {
+  mask-image: radial-gradient(ellipse closest-side, #000 64%, transparent);
+}
+.cs-motion [data-mask="circle"] img {
+  height: 100%;
+  object-fit: cover;
+}
+.cs-motion {
+  position: relative;
+}
+.cs-hotspot {
+  position: absolute;
+  inset: 0;
+  min-height: 42px;
+  min-width: 42px;
+  pointer-events: auto;
+  cursor: pointer;
+  touch-action: manipulation;
+}
+.cs-hotspot span {
+  position: absolute;
+  bottom: 0;
+  right: 0;
+  border-radius: 50%;
+  background: #14281fde;
+  border: 1px solid #fff8;
+  color: white;
+  display: grid;
+  place-content: center;
+  width: 28px;
+  height: 28px;
+  font: 17px system-ui;
+}
+.cs-particle {
+  display: block;
+  position: absolute;
+  top: 0;
+  aspect-ratio: 1;
+  opacity: 0;
+  background: currentColor;
+  border-radius: 50%;
+}
+[data-kind="petal"] i {
+  border-radius: 80% 0 80% 35%;
+  aspect-ratio: 0.65;
+}
+[data-kind="leaf"] i {
+  border-radius: 100% 0;
+  aspect-ratio: 0.55;
+}
+[data-kind="star"] i {
+  box-shadow: 0 0 9px 3px currentColor;
+}
+.ry-poster.ry-cinematic {
+  padding: 0 !important;
+  display: block;
+}
+.ry-poster.ry-cinematic .cs-host,
+.ry-cinematic .cs-reveal {
+  min-height: inherit;
+}
+.ry-cinematic .cs-content {
+  display: grid;
+  place-items: center;
+  padding: 94px 16px 115px;
+}
+[data-cinema="true"] .ry-letter,
+[data-cinema="true"] h1 {
+  animation: none !important;
+}
+[data-cinema="true"] .ry-letter h1,
+[data-cinema="true"] .cine-world .cs-content :is(h1, h2) {
+  color: var(--inv-fg) !important;
+}
+[data-cinema="true"] .ry-letter {
+  color: var(--inv-fg) !important;
+  text-shadow: none;
+  background: color-mix(in srgb, var(--inv-bg) 78%, transparent) !important;
+  padding: 26px 16px;
+  border-radius: 24px;
+}
+[data-cinema="true"] .ry-letter button {
+  background: var(--inv-accent) !important;
+  color: white !important;
+  text-shadow: 0 1px 3px #2229;
+}
+[data-cinema="true"] .inv-body > .cs-host {
+  background: var(--inv-bg);
+}
+[data-cinema="true"] .inv-body > .cs-host:nth-child(even) {
+  background: var(--inv-soft);
+}
+[data-cinema="true"] .cine-world {
+  --inv-bg: var(--film-paper);
+  --inv-fg: var(--film-ink);
+  --inv-accent: var(--film-accent);
+  --inv-soft: var(--film-soft);
+}
+[data-cinema="true"] .cine-world .cine-stop:has(> .cs-host) {
+  display: block;
+  padding: 0;
+  scroll-margin-top: 0;
+  min-height: 100svh;
+}
+.cine-stop > .cs-host {
+  min-height: inherit;
+}
+.cine-stop > .cs-host .cs-content {
+  display: grid;
+  align-content: center;
+  min-height: inherit;
+  padding: 65px max(16px, 6cqw);
+}
+.cine-stop > .cs-host .cine-copy {
+  background: color-mix(in srgb, var(--inv-bg) 78%, transparent);
+  text-shadow: none;
+  border-radius: 15px;
+  padding: 14px;
+}
+.cine-intro > .cs-host .cine-intro-copy {
+  background: color-mix(in srgb, var(--inv-bg) 65%, transparent);
+  padding: 28px;
+  border-radius: 12px;
+  filter: none;
+}
+.cine-world[data-reading="true"] .cs-art,
+.cine-world[data-reading="true"] .cs-ornaments {
+  display: none;
+}
+.cine-world[data-reading="true"] .cs-content {
+  padding: 14px;
+}
+[data-cinema="true"] .cine-world[data-reading="true"] {
+  background: var(--inv-bg);
+}
+@media (prefers-reduced-motion: reduce) {
+  .cs-dust {
+    display: none;
+  }
+  .cs-reveal,
+  .cs-camera,
+  .cs-motion {
+    transform: none !important;
+    opacity: 1 !important;
+    clip-path: none !important;
+  }
+}
+
+.ry-backdrop .ry-closed.ry-cinematic .cs-host {
+  min-height: max(590px, 100svh);
+}
+.ry-backdrop:has(.ry-cinematic),
+.ry-header:has(.ry-cinematic) {
+  grid-template-columns: minmax(0, 1fr);
+}
+.ry-cinematic .ry-letter {
+  max-width: min(93%, 400px);
+}
+.cs-host[data-pinned="true"] {
+  z-index: 0;
+  pointer-events: none;
+}
+.cs-host[data-transition="stack"] {
+  box-shadow: 0 -5px 24px #0001;
+}
+.cine-stop .cs-host[data-transition="stack"] .cs-reveal {
+  background: color-mix(in srgb, var(--inv-bg) 45%, transparent);
+}
+
+.cs-anchor[data-selected="yes"] {
+  outline: 2px solid #16795f;
+  box-shadow: 0 0 0 3px #fffc;
+  outline-offset: 1px;
+}
+.cs-handle {
+  position: absolute;
+  right: -10px;
+  bottom: -10px;
+  width: 19px;
+  height: 19px;
+  border: 2px solid white;
+  border-radius: 6px;
+  box-shadow: 0 1px 5px #002b2588;
+  background: #16795f;
+  cursor: ew-resize;
+  z-index: 5;
+  touch-action: none;
+}
+.cs-handle::after {
+  content: "";
+  position: absolute;
+  inset: -5px;
+}
+.cs-anchor[data-edit="yes"]:active {
+  cursor: grabbing;
+  z-index: 20;
+}
+
+/* Lakeside v6: the entire scene is a single visual surface. Keep individual
+   fields/buttons usable without wrapping the entire section in a second card. */
+[data-cinema="true"][data-scene="aurora-film"] .cine-stop > .cs-host .cine-copy,
+[data-cinema="true"][data-scene="aurora-film"] .cine-intro > .cs-host .cine-intro-copy,
+[data-cinema="true"][data-scene="aurora-film"] .ry-letter {
+  background: transparent !important;
+  border: 0;
+  box-shadow: none;
+  backdrop-filter: none;
+  text-shadow: none;
+}
+[data-cinema="true"][data-scene="aurora-film"] .cs-host[data-film="true"] .cs-reveal {
+  background: transparent;
+}
+[data-cinema="true"][data-scene="aurora-film"] .cs-host[data-local-background="true"] .cs-art {
+  /* Transparent PNGs and moving/zoomed images must not reveal another panorama. */
+  background: var(--inv-bg);
+}
+[data-cinema="true"][data-scene="aurora-film"] .cs-host[data-film="true"] .cs-scrim,
+[data-cinema="true"][data-scene="aurora-film"] .ry-cinematic .cs-scrim {
+  background: color-mix(in srgb, var(--inv-bg) 58%, transparent);
+}
+[data-cinema="true"][data-scene="aurora-film"] .cine-stop > .cs-host .cine-copy {
+  padding: 0;
+}
