@@ -1,3 +1,4 @@
+import { signature } from "@/features/studio/signature";
 import { flagshipSlugs } from "@/features/studio/flagships";
 import { linksFor } from "@/features/sales/selection";
 import { thumbnail } from "@/features/studio/manifest";
@@ -25,14 +26,14 @@ export function TemplateCard({
     (c) => c.name,
   );
   return (
-    <article data-testid={`template-card-${t.slug}`} className="group">
+    <article data-testid={`template-card-${t.slug}`} className="group min-w-0">
       <Link
         to={links.detail}
         className="relative block overflow-hidden bg-sand-light"
         aria-label={`Lihat detail ${t.name}`}
       >
         <span className="absolute top-3 left-3 z-10">
-          <TierBadge tier={t.tier} testId={`template-tier-${t.slug}`} />
+          <TierBadge tier={t.tier} className="bg-ivory/95 text-charcoal border-charcoal/20" testId={`template-tier-${t.slug}`} />
         </span>
         <img
           src={thumbnail(t, 640, links.event.id)}
@@ -41,7 +42,7 @@ export function TemplateCard({
           decoding="async"
           className={cn(
             "w-full object-cover transition-transform duration-500 group-hover:scale-[1.03]",
-            tall ? "aspect-[3/4]" : "aspect-[4/5]",
+            t.manifest?.edition ? "aspect-[2/3] object-[50%_70%]" : tall ? "aspect-[3/4]" : "aspect-[4/5]",
           )}
         />
       </Link>
@@ -49,7 +50,7 @@ export function TemplateCard({
         <div className="min-w-0">
           <h3 className="font-heading text-xl">{t.name}</h3>
           <p className="mt-1 truncate text-xs text-charcoal/60">
-            {t.style} · {event ? links.event.name : cats.slice(0, 2).join(", ")}
+            {t.style} · {event ? links.event.name : cats.length === CATEGORIES.length ? "Semua acara" : cats.slice(0, 2).join(", ")}
           </p>
         </div>
         <div className="flex shrink-0 gap-1 pt-1.5">
@@ -64,6 +65,7 @@ export function TemplateCard({
         </div>
       </div>
       <Favorite t={t} />
+      {t.manifest?.edition && <p className="mt-3 text-sm text-charcoal/80">{signature[t.tier].detail}</p>}
       <div className="mt-3 flex gap-4 text-sm">
         <Link
           to={links.preview}

@@ -13,7 +13,7 @@ import type { InvitationContent } from "@/types";
 import { camera, camp, lake, type Shot } from "./lakesideCamera";
 import type { Destination } from "./sections";
 import { artwork } from "../studio/manifest";
-import { backdrop } from "../studio/models";
+import { masterArt, filmArt } from "../studio/signature";
 import { deepZoom } from "../studio/cinema";
 import { FilmPopup } from "./FilmPopup";
 import { popupDestinations } from "./filmPopupState";
@@ -66,15 +66,15 @@ export default function Lakeside({
   const vista =
     artwork(c.theme.sceneAssets?.vista) ||
     (film
-      ? bundled("/covers/aurora-film.webp")
+      ? filmArt(c.theme, "vista")
       : c.cover.image ||
         artwork(c.theme.asset) ||
         (c.theme.scene
-          ? backdrop(c.theme.scene)
+          ? masterArt(c.theme)
           : bundled("/covers/savana.svg")));
   const panorama =
     artwork(c.theme.sceneAssets?.panorama) ||
-    (film ? bundled("/covers/aurora-camp.webp") : vista);
+    (film ? filmArt(c.theme, "panorama") : vista);
   const settings = useRef(c.theme.cinema?.sections);
   useEffect(() => {
     settings.current = c.theme.cinema?.sections;
@@ -139,9 +139,10 @@ export default function Lakeside({
       const toKey = stops[Math.min(index + 1, stops.length - 1)]?.dataset
         .cineStop as Stop;
       const still = reading || reduced.matches || c.theme.motion === "soft";
-      const from = shots[fromKey] ?? camp,
-        to = shots[toKey] ?? camp;
-      if (!reading && engine && (dirty || (!still && film))) {
+      const shot = (key: Stop) =>
+        c.theme.edition && key === "opening" ? { ...camp, x: 0.5 } : shots[key] ?? camp;
+      const from = shot(fromKey), to = shot(toKey);
+      if (!reading && engine && (dirty || (!still && film && !c.theme.edition))) {
         const shotA = film
           ? from
           : {
@@ -195,7 +196,7 @@ export default function Lakeside({
           const key = stop.dataset.cineStop as Stop;
           const pose = edited(
             key,
-            film ? (shots[key] ?? camp) : lake,
+            film ? shot(key) : lake,
             stop,
             Number(seek),
           );
@@ -211,7 +212,7 @@ export default function Lakeside({
       }
       dirty = false;
       // No continuous work for regular Story or reduced motion.
-      if (!still && film && !manualStop)
+      if (!still && film && !c.theme.edition && !manualStop)
         frame = win.requestAnimationFrame(draw);
     }
     function queue() {
@@ -237,7 +238,7 @@ export default function Lakeside({
     Promise.all(ims.map((i) => i.decode()))
       .then(() => {
         if (disposed) return;
-        engine = camera(cv, ims[0], ims[1], film);
+        engine = camera(cv, ims[0], ims[1], film && !c.theme.edition);
         engine?.resize();
         queue();
       })
@@ -254,7 +255,7 @@ export default function Lakeside({
       host.ownerDocument.removeEventListener("visibilitychange", queue);
       reduced.removeEventListener("change", queue);
     };
-  }, [signature, vista, panorama, film, reading, c.theme.motion]);
+  }, [signature, vista, panorama, film, reading, c.theme.motion, c.theme.edition]);
   function go(key: Stop) {
     const el = root.current?.querySelector<HTMLElement>(
       '[data-cine-stop="' + key + '"]',

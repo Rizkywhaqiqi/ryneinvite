@@ -1,6 +1,6 @@
 {
   "schema": 5,
-  "name": "Melati Little World",
+  "name": "Little World",
   "master": "infinity",
   "palette": "sage",
   "accent": "#356551",
@@ -36,5 +36,6 @@
   "worldTitle": "Pulau Melati",
   "start": "schedule",
   "masterVersion": "1",
-  "sceneAssets": {}
+  "sceneAssets": {},
+  "edition": "signature-1"
 }

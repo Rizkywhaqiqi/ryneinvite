@@ -9,10 +9,12 @@ import { linksFor } from "@/features/sales/selection";
 import { thumbnail } from "@/features/studio/manifest";
 import type { PackagePlan, Template } from "@/types";
 
+import { flagshipSlugs } from "@/features/studio/flagships";
+
 const moments = [
-  ["pernikahan", "telaga", "Dimas & Anisa"],
-  ["khitanan", "hilal", "Khitanan Arka"],
-  ["ulang-tahun", "angkasa", "Ulang Tahun Nara"],
+  ["pernikahan", flagshipSlugs.story, "Dimas & Anisa"],
+  ["khitanan", flagshipSlugs.alive, "Khitanan Arka"],
+  ["ulang-tahun", flagshipSlugs.infinity, "Ulang Tahun Nara"],
 ] as const;
 
 export default function Showcase({

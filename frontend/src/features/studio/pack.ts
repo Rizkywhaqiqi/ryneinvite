@@ -172,7 +172,7 @@ export async function importPack(file: File) {
         checkRatio("map", img.width, img.height);
       for (const [key, value] of Object.entries(m.sceneAssets ?? {}))
         if (value === id)
-          checkRatio(key as keyof SceneAssets, img.width, img.height);
+          checkRatio(key as keyof SceneAssets, img.width, img.height, m.edition);
     } finally {
       img.close();
     }

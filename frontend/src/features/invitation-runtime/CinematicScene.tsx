@@ -4,7 +4,8 @@ import { openFilmPopup } from "./filmPopupState";
 import { useContext, useLayoutEffect, useRef, type ReactNode } from "react";
 import type { InvitationContent } from "@/types";
 import { artwork } from "../studio/manifest";
-import { backdrop, emptyLayer } from "../studio/models";
+import { masterArt, ornamentArt } from "../studio/signature";
+import { emptyLayer } from "../studio/models";
 import { defaultScene, normalTrack, deepZoom, type SceneStyle } from "../studio/cinema";
 import {
   keyframes,
@@ -48,8 +49,8 @@ function Ornament({
   const style = c.theme.cinema!.tracks[t.id] ?? normalTrack;
   const src =
     style.source === "photo"
-      ? c.cover.image || artwork(c.theme.asset) || backdrop(c.theme.scene!)
-      : artwork(t.asset);
+      ? c.cover.image || artwork(c.theme.asset) || masterArt(c.theme)
+    : (style.source === "art" && artwork(t.asset)) || ornamentArt(c.theme, t.id, style.source);
   const ObjectIcon = style.source === "clock" ? Clock : style.source === "letter" ? Mail : style.source === "flower" ? Flower2 : null;
   const drag = useRef<{
     x: number;
@@ -70,6 +71,7 @@ function Ornament({
     <div
       className="cs-anchor"
       data-track={t.id}
+      data-source={style.source}
       data-depth={style.depth}
       style={{ left: t.left + "%", top: t.top + "%", width: t.size + "%" }}
       data-edit={edit ? "yes" : undefined}
@@ -167,7 +169,7 @@ function Ornament({
           style={{ transform: "rotate(" + style.rotation + "deg)" }}
           data-mask={style.mask}
         >
-          {ObjectIcon ? (
+          {ObjectIcon && !src ? (
             <span className="cs-object" aria-hidden="true"><ObjectIcon strokeWidth={1.4} /></span>
           ) : src ? (
             <img alt="" src={src} draggable={false} loading="lazy" />
@@ -203,7 +205,11 @@ function Ornament({
               target?.focus({ preventScroll: true });
             }}
           >
-            <span aria-hidden="true">↗</span>
+            {c.theme.edition && (ObjectIcon || ["letter","flower","clock"].includes(t.id)) ? (
+              <span aria-hidden="true" className="signature-caption">
+                {link === "schedule" ? "Jadwal" : link === "rsvp" ? "RSVP" : link === "guestbook" ? "Ucapan" : destinations[link]}
+              </span>
+            ) : <span aria-hidden="true">↗</span>}
           </button>
         )}
       </div>
@@ -220,7 +226,7 @@ function scenery(c: Content, slot: MotionSlot, film: boolean) {
         artwork(inside?.asset) ||
         (film && slot === "header"
           ? null
-          : c.cover.image || artwork(theme.asset) || backdrop(theme.scene!)),
+          : c.cover.image || artwork(theme.asset) || masterArt(theme)),
       props: inside ?? {
         ...emptyLayer,
         zoom: theme.zoom ?? 100,
@@ -239,7 +245,7 @@ function scenery(c: Content, slot: MotionSlot, film: boolean) {
     url:
       photo ||
       artwork(layer?.asset) ||
-      (layer && !film ? backdrop(theme.scene!) : null),
+      (layer && !film ? masterArt(theme) : null),
     props: photo && custom ? custom : (layer ?? emptyLayer),
   };
 }
@@ -270,7 +276,7 @@ export function CinematicScene({
   // when the scene explicitly has one; motion alone must not clone the cover.
   const image =
     s.fill === "master" &&
-    (url || (!film && (animatedBg || s.transition === "zoomDeep") ? backdrop(c.theme.scene!) : null));
+    (url || (!film && (animatedBg || s.transition === "zoomDeep") ? masterArt(c.theme) : null));
   const localBackground = !!image || s.fill !== "master";
   const sharedPanorama = film && !localBackground;
   const manual = ctl?.slot === slot && ctl.playhead !== undefined;
@@ -528,11 +534,23 @@ export function CinematicScene({
       }
       host.querySelectorAll<HTMLElement>(".cs-particle").forEach((el, i) => {
         const dx = s.wind * (0.5 + (i % 5) / 7);
+        const firefly = c.theme.edition && s.particles === "star";
+        const drift = c.theme.edition && (s.particles === "petal" || s.particles === "leaf");
         animate(
           el,
-          [
+          firefly ? [
+            { transform: "translate(0,0)", opacity: 0 },
+            { transform: `translate(${dx * 0.4}cqw,-6cqh)`, opacity: 0.9, offset: 0.27 },
+            { transform: `translate(${-dx * 0.3}cqw,-12cqh)`, opacity: 0.25, offset: 0.52 },
+            { transform: `translate(${dx * 0.6}cqw,-17cqh)`, opacity: 0.95, offset: 0.74 },
+            { transform: `translate(${dx}cqw,-24cqh)`, opacity: 0 },
+          ] : [
             { transform: "translate(0,-30px) rotate(0deg)", opacity: 0 },
             { opacity: 0.88, offset: 0.22 },
+            ...(drift ? [
+              { transform: `translate(${dx * 0.3 + 4}cqw,28cqh) rotate(116deg) scaleX(.45)`, offset: 0.29 },
+              { transform: `translate(${dx * 0.65 - 5}cqw,68cqh) rotate(240deg) scaleX(1)`, offset: 0.64 },
+            ] : []),
             { opacity: 0.65, offset: 0.78 },
             {
               transform:
@@ -588,7 +606,7 @@ export function CinematicScene({
       doc.removeEventListener("visibilitychange", sync);
       media.removeEventListener("change", motionPreference);
     };
-  }, [spec, soft, manual, slot, film]);
+  }, [spec, soft, manual, slot, film, c.theme.edition]);
   useLayoutEffect(() => {
     if (!manual || !ctl?.playhead) return;
     const head = ctl.playhead;
@@ -623,7 +641,7 @@ export function CinematicScene({
                 <img
                   src={image}
                   data-illustration={
-                    poster && image === backdrop(c.theme.scene!)
+                    poster && image === masterArt(c.theme)
                       ? c.theme.scene
                       : undefined
                   }
@@ -660,6 +678,7 @@ export function CinematicScene({
                   key={i}
                   style={{
                     left: ((i * 61 + 14) % 100) + "%",
+                    top: c.theme.edition && s.particles === "star" ? (12 + ((i * 37) % 97)) + "%" : undefined,
                     width: s.radius * (0.72 + (i % 4) * 0.2),
                     color: s.color,
                   }}

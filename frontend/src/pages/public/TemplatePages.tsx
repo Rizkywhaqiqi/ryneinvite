@@ -422,8 +422,8 @@ export function RenderTemplate() {
     return () => window.removeEventListener("message", receive);
   }, []);
   const q = useQuery({
-    queryKey: ["template", slug],
-    queryFn: () => templateService.bySlug(slug!),
+    queryKey: ["template-render", slug],
+    queryFn: () => templateService.preview(slug!),
     retry: false,
   });
   if (!q.data) return null;

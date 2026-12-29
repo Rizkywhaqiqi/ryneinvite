@@ -1,7 +1,7 @@
 import {test,expect} from "@playwright/test";
 
 test("Infinity open world tasks remain in one modal and preserve RSVP and position",async({page})=>{
-  await page.goto("/render/template/melati-little-world");
+  await page.goto("/render/template/pulau-melati");
   await page.getByTestId("inv-open-btn").click();
   const world=page.getByTestId("game-world");
   await expect(world).toHaveAttribute("data-world-mode","open-world");
@@ -63,7 +63,7 @@ test("authorized Infinity guest sees QR inside a single task; anonymous guest do
     const key="ryneinvite_demo_store_v4";
     const db=JSON.parse(localStorage.getItem(key)!);
     const inv=db.invitations.find((i:any)=>i.id==="inv-001");
-    const template=db.templates.find((t:any)=>t.slug==="melati-little-world");
+    const template=db.templates.find((t:any)=>t.slug==="pulau-melati");
     const guest=db.guests.find((g:any)=>g.invitationId===inv.id);
     inv.packageCode="infinity";
     inv.terms.code="infinity";

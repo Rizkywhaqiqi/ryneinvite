@@ -90,7 +90,7 @@ test("switching a paid design saves edits, leaves live snapshot and preserves ex
   await by(
     isMobile ? "editor-mobile-section-template" : "editor-section-template",
   ).click();
-  await by("editor-template-pick-linen-sederhana").click();
+  await by("editor-template-pick-ivory-garden").click();
   await expect(by("editor-undo")).toBeDisabled();
   await expect(title).toHaveValue("Pesta Ayu dan Budi");
   const first = await snapshot(page);
@@ -240,7 +240,7 @@ test("one editor switches game to cinematic and back without losing the chosen p
   isMobile,
 }) => {
   const by = (name: string) => page.getByTestId(name);
-  await page.goto("/templates/astara");
+  await page.goto("/templates/pulau-melati");
   await by("detail-use-btn").click();
   await by("auth-demo-customer").click();
   await by("wizard-title").fill("Pernikahan Nara dan Bayu");
@@ -249,8 +249,8 @@ test("one editor switches game to cinematic and back without losing the chosen p
   await by("wizard-save-draft").click();
   await expect(by("game-guide")).toContainText("taman");
   for (const [slug, master] of [
-    ["telaga", "alive"],
-    ["gala-emas", "beyond"],
+    ["puspa-agung", "alive"],
+    ["the-secret-manor", "beyond"],
   ]) {
     if (isMobile) await by("editor-mode-design").click();
     await by(

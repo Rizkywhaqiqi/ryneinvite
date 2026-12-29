@@ -1,7 +1,6 @@
-import { masters } from "@/features/studio/library";
+import { flagships } from "@/features/studio/flagships";
 import type { Template } from "@/types";
 import {
-  starter,
   validate,
   variation,
   type Manifest,
@@ -35,9 +34,9 @@ export const studioService = {
   draft(): Manifest {
     const first = studioService.drafts()[0];
     try {
-      return validate(first?.m ?? read("studio-draft", masters[0]));
+      return validate(first?.m ?? read("studio-draft", structuredClone(flagships[0])));
     } catch {
-      return starter;
+      return structuredClone(flagships[0]);
     }
   },
   series() {

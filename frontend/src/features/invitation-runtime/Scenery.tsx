@@ -5,7 +5,9 @@ import { backdrop, emptyLayer, type Layer } from "../studio/models";
 import { CinematicScene } from "./CinematicScene";
 import { MotionLayer } from "./MotionLayer";
 import type { Destination } from "./sections";
+import { masterArt } from "../studio/signature";
 import "./scenery.css";
+import "./signature.css";
 
 type Content = InvitationContent;
 function position(layer: Omit<Layer, "asset">) {
@@ -45,7 +47,7 @@ export function Surface({
   const url =
     photo ||
     artwork(theme.layers?.[section]?.asset) ||
-    (theme.scene && backdrop(theme.scene));
+    (theme.scene && masterArt(theme));
   const hasMotion =
     theme.master === "essential" &&
     theme.motionTracks?.some((t) => t.slot === section);
@@ -70,6 +72,12 @@ export function Surface({
     </div>
   );
 }
+function PixelLights() {
+  return <div aria-hidden="true" className="pixel-lights">
+    {Array.from({ length: 14 }, (_, i) =>
+      <i key={i} style={{ left: (i * 31 + 4) % 97 + "%", top: (i * 47 + 6) % 98 + "%", animationDelay: -i * 0.63 + "s" }} />)}
+  </div>;
+}
 export function MapArt({ content: c }: { content: Content }) {
   const layer = c.theme.layers?.map ?? emptyLayer;
   if (!c.theme.scene) return null;
@@ -81,6 +89,7 @@ export function MapArt({ content: c }: { content: Content }) {
         src={artwork(layer.asset) || backdrop(c.theme.scene)}
       />
       <span style={{ opacity: layer.glare / 100 }} />
+      {c.theme.edition && c.theme.motion !== "soft" && <PixelLights />}
     </div>
   );
 }
@@ -95,7 +104,7 @@ export function InvitationArt({
 }) {
   const t = c.theme,
     scene = t.scene!;
-  const fallback = backdrop(scene),
+  const fallback = masterArt(t),
     src = c.cover.image || artwork(t.asset) || fallback;
   const game = scene === "pixel" || scene === "little" || scene === "aurora-walk";
   const style = { "--ry-title": (t.titleScale ?? 100) / 100 } as CSSProperties;
@@ -110,7 +119,7 @@ export function InvitationArt({
     <div className="ry-letter">
       <p>{open ? "Undangan" : "Hari istimewa"}</p>
       <h1
-        data-testid={!open || scene === "aurora-film" ? "inv-title" : undefined}
+        data-testid={t.edition || !open || scene === "aurora-film" ? "inv-title" : undefined}
       >
         {c.cover.title}
       </h1>
@@ -140,6 +149,7 @@ export function InvitationArt({
           "ry-poster ry-cinematic " + (open ? "ry-closed" : "ry-inside")
         }
         style={style}
+        data-band={!open && t.edition && !t.layers?.header && !t.cinema.sections.header && !t.motionTracks?.some(track => track.slot === "header") || undefined}
       >
         <CinematicScene content={c} slot={open ? "cover" : "header"}>
           {letter}
@@ -160,6 +170,7 @@ export function InvitationArt({
         <img src={src} alt="" fetchPriority="high" style={position(picture)} />
         <span style={{ opacity: picture.glare / 100 }} />
       </div>
+      {game && t.edition && t.motion !== "soft" && <PixelLights />}
       {!game && scene !== "ivory" && (
         <div className="ry-lights" aria-hidden="true">
           {Array.from({ length: 18 }, (_, i) => (

@@ -27,8 +27,8 @@
       "slot": "opening",
       "asset": "",
       "left": 9,
-      "top": 20,
-      "size": 8,
+      "top": 11,
+      "size": 19,
       "duration": 5200,
       "delay": 0,
       "repeat": "loop",
@@ -65,10 +65,124 @@
       "slot": "closing",
       "asset": "",
       "left": 87,
-      "top": 19,
-      "size": 8,
+      "top": 11,
+      "size": 19,
       "duration": 5200,
       "delay": 900,
+      "repeat": "loop",
+      "easing": "ease-in-out",
+      "frames": [
+        {
+          "at": 0,
+          "x": 0,
+          "y": 0,
+          "scale": 100,
+          "rotate": 0,
+          "opacity": 100
+        },
+        {
+          "at": 50,
+          "x": 0,
+          "y": -5,
+          "scale": 100,
+          "rotate": 5,
+          "opacity": 100
+        },
+        {
+          "at": 100,
+          "x": 0,
+          "y": 0,
+          "scale": 100,
+          "rotate": 0,
+          "opacity": 100
+        }
+      ]
+    },
+    {
+      "id": "sprig-cover",
+      "slot": "cover",
+      "asset": "",
+      "left": 6,
+      "top": 68,
+      "size": 24,
+      "duration": 7800,
+      "delay": 0,
+      "repeat": "loop",
+      "easing": "ease-in-out",
+      "frames": [
+        {
+          "at": 0,
+          "x": 0,
+          "y": 0,
+          "scale": 100,
+          "rotate": 0,
+          "opacity": 100
+        },
+        {
+          "at": 50,
+          "x": 0,
+          "y": -5,
+          "scale": 100,
+          "rotate": 5,
+          "opacity": 100
+        },
+        {
+          "at": 100,
+          "x": 0,
+          "y": 0,
+          "scale": 100,
+          "rotate": 0,
+          "opacity": 100
+        }
+      ]
+    },
+    {
+      "id": "butterfly-cover",
+      "slot": "cover",
+      "asset": "",
+      "left": 82,
+      "top": 26,
+      "size": 11,
+      "duration": 4600,
+      "delay": 0,
+      "repeat": "loop",
+      "easing": "ease-in-out",
+      "frames": [
+        {
+          "at": 0,
+          "x": 0,
+          "y": 0,
+          "scale": 100,
+          "rotate": 0,
+          "opacity": 100
+        },
+        {
+          "at": 50,
+          "x": 0,
+          "y": -5,
+          "scale": 100,
+          "rotate": 5,
+          "opacity": 100
+        },
+        {
+          "at": 100,
+          "x": 0,
+          "y": 0,
+          "scale": 100,
+          "rotate": 0,
+          "opacity": 100
+        }
+      ]
+    },
+    {
+      "id": "butterfly-date",
+      "slot": "schedule",
+      "asset": "",
+      "left": 92,
+      "top": 11,
+      "size": 12,
+      "duration": 5800,
+      "delay": 0,
       "repeat": "loop",
       "easing": "ease-in-out",
       "frames": [
@@ -372,7 +486,38 @@
         "label": "",
         "basedOn": "time",
         "source": "art"
+      },
+      "sprig-cover": {
+        "rotation": 4,
+        "depth": 0,
+        "mask": "none",
+        "hidden": false,
+        "link": "",
+        "label": "",
+        "basedOn": "time",
+        "source": "art"
+      },
+      "butterfly-cover": {
+        "rotation": 16,
+        "depth": 0,
+        "mask": "none",
+        "hidden": false,
+        "link": "",
+        "label": "",
+        "basedOn": "time",
+        "source": "art"
+      },
+      "butterfly-date": {
+        "rotation": -18,
+        "depth": 0,
+        "mask": "none",
+        "hidden": false,
+        "link": "",
+        "label": "",
+        "basedOn": "time",
+        "source": "art"
       }
     }
-  }
+  },
+  "edition": "signature-1"
 }

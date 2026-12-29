@@ -8,7 +8,8 @@ test("Essential v6 edits, previews, exports and publishes decorative motion", as
   await page.waitForURL("**/admin");
   await page.goto("/admin/templates");
   await page.getByText("Template Studio", { exact: true }).click();
-  await page.getByTestId("model-essential").click();
+  await page.getByLabel("Impor paket").setInputFiles("../docs/template-system/v5/Ivory-Editorial.json");
+  await expect(page.getByText(/Impor berhasil/)).toBeVisible();
   await page.getByRole("button",{name:"Aktifkan Motion Studio v6"}).click();
   const studio=page.getByTestId("motion-studio");
   await studio.getByRole("button",{name:"Tambah animasi"}).click();

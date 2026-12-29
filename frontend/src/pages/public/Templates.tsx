@@ -85,12 +85,12 @@ export default function Templates() {
         title={
           slug
             ? (cat.data?.name ?? "Kategori")
-            : "Temukan desain yang terasa seperti Anda."
+            : "Pilih gaya undangan Anda"
         }
         lead={
           slug
             ? cat.data?.description
-            : "Coba nama, tanggal, dan foto di pratinjau tanpa login. Harga menunjukkan paket termurah yang bisa memakai desain ini. Paket lebih tinggi juga bisa memakainya."
+            : "Coba nama, tanggal, dan foto tanpa login. Harga setiap desain menunjukkan paket minimum yang diperlukan."
         }
       />
       <div className="mx-auto max-w-7xl px-5 pb-20 sm:px-8">
@@ -312,7 +312,7 @@ export default function Templates() {
             />
           ) : (
             <div
-              className="grid gap-x-8 gap-y-14 sm:grid-cols-2 lg:grid-cols-3"
+              className="grid gap-x-6 gap-y-12 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-5"
               data-testid="catalog-grid"
             >
               {sorted.map((t) => (
@@ -320,7 +320,7 @@ export default function Templates() {
               ))}
             </div>
           )}
-          {q.data && (
+          {q.data && q.data.totalPages > 1 && (
             <Pagination
               page={q.data.page}
               totalPages={q.data.totalPages}

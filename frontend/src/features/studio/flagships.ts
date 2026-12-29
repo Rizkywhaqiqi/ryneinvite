@@ -9,9 +9,9 @@ import world from "./flagship/melati-little-world.json";
 export const flagshipSlugs = {
   essential: "ivory-garden",
   alive: "puspa-agung",
-  story: "aurora-campfire",
-  beyond: "aurora-afterglow",
-  infinity: "melati-little-world",
+  story: "enchanted-journey",
+  beyond: "the-secret-manor",
+  infinity: "pulau-melati",
 } as const;
 
 export const flagships = [ivory, puspa, camp, film, world] as Manifest[];

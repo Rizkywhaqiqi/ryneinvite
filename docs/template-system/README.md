@@ -1,6 +1,8 @@
 # Panduan master dan Template Studio
 
-**Acuan terbaru:** [Panduan Studio v5](v5/Panduan-Studio-v5.md) dan [standar produk dan aset](PRODUCT-AND-ASSET-STANDARD.md). Empat paket pertama memiliki jalur utama cinematic, Infinity permainan. Pixel Adventure dipertahankan sebagai desain lama. Seluruh panduan v4 di bawah adalah referensi kompatibilitas historis.
+Mulai dari [lima master aktif dan cara membuat variasi](LIMA-MASTER.md). Nama desain pada panduan v4 dan v5 merujuk ke contoh generasi lama.
+
+Dokumentasi terkait mencakup [Panduan Studio v5](v5/Panduan-Studio-v5.md) dan [standar produk dan aset](PRODUCT-AND-ASSET-STANDARD.md). Empat paket pertama memiliki jalur utama cinematic, Infinity permainan. Pixel Adventure dipertahankan sebagai desain lama. Seluruh panduan v4 di bawah adalah referensi kompatibilitas historis.
 
 ---
 

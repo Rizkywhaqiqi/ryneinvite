@@ -63,6 +63,12 @@ export const templateService = {
       );
     return items;
   },
+  // Read-only legacy demos stay available without re-opening them for purchase.
+  preview(slug: string): Promise<Template> {
+    const legacy = db.templates.find(t => t.slug === slug && t.id.startsWith("ryne-")
+      && !t.series && !t.manifest?.edition && t.status === "archived");
+    return legacy ? ok(legacy) : templateService.bySlug(slug);
+  },
   bySlug(slug: string): Promise<Template> {
     // Keep shared Studio URLs valid after a new version is published.
     const version = db.templates.find((x) => x.slug === slug);

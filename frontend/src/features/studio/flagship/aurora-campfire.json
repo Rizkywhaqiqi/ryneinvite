@@ -2,10 +2,10 @@
   "schema": 6,
   "masterVersion": "1",
   "sceneAssets": {},
-  "name": "Aurora Campfire",
+  "name": "Enchanted Journey",
   "master": "story",
   "palette": "royal",
-  "accent": "#c8a16b",
+  "accent": "#edd599",
   "category": "cat-wedding",
   "motion": "full",
   "asset": "",
@@ -44,13 +44,89 @@
   "family": "cinematic",
   "motionTracks": [
     {
-      "id": "camp-leaf",
+      "id": "fern-left",
       "slot": "opening",
       "asset": "",
-      "left": 8,
-      "top": 26,
-      "size": 9,
+      "left": 7,
+      "top": 84,
+      "size": 39,
       "duration": 5200,
+      "delay": 0,
+      "repeat": "once",
+      "easing": "ease-in-out",
+      "frames": [
+        {
+          "at": 0,
+          "x": 36,
+          "y": -20,
+          "scale": 120,
+          "rotate": 10,
+          "opacity": 100
+        },
+        {
+          "at": 50,
+          "x": -11,
+          "y": 1,
+          "scale": 115,
+          "rotate": -7,
+          "opacity": 100
+        },
+        {
+          "at": 100,
+          "x": -86,
+          "y": 15,
+          "scale": 150,
+          "rotate": -19,
+          "opacity": 100
+        }
+      ]
+    },
+    {
+      "id": "fern-right",
+      "slot": "opening",
+      "asset": "",
+      "left": 93,
+      "top": 84,
+      "size": 39,
+      "duration": 5200,
+      "delay": 0,
+      "repeat": "once",
+      "easing": "ease-in-out",
+      "frames": [
+        {
+          "at": 0,
+          "x": -36,
+          "y": -20,
+          "scale": 120,
+          "rotate": -10,
+          "opacity": 100
+        },
+        {
+          "at": 50,
+          "x": 11,
+          "y": 1,
+          "scale": 115,
+          "rotate": 7,
+          "opacity": 100
+        },
+        {
+          "at": 100,
+          "x": 86,
+          "y": 15,
+          "scale": 150,
+          "rotate": 19,
+          "opacity": 100
+        }
+      ]
+    },
+    {
+      "id": "fern-cover",
+      "slot": "cover",
+      "asset": "",
+      "left": 4,
+      "top": 91,
+      "size": 38,
+      "duration": 6500,
       "delay": 0,
       "repeat": "loop",
       "easing": "ease-in-out",
@@ -82,14 +158,128 @@
       ]
     },
     {
-      "id": "camp-leaf-2",
-      "slot": "story",
+      "id": "fern-cover-right",
+      "slot": "cover",
       "asset": "",
-      "left": 87,
+      "left": 98,
+      "top": 88,
+      "size": 34,
+      "duration": 8100,
+      "delay": 0,
+      "repeat": "loop",
+      "easing": "ease-in-out",
+      "frames": [
+        {
+          "at": 0,
+          "x": 0,
+          "y": 0,
+          "scale": 100,
+          "rotate": 0,
+          "opacity": 100
+        },
+        {
+          "at": 50,
+          "x": 0,
+          "y": -5,
+          "scale": 100,
+          "rotate": 5,
+          "opacity": 100
+        },
+        {
+          "at": 100,
+          "x": 0,
+          "y": 0,
+          "scale": 100,
+          "rotate": 0,
+          "opacity": 100
+        }
+      ]
+    },
+    {
+      "id": "butterfly-cover",
+      "slot": "cover",
+      "asset": "",
+      "left": 76,
+      "top": 56,
+      "size": 10,
+      "duration": 5400,
+      "delay": 0,
+      "repeat": "loop",
+      "easing": "ease-in-out",
+      "frames": [
+        {
+          "at": 0,
+          "x": 0,
+          "y": 0,
+          "scale": 100,
+          "rotate": 0,
+          "opacity": 100
+        },
+        {
+          "at": 50,
+          "x": 0,
+          "y": -5,
+          "scale": 100,
+          "rotate": 5,
+          "opacity": 100
+        },
+        {
+          "at": 100,
+          "x": 0,
+          "y": 0,
+          "scale": 100,
+          "rotate": 0,
+          "opacity": 100
+        }
+      ]
+    },
+    {
+      "id": "butterfly-path",
+      "slot": "opening",
+      "asset": "",
+      "left": 89,
       "top": 21,
-      "size": 8,
+      "size": 13,
+      "duration": 4700,
+      "delay": 0,
+      "repeat": "loop",
+      "easing": "ease-in-out",
+      "frames": [
+        {
+          "at": 0,
+          "x": 0,
+          "y": 0,
+          "scale": 100,
+          "rotate": 0,
+          "opacity": 100
+        },
+        {
+          "at": 50,
+          "x": 0,
+          "y": -5,
+          "scale": 100,
+          "rotate": 5,
+          "opacity": 100
+        },
+        {
+          "at": 100,
+          "x": 0,
+          "y": 0,
+          "scale": 100,
+          "rotate": 0,
+          "opacity": 100
+        }
+      ]
+    },
+    {
+      "id": "butterfly-last",
+      "slot": "closing",
+      "asset": "",
+      "left": 21,
+      "top": 22,
+      "size": 12,
       "duration": 5200,
-      "delay": 700,
+      "delay": 0,
       "repeat": "loop",
       "easing": "ease-in-out",
       "frames": [
@@ -123,9 +313,9 @@
   "cinema": {
     "heading": "Playfair Display",
     "body": "DM Sans",
-    "paper": "#101f2c",
-    "ink": "#f8eddb",
-    "soft": "#1b3340",
+    "paper": "#071e20",
+    "ink": "#fff5d9",
+    "soft": "#113531",
     "audio": {
       "enabled": true,
       "volume": 65,
@@ -151,14 +341,14 @@
         "y": 50,
         "zoom": 100,
         "endX": 50,
-        "endY": 50,
-        "endZoom": 120,
+        "endY": 53,
+        "endZoom": 109,
         "particles": "star",
-        "count": 8,
-        "speed": 8,
-        "wind": 12,
-        "radius": 6,
-        "color": "#ffe6a8",
+        "count": 13,
+        "speed": 12,
+        "wind": 8,
+        "radius": 4,
+        "color": "#ffe590",
         "light": 0,
         "shade": 0
       },
@@ -183,12 +373,12 @@
         "endX": 62,
         "endY": 50,
         "endZoom": 145,
-        "particles": "none",
-        "count": 6,
-        "speed": 8,
-        "wind": 12,
-        "radius": 6,
-        "color": "#ffe6a8",
+        "particles": "star",
+        "count": 13,
+        "speed": 12,
+        "wind": 8,
+        "radius": 4,
+        "color": "#ffe590",
         "light": 10,
         "shade": 0
       },
@@ -214,11 +404,11 @@
         "endY": 50,
         "endZoom": 115,
         "particles": "star",
-        "count": 6,
-        "speed": 8,
-        "wind": 12,
-        "radius": 6,
-        "color": "#ffe6a8",
+        "count": 13,
+        "speed": 12,
+        "wind": 8,
+        "radius": 4,
+        "color": "#ffe590",
         "light": 10,
         "shade": 0
       },
@@ -240,15 +430,15 @@
         "x": 50,
         "y": 50,
         "zoom": 100,
-        "endX": 59,
-        "endY": 50,
-        "endZoom": 148,
+        "endX": 50,
+        "endY": 72,
+        "endZoom": 132,
         "particles": "star",
-        "count": 6,
-        "speed": 8,
-        "wind": 12,
-        "radius": 6,
-        "color": "#ffe6a8",
+        "count": 13,
+        "speed": 12,
+        "wind": 8,
+        "radius": 4,
+        "color": "#ffe590",
         "light": 10,
         "shade": 0
       },
@@ -404,9 +594,29 @@
       }
     },
     "tracks": {
-      "camp-leaf": {
-        "rotation": -30,
-        "depth": -18,
+      "fern-left": {
+        "rotation": 0,
+        "depth": 14,
+        "mask": "none",
+        "hidden": false,
+        "link": "",
+        "label": "",
+        "basedOn": "scroll",
+        "source": "art"
+      },
+      "fern-right": {
+        "rotation": 0,
+        "depth": 14,
+        "mask": "none",
+        "hidden": false,
+        "link": "",
+        "label": "",
+        "basedOn": "scroll",
+        "source": "art"
+      },
+      "fern-cover": {
+        "rotation": -8,
+        "depth": 0,
         "mask": "none",
         "hidden": false,
         "link": "",
@@ -414,9 +624,39 @@
         "basedOn": "time",
         "source": "art"
       },
-      "camp-leaf-2": {
-        "rotation": 30,
-        "depth": 15,
+      "fern-cover-right": {
+        "rotation": 5,
+        "depth": 0,
+        "mask": "none",
+        "hidden": false,
+        "link": "",
+        "label": "",
+        "basedOn": "time",
+        "source": "art"
+      },
+      "butterfly-cover": {
+        "rotation": 19,
+        "depth": 0,
+        "mask": "none",
+        "hidden": false,
+        "link": "",
+        "label": "",
+        "basedOn": "time",
+        "source": "art"
+      },
+      "butterfly-path": {
+        "rotation": -30,
+        "depth": -8,
+        "mask": "none",
+        "hidden": false,
+        "link": "",
+        "label": "",
+        "basedOn": "time",
+        "source": "art"
+      },
+      "butterfly-last": {
+        "rotation": -18,
+        "depth": 4,
         "mask": "none",
         "hidden": false,
         "link": "",
@@ -425,5 +665,6 @@
         "source": "art"
       }
     }
-  }
+  },
+  "edition": "signature-1"
 }

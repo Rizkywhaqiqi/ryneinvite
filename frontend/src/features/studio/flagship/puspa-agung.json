@@ -41,8 +41,8 @@
       "slot": "opening",
       "asset": "",
       "left": 9,
-      "top": 24,
-      "size": 9,
+      "top": 7,
+      "size": 21,
       "duration": 5200,
       "delay": 0,
       "repeat": "loop",
@@ -79,10 +79,124 @@
       "slot": "closing",
       "asset": "",
       "left": 85,
-      "top": 18,
-      "size": 9,
+      "top": 7,
+      "size": 21,
       "duration": 5200,
       "delay": 600,
+      "repeat": "loop",
+      "easing": "ease-in-out",
+      "frames": [
+        {
+          "at": 0,
+          "x": 0,
+          "y": 0,
+          "scale": 100,
+          "rotate": 0,
+          "opacity": 100
+        },
+        {
+          "at": 50,
+          "x": 0,
+          "y": -5,
+          "scale": 100,
+          "rotate": 5,
+          "opacity": 100
+        },
+        {
+          "at": 100,
+          "x": 0,
+          "y": 0,
+          "scale": 100,
+          "rotate": 0,
+          "opacity": 100
+        }
+      ]
+    },
+    {
+      "id": "jasmine-left",
+      "slot": "cover",
+      "asset": "",
+      "left": 9,
+      "top": 4,
+      "size": 26,
+      "duration": 6600,
+      "delay": 0,
+      "repeat": "loop",
+      "easing": "ease-in-out",
+      "frames": [
+        {
+          "at": 0,
+          "x": 0,
+          "y": 0,
+          "scale": 100,
+          "rotate": 0,
+          "opacity": 100
+        },
+        {
+          "at": 50,
+          "x": 0,
+          "y": -5,
+          "scale": 100,
+          "rotate": 5,
+          "opacity": 100
+        },
+        {
+          "at": 100,
+          "x": 0,
+          "y": 0,
+          "scale": 100,
+          "rotate": 0,
+          "opacity": 100
+        }
+      ]
+    },
+    {
+      "id": "jasmine-right",
+      "slot": "cover",
+      "asset": "",
+      "left": 92,
+      "top": 5,
+      "size": 23,
+      "duration": 7900,
+      "delay": 0,
+      "repeat": "loop",
+      "easing": "ease-in-out",
+      "frames": [
+        {
+          "at": 0,
+          "x": 0,
+          "y": 0,
+          "scale": 100,
+          "rotate": 0,
+          "opacity": 100
+        },
+        {
+          "at": 50,
+          "x": 0,
+          "y": -5,
+          "scale": 100,
+          "rotate": 5,
+          "opacity": 100
+        },
+        {
+          "at": 100,
+          "x": 0,
+          "y": 0,
+          "scale": 100,
+          "rotate": 0,
+          "opacity": 100
+        }
+      ]
+    },
+    {
+      "id": "butterfly-date",
+      "slot": "schedule",
+      "asset": "",
+      "left": 88,
+      "top": 11,
+      "size": 12,
+      "duration": 5400,
+      "delay": 0,
       "repeat": "loop",
       "easing": "ease-in-out",
       "frames": [
@@ -145,13 +259,13 @@
         "zoom": 100,
         "endX": 50,
         "endY": 50,
-        "endZoom": 115,
+        "endZoom": 107,
         "particles": "petal",
-        "count": 6,
-        "speed": 8,
-        "wind": 12,
-        "radius": 6,
-        "color": "#eac88f",
+        "count": 11,
+        "speed": 13,
+        "wind": -13,
+        "radius": 8,
+        "color": "#ffe1aa",
         "light": 0,
         "shade": 0
       },
@@ -176,12 +290,12 @@
         "endX": 50,
         "endY": 50,
         "endZoom": 115,
-        "particles": "none",
+        "particles": "star",
         "count": 8,
-        "speed": 8,
-        "wind": 12,
-        "radius": 6,
-        "color": "#ffe6a8",
+        "speed": 12,
+        "wind": 10,
+        "radius": 3,
+        "color": "#ffc878",
         "light": 8,
         "shade": 0
       },
@@ -206,12 +320,12 @@
         "endX": 50,
         "endY": 50,
         "endZoom": 115,
-        "particles": "none",
-        "count": 8,
-        "speed": 8,
-        "wind": 12,
-        "radius": 6,
-        "color": "#ffe6a8",
+        "particles": "petal",
+        "count": 11,
+        "speed": 13,
+        "wind": -13,
+        "radius": 8,
+        "color": "#ffe1aa",
         "light": 8,
         "shade": 0
       },
@@ -236,12 +350,12 @@
         "endX": 50,
         "endY": 50,
         "endZoom": 115,
-        "particles": "none",
-        "count": 8,
-        "speed": 8,
-        "wind": 12,
-        "radius": 6,
-        "color": "#ffe6a8",
+        "particles": "petal",
+        "count": 11,
+        "speed": 13,
+        "wind": -13,
+        "radius": 8,
+        "color": "#ffe1aa",
         "light": 8,
         "shade": 0
       },
@@ -416,7 +530,38 @@
         "label": "",
         "basedOn": "time",
         "source": "art"
+      },
+      "jasmine-left": {
+        "rotation": 0,
+        "depth": 0,
+        "mask": "none",
+        "hidden": false,
+        "link": "",
+        "label": "",
+        "basedOn": "time",
+        "source": "art"
+      },
+      "jasmine-right": {
+        "rotation": 0,
+        "depth": 0,
+        "mask": "none",
+        "hidden": false,
+        "link": "",
+        "label": "",
+        "basedOn": "time",
+        "source": "art"
+      },
+      "butterfly-date": {
+        "rotation": 12,
+        "depth": 7,
+        "mask": "none",
+        "hidden": false,
+        "link": "",
+        "label": "",
+        "basedOn": "time",
+        "source": "art"
       }
     }
-  }
+  },
+  "edition": "signature-1"
 }

@@ -8,7 +8,7 @@ test.beforeEach(async ({ page }) => {
 });
 test("package, payment, upgrade and archive", async ({ page }) => {
   const by = (key: string) => page.getByTestId(key);
-  await page.goto("/templates/botanical-elegance");
+  await page.goto("/templates/puspa-agung");
   await by("detail-use-btn").click();
   await by("auth-demo-customer").click();
   await expect(by("wizard-package-chip-price")).toContainText("99.000");
@@ -86,11 +86,11 @@ test("paid invitation pays only for extra passes", async ({ page }) => {
 test("five public prices and master previews", async ({ page }) => {
   await page.goto("/pricing");
   const plans = [
-    ["essential", "49.000", "69.000", "linen-sederhana"],
-    ["alive", "99.000", "129.000", "botanical-elegance"],
-    ["story", "149.000", "189.000", "senja-romantis"],
-    ["beyond", "199.000", "249.000", "gala-emas"],
-    ["infinity", "249.000", "299.000", "lilin-keraton"],
+    ["essential", "49.000", "69.000", "ivory-garden"],
+    ["alive", "99.000", "129.000", "puspa-agung"],
+    ["story", "149.000", "189.000", "enchanted-journey"],
+    ["beyond", "199.000", "249.000", "the-secret-manor"],
+    ["infinity", "249.000", "299.000", "pulau-melati"],
   ];
   for (const [key, price, normal] of plans) {
     await expect(page.getByTestId("pricing-price-" + key)).toContainText(price);
@@ -112,9 +112,9 @@ test("five public prices and master previews", async ({ page }) => {
     await page.getByTestId("inv-open-btn").click();
     if (key === "story") await page.getByTestId("inv-section-opening").scrollIntoViewIfNeeded();
     if (key === "beyond")
-      for (const n of [1, 2, 3]) await page.getByLabel("Bintang " + n).click();
+      await page.getByRole("button", { name: "Lihat tanggal dan jadwal" }).click();
     if (key === "infinity")
-      await page.getByRole("button", { name: "Lokasi", exact: true }).click();
+      await page.getByRole("button", { name: "Acara", exact: true }).click();
   }
 });
 
@@ -156,7 +156,7 @@ test("Studio rejects scripts, publishes two variants and restores a previous ver
 test("Essential with coupon and referral cannot use scanner before or after payment", async ({
   page,
 }) => {
-  await page.goto("/templates/hilal");
+  await page.goto("/templates/ivory-garden?event=khitanan");
   await page.getByTestId("detail-use-btn").click();
   await page.getByTestId("auth-email-input").fill("pembeli.baru@example.com");
   await page.getByTestId("auth-request-otp-btn").click();

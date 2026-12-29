@@ -6,6 +6,16 @@ import { readFileSync, writeFileSync, mkdirSync } from "node:fs";
 const out = resolve(process.argv[2] || "dist-portable");
 const data = {};
 for (const file of [
+  "olive.webp",
+  "jasmine.webp",
+  "butterfly.webp",
+  "fern.webp",
+  "garden.webp",
+  "manor.webp",
+  "desk.webp",
+  "clock.webp",
+  "letter.webp",
+  "flower.webp",
   "ivory.webp",
   "pawiwahan.webp",
   "aurora.webp",
