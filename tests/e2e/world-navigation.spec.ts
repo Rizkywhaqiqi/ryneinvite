@@ -40,6 +40,7 @@ test("Infinity: four directions, hold, collision, map tap and direct RSVP", asyn
   await expect(avatar).toHaveCSS("animation-name","none");
   await page.getByTestId("visit-rsvp").click();
   await expect(page.getByTestId("inv-rsvp-name")).toBeVisible();
+  await page.getByRole("button",{name:"Tutup task"}).click();
   await page.getByText("Lewati interaksi",{exact:true}).click();
   await expect(page.getByTestId("inv-section-schedule")).toBeVisible();
   await expect(page.getByTestId("inv-rsvp-name")).toBeVisible();

@@ -120,7 +120,7 @@ export function illustratedTemplates(): Template[] {
         slug,
         version: "1.0.0",
         featured: true,
-        createdAt: "2026-12-28T00:00:00Z",
+        createdAt: m.scene === "aurora-walk" ? "2026-12-29T00:00:00Z" : "2026-12-28T00:00:00Z",
       };
     });
   const launch = flagships.map((m): Template => ({

@@ -23,6 +23,7 @@ export const panoramaSlots = {
 export function sceneSlots(scene?: Scene) {
   return scene === "aurora-film"
     ? panoramaSlots
+    : scene === "aurora-walk" ? {panorama: {...panoramaSlots.panorama, label:"Panorama perjalanan horizontal", description:"Latar dua banding satu, jalan horizontal utuh dekat bagian bawah, ruang aman untuk marker checkpoint, tanpa teks atau QR."}}
     : ({} as Partial<typeof panoramaSlots>);
 }
 export function checkRatio(

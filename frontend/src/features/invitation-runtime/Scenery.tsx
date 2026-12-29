@@ -97,7 +97,7 @@ export function InvitationArt({
     scene = t.scene!;
   const fallback = backdrop(scene),
     src = c.cover.image || artwork(t.asset) || fallback;
-  const game = scene === "pixel" || scene === "little";
+  const game = scene === "pixel" || scene === "little" || scene === "aurora-walk";
   const style = { "--ry-title": (t.titleScale ?? 100) / 100 } as CSSProperties;
   const picture = {
     ...emptyLayer,

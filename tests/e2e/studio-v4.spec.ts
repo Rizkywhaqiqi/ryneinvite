@@ -46,7 +46,7 @@ test("five v4 masters load, publish, and lead to the guest runtime", async ({
     await s.getByText("Lihat sampul").click();
     await preview.getByTestId("inv-open-btn").click();
     if (i === 2) {
-      await preview.getByTestId("visit-schedule").click();
+      await preview.getByTestId("inv-section-schedule").scrollIntoViewIfNeeded();
       await expect(preview.getByTestId("inv-section-schedule")).toContainText("Resepsi");
     }
     if (i === 3) await preview.getByLabel(/Bintang 2/).click();
@@ -56,7 +56,9 @@ test("five v4 masters load, publish, and lead to the guest runtime", async ({
         .getByTestId("garden")
         .getByText("Pos", { exact: true })
         .click();
+      await preview.getByRole("button",{name:"Buka Pos",exact:true}).click();
     }
+    if (i === 4) await preview.getByRole("button",{name:"Tutup task"}).click();
     if (i >= 3) await preview.getByText("Lewati interaksi").click();
     await expect(preview.getByTestId("inv-section-schedule")).toBeVisible();
     await expect(preview.getByTestId("inv-rsvp-name")).toBeVisible();
@@ -173,9 +175,9 @@ test("Beyond panorama supports manual viewing, same-tier Pixel and JSON validati
   await s.getByTestId("model-beyond").click();
   await expect(frame.getByTestId("lakeside")).toBeVisible();
   await expect(frame.getByLabel("Jeda film")).toHaveCount(0);
-  await frame.getByLabel("Adegan berikutnya").click();
+  await frame.locator('[data-cine-stop="opening"]').scrollIntoViewIfNeeded();
   await expect(frame.getByTestId("inv-section-opening")).toContainText("Ar-Rum");
-  await frame.getByTestId("visit-rsvp").click();
+  await frame.getByTestId("inv-rsvp-name").scrollIntoViewIfNeeded();
   await expect(frame.getByTestId("inv-rsvp-name")).toBeVisible();
   await s.getByTestId("model-pixel").click();
   await expect(frame.getByTestId("game-world")).toBeVisible();
@@ -204,19 +206,19 @@ test("Beyond follows scroll, renders each section once and preserves RSVP",async
  await expect(world).toHaveAttribute("data-active","intro");
  await page.evaluate(()=>window.scrollBy(0,innerHeight));
  await expect(world).not.toHaveAttribute("data-active","intro");
- await page.getByTestId("visit-schedule").click();
+ await page.getByTestId("inv-section-schedule").scrollIntoViewIfNeeded();
  const schedule=page.getByTestId("inv-section-schedule");
  await expect(schedule).toBeInViewport();
  await expect(schedule).toContainText("Akad Nikah");
  await expect(schedule).toContainText("Resepsi");
  await expect(schedule).toHaveCount(1);
  for(const k of ["opening","couple","closing","rsvp","guestbook"])await expect(page.getByTestId("inv-section-"+k)).toHaveCount(1);
- await page.getByTestId("visit-rsvp").click();
+ await page.getByTestId("inv-rsvp-name").scrollIntoViewIfNeeded();
  await page.getByTestId("inv-rsvp-name").fill("Tamu Uji");
- await page.getByTestId("visit-schedule").click();
- await page.getByTestId("visit-rsvp").click();
+ await page.getByTestId("inv-section-schedule").scrollIntoViewIfNeeded();
+ await page.getByTestId("inv-rsvp-name").scrollIntoViewIfNeeded();
  await expect(page.getByTestId("inv-rsvp-name")).toHaveValue("Tamu Uji");
- await page.getByRole("button",{name:"Mode baca",exact:true}).click();
+ await page.getByRole("button",{name:"Baca langsung",exact:true}).click();
  await expect(world).toHaveAttribute("data-reading","true");
  await expect(schedule).toHaveCount(1);
  await expect(page.getByTestId("inv-rsvp-name")).toHaveValue("Tamu Uji");

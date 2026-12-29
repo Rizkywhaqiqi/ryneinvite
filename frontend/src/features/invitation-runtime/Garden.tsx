@@ -1,3 +1,4 @@
+import WorldAvatar from "./WorldAvatar";
 import { MapArt } from "./Scenery";
 import { fmtDate, zone } from "./time";
 import { useRef, useState } from "react";
@@ -18,10 +19,12 @@ export default function Garden({
   content: c,
   sections,
   visit,
+  visited,
 }: {
   content: InvitationContent;
   sections: Destination[];
   visit: (key: Destination) => void;
+  visited?: ReadonlySet<string>;
 }) {
   const isometric = c.theme.scene === "little";
   const plane = useRef<HTMLDivElement>(null);
@@ -92,7 +95,7 @@ export default function Garden({
   }).filter((s) => s.text && sections.includes(s.key));
   const active = spots.find((s) => Math.hypot(x - s.x, y - s.y) < 5);
   return (
-    <div className="mx-auto mb-6 max-w-md" data-testid="garden"
+    <div className="mx-auto mb-3 max-w-md" data-testid="garden"
       onKeyDown={(e) => {
         if (Object.hasOwn(vectors,e.key) && !e.altKey && !e.ctrlKey && !e.metaKey) {
           e.preventDefault(); movement.begin(e.key as Direction);
@@ -103,13 +106,10 @@ export default function Garden({
       }}
       onBlur={(e) => { if (!e.currentTarget.contains(e.relatedTarget)) movement.stop(); }}
     >
-      <h2 className="font-heading text-2xl">
+      {!visited && <h2 className="font-heading text-2xl">
         {c.theme.worldTitle ?? "Taman Senja"}
-      </h2>
-      <p className="my-3 text-sm">
-        Tekan dan tahan panah untuk berjalan, atau ketuk jalur. Ketuk lokasi untuk membuka informasi.
-        Semua bagian juga tersedia di menu.
-      </p>
+      </h2>}
+      <p className="my-2 text-center text-xs">Tahan panah atau ketuk jalur. Pilih lokasi, lalu buka task saat dekat.</p>
       <div
         tabIndex={0}
         aria-label="Peta taman"
@@ -229,38 +229,19 @@ export default function Garden({
           {spots.map((s) => (
             <button
               key={s.name}
+              aria-label={s.name}
               className="absolute min-h-11 -translate-x-1/2 -translate-y-1/2 rounded-full bg-[#273d32] px-3 py-2 text-xs text-white"
               style={{ left: s.x + "%", top: s.y + "%" }}
               onClick={(e) => {
                 e.stopPropagation();
-                open(s.key);
+                if(isometric && Math.hypot(x-s.x,y-s.y)>=5) movement.tap([s.x,s.y]);
+                else open(s.key);
               }}
             >
-              {s.name}
+              {s.name}{visited?.has(s.key) ? " ✓" : ""}
             </button>
           ))}
-          <svg
-            aria-hidden="true"
-            viewBox="0 0 32 42"
-            className="world-avatar pointer-events-none absolute w-8"
-            data-moving={movement.moving}
-            data-facing={movement.facing}
-            data-x={x.toFixed(3)} data-y={y.toFixed(3)}
-            data-testid="world-character"
-            style={{ left: x + "%", top: y + "%" }}
-          >
-            <ellipse cx="16" cy="36" rx="12" ry="4" fill="#33483b66" />
-            <path
-              d="M10 35V24H22V35"
-              fill="none"
-              stroke="#44342d"
-              strokeWidth="5"
-            />
-            <path d="M12 14H20L28 30H4Z" fill="#fff9db" stroke="#9f5e45" />
-            <circle cx="16" cy="12" r="10" fill="#ffcea0" />
-            <path d="M5 15Q0 -3 19 1Q30 2 27 17L18 8Z" fill="#54392d" />
-            <path d="M13 13v3m7 -3v3" stroke="#41302a" strokeWidth="2" />
-          </svg>
+          <WorldAvatar x={x} y={y} moving={movement.moving} facing={movement.facing}/>
         </div>
         {isometric && (
           <button
@@ -296,7 +277,7 @@ export default function Garden({
           </button>
         ))}
       </div>
-      <p aria-live="polite" className="min-h-14 break-words">
+      <p aria-live="polite" className="min-h-6 text-center text-xs break-words">
         {active ? "Dekat " + active.name : "Pilih lokasi atau jelajahi jalan."}
       </p>
       {active && (

@@ -66,3 +66,11 @@ masters.splice(
   0,
   cinematicBeyond,
 );
+
+// Horizontal checkpoint route shares the Infinity task renderer, no new engine.
+export const horizontalMaster: Manifest = {
+  schema: 5, masterVersion: "1", sceneAssets: {}, name: "Aurora Trail", master: "infinity",
+  scene: "aurora-walk", family: "game", category: "cat-wedding", palette: "sage", accent: "#356551",
+  motion: "full", asset: "", titleScale: 100, layers: {cover: {...emptyLayer}}, worldTitle: "Aurora Trail", start: "opening",
+};
+masters.push(horizontalMaster);

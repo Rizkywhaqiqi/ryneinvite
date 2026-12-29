@@ -227,7 +227,7 @@ export default function Studio() {
               <button
                 key={x.scene}
                 data-testid={
-                  "model-" + (x.scene === "pixel" ? "pixel" : x.master)
+                  "model-" + (x.scene === "pixel" ? "pixel" : x.scene === "aurora-walk" ? "infinity-trail" : x.master)
                 }
                 aria-pressed={x.scene === m.scene}
                 className="flex flex-col items-stretch overflow-hidden rounded-xl border text-left aria-pressed:ring-2 aria-pressed:ring-olive"
@@ -475,7 +475,7 @@ export default function Studio() {
                             k === "cover" ||
                             (m.master !== "essential" &&
                               (k !== "header" || !!m.cinema) &&
-                              (k !== "map" || m.family === "game")),
+                              (k !== "map" || (m.family === "game" && m.scene !== "aurora-walk"))),
                         )
                         .map(([k, label]) => (
                           <option key={k} value={k}>

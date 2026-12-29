@@ -38,11 +38,14 @@ test("both game designs open real sections, preserve form state and allow skippi
         .getByRole("button", { name: "Pos", exact: true })
         .click();
     await by("inv-rsvp-name").fill("Keluarga Nara");
+    if(slug === "astara") await page.getByRole("button",{name:"Tutup task"}).click();
     await by("visit-guestbook").click();
     await by("inv-guestbook-message").fill("Sampai jumpa");
+    if(slug === "astara") await page.getByRole("button",{name:"Tutup task"}).click();
     await by("visit-schedule").click();
     await expect(by("inv-section-schedule")).toContainText("Taman Melati");
     await expect(by("inv-rsvp-name")).toBeHidden();
+    if(slug === "astara") await page.getByRole("button",{name:"Tutup task"}).click();
     await page.getByText("Lewati interaksi").click();
     await expect(by("inv-rsvp-name")).toHaveValue("Keluarga Nara");
     await expect(by("inv-guestbook-message")).toHaveValue("Sampai jumpa");
@@ -286,6 +289,7 @@ test("tablet visitors can open the game menu and read all details without arrow 
   await expect(page.getByTestId("inv-section-schedule")).toContainText(
     "Taman Melati",
   );
+  await page.getByRole("button",{name:"Tutup task"}).click();
   await page.getByText("Lewati interaksi").click();
   await expect(page.getByTestId("inv-section-rsvp")).toBeVisible();
   expect(
