@@ -9,7 +9,7 @@ Acuan terbaru: [standar produk](../docs/template-system/PRODUCT-AND-ASSET-STANDA
 
 - [x] Lima contoh master yang dapat dipilih dari Studio dan demo paket.
 - [x] Story dan film Beyond mengikuti gulir, memuat informasi satu kali, menyediakan akses langsung dan mode baca.
-- [x] Little World memiliki avatar, kamera mengikuti gerak, batas jalur sederhana dan navigasi informasi. Desain game lama tetap tersedia.
+- [x] Little World memiliki avatar, kamera mengikuti gerak, gerak empat arah, kontrol tahan sentuh/keyboard, pencarian rute di jalur, collision titik kaki dan navigasi informasi. Desain game lama tetap tersedia.
 - [x] Guest Pass QR terotorisasi pada browser demo, akses sebelum sampul, simpan QR, kuota sesuai paket, tanpa kuota kunjungan ulang.
 - [x] Studio v5, prompt per master, slot panorama yang divalidasi, peta 1:1, ekspor/import ZIP, kompatibilitas v1–v4, preview tiga ukuran, variasi aset tanpa mengubah gerak.
 - [x] Dokumentasi serah terima dan contoh manifest v5.
