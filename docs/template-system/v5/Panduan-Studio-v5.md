@@ -10,7 +10,7 @@
 | Beyond | Aurora Lakeside | /render/template/aurora-lakeside | Film interaktif, panorama, transisi kamera, formulir di adegan |
 | Infinity | Little World | /render/template/little-world | Pulau perspektif 2.5D, karakter bergerak, kamera mengikuti, lokasi interaktif |
 
-Beyond lama (Pixel Adventure) tetap dapat diakses agar desain lama tidak rusak. Harga dan demo utama mengikuti hierarki produk baru. Satu undangan menggunakan satu desain, satu himpunan data acara, satu editor. Hak QR berasal dari paket yang dibayar, bukan dari desain yang dipilih. Story 100, Beyond 300, Infinity 600. Essential dan Alive tanpa QR. Untuk undangan yang terbit, tamu yang memiliki Guest Pass valid dapat membuka, menyimpan dan menutup QR sebelum maupun sesudah membuka sampul. Membuka ulang tautan tidak mengurangi kuota. Mode baca film dan Lewati interaksi game tetap memperlihatkan isi penting dan formulir.
+Beyond lama (Pixel Adventure) tetap dapat diakses agar desain lama tidak rusak. Harga dan demo utama mengikuti hierarki produk baru. Satu undangan menggunakan satu desain, satu himpunan data acara, satu editor. Hak QR berasal dari paket yang dibayar, bukan dari desain yang dipilih. Story 100, Beyond 300, Infinity 600. Essential dan Alive tanpa QR. Untuk undangan yang terbit, tamu yang memiliki Guest Pass valid dapat membuka, menyimpan dan menutup QR sebelum maupun sesudah membuka sampul. Membuka ulang tautan tidak mengurangi kuota. Cinematic mengikuti gulir tanpa navbar, rail, hamburger atau shortcut tetap; tautan Baca langsung di pembuka dan Lewati interaksi game tetap memperlihatkan isi penting dan formulir.
 
 ## Membuat variasi tanpa mengubah kode
 

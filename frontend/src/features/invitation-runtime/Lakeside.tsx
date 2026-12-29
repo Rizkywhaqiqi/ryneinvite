@@ -8,16 +8,10 @@ import {
   type CSSProperties,
   type ReactNode,
 } from "react";
-import {
-  ArrowDown,
-  ChevronLeft,
-  ChevronRight,
-  Menu,
-  X,
-} from "lucide-react-upstream";
+import { ArrowDown } from "lucide-react-upstream";
 import type { InvitationContent } from "@/types";
 import { camera, camp, lake, type Shot } from "./lakesideCamera";
-import { destinations, type Destination } from "./sections";
+import type { Destination } from "./sections";
 import { artwork } from "../studio/manifest";
 import { backdrop } from "../studio/models";
 import { deepZoom } from "../studio/cinema";
@@ -51,11 +45,6 @@ const interactive = new Set<Stop>([
   "contact",
   "guestbook",
 ]);
-const names: Record<Stop, string> = {
-  ...destinations,
-  intro: "Awal cerita",
-  rsvp: "RSVP",
-};
 const clamp = (n: number) => Math.max(0, Math.min(1, n));
 
 /** Sections own the data exactly once. The scenery follows their physical scroll positions. */
@@ -67,9 +56,7 @@ export default function Lakeside({
   const root = useRef<HTMLDivElement>(null);
   const world = useRef<HTMLDivElement>(null);
   const canvas = useRef<HTMLCanvasElement>(null);
-  const rail = useRef<HTMLDivElement>(null);
   const [active, setActive] = useState<Stop>("intro");
-  const [menu, setMenu] = useState(false);
   const [reading, setReading] = useState(false);
   const editing = !!useContext(StudioClock)?.playhead;
   const popups = popupDestinations(c, sections);
@@ -148,9 +135,6 @@ export default function Lakeside({
       if (progress >= 0.5 && index < stops.length - 1)
         setActive(stops[index + 1].dataset.cineStop as Stop);
       else setActive(stops[index]?.dataset.cineStop as Stop);
-      if (rail.current)
-        rail.current.style.transform =
-          "scaleX(" + (index + progress) / Math.max(1, stops.length - 1) + ")";
       const fromKey = stops[index]?.dataset.cineStop as Stop;
       const toKey = stops[Math.min(index + 1, stops.length - 1)]?.dataset
         .cineStop as Stop;
@@ -272,12 +256,12 @@ export default function Lakeside({
     };
   }, [signature, vista, panorama, film, reading, c.theme.motion]);
   function go(key: Stop) {
-    setMenu(false);
     const el = root.current?.querySelector<HTMLElement>(
       '[data-cine-stop="' + key + '"]',
     );
     if (el) {
-      el.scrollIntoView({ block: "start", behavior: "instant" });
+      const reduced = el.ownerDocument.defaultView?.matchMedia("(prefers-reduced-motion: reduce)").matches;
+      el.scrollIntoView({ block: "start", behavior: reduced || c.theme.motion === "soft" || reading ? "instant" : "smooth" });
       el.focus({ preventScroll: true });
     }
   }
@@ -301,7 +285,7 @@ export default function Lakeside({
         <h1 data-testid="inv-title">{c.cover.title}</h1>
         <p>{c.cover.subtitle}</p>
       </div>
-      {c.theme.cinema && !editing && (
+      {!editing && (
         <div className="cine-read-access">
           <button type="button" onClick={() => setReading(!reading)} aria-pressed={reading}>
             {reading ? "Kembali ke adegan" : "Baca langsung"}
@@ -315,7 +299,6 @@ export default function Lakeside({
       )}
     </>
   );
-  const index = Math.max(0, keys.indexOf(active));
   const layer = active === "intro" ? c.theme.layers?.header : c.theme.layers?.[active];
   return (
     <div
@@ -345,84 +328,6 @@ export default function Lakeside({
         )}
       </div>
       <div className="cine-path">
-        {!c.theme.cinema && <nav className="cine-nav" aria-label="Menu adegan">
-          <div className="cine-nav-line">
-            <button
-              type="button"
-              aria-label="Adegan sebelumnya"
-              disabled={index === 0}
-              onClick={() => go(keys[index - 1])}
-            >
-              <ChevronLeft size={19} />
-            </button>
-            <span aria-live="off">{names[active]}</span>
-            <button
-              type="button"
-              aria-label="Adegan berikutnya"
-              disabled={index === keys.length - 1}
-              onClick={() => go(keys[index + 1])}
-            >
-              <ChevronRight size={19} />
-            </button>
-            <button
-              type="button"
-              aria-label={menu ? "Tutup menu" : "Buka menu adegan"}
-              aria-expanded={menu}
-              onClick={() => setMenu(!menu)}
-            >
-              {menu ? <X size={19} /> : <Menu size={19} />}
-            </button>
-          </div>
-          <div className="cine-rail" aria-hidden="true">
-            <div ref={rail} />
-          </div>
-          <div className="cine-shortcuts">
-            {sections.includes("schedule") && (
-              <button
-                type="button"
-                data-testid="visit-schedule"
-                onClick={() => go("schedule")}
-              >
-                Jadwal & lokasi
-              </button>
-            )}
-            {sections.includes("rsvp") && (
-              <button
-                type="button"
-                data-testid="visit-rsvp"
-                onClick={() => go("rsvp")}
-              >
-                RSVP
-              </button>
-            )}
-            <button
-              type="button"
-              onClick={() => {
-                setMenu(false);
-                setReading(!reading);
-              }}
-            >
-              {reading ? "Kembali ke adegan" : "Mode baca"}
-            </button>
-          </div>
-          {menu && (
-            <div className="cine-menu">
-              {keys.map((k) => (
-                <button
-                  type="button"
-                  key={k}
-                  aria-current={active === k ? "location" : undefined}
-                  data-testid={
-                    k === "schedule" || k === "rsvp" ? undefined : "visit-" + k
-                  }
-                  onClick={() => go(k)}
-                >
-                  {names[k]}
-                </button>
-              ))}
-            </div>
-          )}
-        </nav>}
         <div className="cine-scenes">
           <article
             className="cine-stop cine-intro"
@@ -442,8 +347,8 @@ export default function Lakeside({
               data-cine-stop={k}
               tabIndex={-1}
             >
-              {wrap(k, popups.has(k) && !reading && !editing
-                ? <FilmPopup destination={k}>{renderSection(k)}</FilmPopup>
+              {wrap(k, popups.has(k) && !editing
+                ? <FilmPopup destination={k} reading={reading}>{renderSection(k)}</FilmPopup>
                 : <div className="cine-copy">{renderSection(k)}</div>)}
             </article>
           ))}

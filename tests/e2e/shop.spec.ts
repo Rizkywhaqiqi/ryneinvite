@@ -110,7 +110,7 @@ test("five public prices and master previews", async ({ page }) => {
       key,
     );
     await page.getByTestId("inv-open-btn").click();
-    if (key === "story") await page.getByLabel("Adegan berikutnya").click();
+    if (key === "story") await page.getByTestId("inv-section-opening").scrollIntoViewIfNeeded();
     if (key === "beyond")
       for (const n of [1, 2, 3]) await page.getByLabel("Bintang " + n).click();
     if (key === "infinity")

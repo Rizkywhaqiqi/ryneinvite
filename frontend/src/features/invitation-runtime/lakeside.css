@@ -71,84 +71,9 @@
   z-index: 1;
   position: relative;
 }
-.cine-nav {
-  position: sticky;
-  top: 0;
-  z-index: 3;
-  padding: 10px 14px 12px;
-  background: linear-gradient(#031326ef, #031326bb);
-  backdrop-filter: blur(16px);
-  font-size: 13px;
-}
-.cine-nav-line,
-.cine-shortcuts {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  gap: 6px;
-}
-.cine-nav-line > span {
-  flex: 1;
-  text-align: center;
-  min-width: 0;
-  text-wrap: balance;
-  font-size: 12px;
-  letter-spacing: 0.09em;
-  text-transform: uppercase;
-  color: #fff5dd;
-}
-.cine-nav button {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  min-height: 44px;
-  padding: 0 12px;
-  border-radius: 30px;
-  color: #fff9ec;
-}
-.cine-nav button:disabled {
-  opacity: 0.3;
-}
-.cine-nav button:hover,
-.cine-nav button:focus-visible {
-  background: #fff2;
-}
-.cine-shortcuts {
-  margin-top: 5px;
-  flex-wrap: wrap;
-}
-.cine-shortcuts button {
-  border: 1px solid #fff3;
-  font-size: 12px;
-  min-height: 36px;
-}
-.cine-rail {
-  height: 2px;
-  background: #fff2;
-  margin: 2px 6px;
-}
-.cine-rail div {
-  height: 2px;
-  background: #eacb91;
-  transform-origin: left;
-  transform: scaleX(0);
-}
-.cine-menu {
-  display: grid;
-  grid-template-columns: 1fr 1fr;
-  max-height: 50svh;
-  overflow: auto;
-  border-top: 1px solid #fff3;
-  padding-top: 8px;
-  background: #0b223b;
-}
-.cine-menu button[aria-current] {
-  background: #eacb91;
-  color: #172c41;
-}
 .cine-stop {
-  min-height: 93svh;
-  scroll-margin-top: 115px;
+  min-height: 100svh;
+  scroll-margin-top: 0;
   display: grid;
   align-content: center;
   padding: 60px max(16px, 6cqw);
@@ -159,7 +84,7 @@
   outline-offset: -2px;
 }
 .cine-intro {
-  min-height: calc(100svh - 110px);
+  min-height: 100svh;
   text-align: center;
   align-content: start;
   padding-top: 18svh;
@@ -248,8 +173,7 @@
 .cine-copy button {
   overflow-wrap: anywhere;
 }
-.cine-copy button:focus-visible,
-.cine-nav button:focus-visible {
+.cine-copy button:focus-visible {
   outline: 2px solid #f0d49b;
 }
 .cine-world[data-reading="true"] .cine-scenery {
@@ -351,7 +275,7 @@
   color: var(--inv-fg);
   color-scheme: normal;
 }
-.cine-popup-trigger, .cine-read-access button {
+.cine-popup-trigger {
   justify-self: center;
   background: var(--inv-bg);
   color: var(--inv-fg);
@@ -365,9 +289,29 @@
 .cine-read-access {
   display: flex;
   justify-content: center;
-  margin-block: 16px;
+  margin-block: 10px;
+}
+.cine-read-access button {
+  min-height: 44px;
+  padding-inline: 8px;
+  font-size: 12px;
+  color: #fff5dd;
+  text-decoration: underline;
+  text-underline-offset: 4px;
+  text-shadow: 0 1px 4px #031326;
+}
+.cine-world[data-reading="true"] .cine-read-access button {
+  color: var(--inv-fg);
+  text-shadow: none;
 }
 .cine-popup :focus-visible, .cine-popup-trigger:focus-visible, .cine-read-access button:focus-visible {
   outline: 2px solid var(--inv-accent);
   outline-offset: 3px;
+}
+
+/* Reading without a modal keeps the same form instance, with no navigation chrome. */
+.cine-popup[data-inline="true"] {
+  position: static; width: 100%; max-width: 580px; max-height: none;
+  margin: 0 auto; padding: 0; overflow: visible; border: 0;
+  border-radius: 0; box-shadow: none; background: transparent;
 }
