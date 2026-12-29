@@ -19,6 +19,7 @@ import { camera, camp, lake, type Shot } from "./lakesideCamera";
 import { destinations, type Destination } from "./sections";
 import { artwork } from "../studio/manifest";
 import { backdrop } from "../studio/models";
+import { deepZoom } from "../studio/cinema";
 
 type Stop = Destination | "intro";
 type Props = {
@@ -175,7 +176,7 @@ export default function Lakeside({
           if (!cfg || still) return base;
           const shared = stop.querySelector('[data-shared-panorama="true"]');
           if (!shared) return base;
-          if (!cfg.camera && !cfg.depth && cfg.background === "still") return base;
+          if (!cfg.camera && !cfg.depth && cfg.background === "still" && cfg.transition !== "zoomDeep") return base;
           const rect = stop.getBoundingClientRect();
           const progress =
             manual ?? clamp((height - rect.top) / (height + rect.height));
@@ -183,6 +184,9 @@ export default function Lakeside({
           const drift = cfg.background === "drift" ? (progress - 0.5) * 0.1 : 0;
           const zoom = cfg.background === "push" ? progress * 0.16
             : cfg.background === "pull" ? (1 - progress) * 0.16 : 0;
+          const progressDeep = cfg.transition === "zoomDeep"
+            ? shared.querySelector(".cs-art")?.getAnimations()[0]?.effect?.getComputedTiming().progress ?? 0
+            : 0;
           return {
             ...base,
             x: clamp((cfg.camera ? at(cfg.x, cfg.endX) : base.x) + drift),
@@ -191,8 +195,8 @@ export default function Lakeside({
                 ((progress - 0.5) * cfg.depth) / 100,
             ),
             zoom:
-              (cfg.camera ? at(cfg.zoom, cfg.endZoom) : base.zoom) +
-              Math.abs(cfg.depth) / 100 + zoom,
+              ((cfg.camera ? at(cfg.zoom, cfg.endZoom) : base.zoom) +
+              Math.abs(cfg.depth) / 100 + zoom) * (1 + (deepZoom - 1) * progressDeep),
           };
         }
         const seek = manualStop?.dataset.progress;

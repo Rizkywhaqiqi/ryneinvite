@@ -17,10 +17,13 @@ export const transitions = {
   right: "Geser kanan",
   up: "Geser naik",
   down: "Geser turun",
-  zoomIn: "Zoom in",
+  zoomIn: "Zoom in · kecil ke normal",
+  zoomDeep: "Zoom in · mendekat",
   zoomOut: "Zoom out",
   curtain: "Tirai",
 };
+// Additional magnification of the artwork; text and form layout stay intact.
+export const deepZoom = 1.35;
 export const looks = {
   none: "Asli",
   circle: "Lingkaran",

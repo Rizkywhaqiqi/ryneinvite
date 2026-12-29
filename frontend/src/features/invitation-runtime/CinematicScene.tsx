@@ -3,7 +3,7 @@ import { useContext, useLayoutEffect, useRef, type ReactNode } from "react";
 import type { InvitationContent } from "@/types";
 import { artwork } from "../studio/manifest";
 import { backdrop, emptyLayer } from "../studio/models";
-import { defaultScene, normalTrack, type SceneStyle } from "../studio/cinema";
+import { defaultScene, normalTrack, deepZoom, type SceneStyle } from "../studio/cinema";
 import {
   keyframes,
   timing,
@@ -25,6 +25,7 @@ const easeKeys: Record<SceneStyle["transition"], Keyframe> = {
   down: { transform: "translateY(-35%)" },
   zoomIn: { transform: "scale(.72)", opacity: 0.25 },
   zoomOut: { transform: "scale(1.45)", opacity: 0.25 },
+  zoomDeep: { transform: "scale(1)" },
   curtain: { clipPath: "inset(0 50%)" },
 };
 const introKeys = {
@@ -256,7 +257,7 @@ export function CinematicScene({
   // when the scene explicitly has one; motion alone must not clone the cover.
   const image =
     s.fill === "master" &&
-    (url || (!film && animatedBg ? backdrop(c.theme.scene!) : null));
+    (url || (!film && (animatedBg || s.transition === "zoomDeep") ? backdrop(c.theme.scene!) : null));
   const localBackground = !!image || s.fill !== "master";
   const sharedPanorama = film && !localBackground;
   const manual = ctl?.slot === slot && ctl.playhead !== undefined;
@@ -422,7 +423,16 @@ export function CinematicScene({
         easing: s.curve,
         fill: "both" as const,
       };
-      if (s.transition !== "none") {
+      if (s.transition === "zoomDeep") {
+        // Keep the entire form readable while the artwork zooms in, and
+        // expose the same animation progress to the shared panorama.
+        animate(
+          host.querySelector(".cs-art")!,
+          [easeKeys.zoomDeep, { transform: "scale(" + deepZoom + ")" }],
+          options,
+          entry,
+        );
+      } else if (s.transition !== "none") {
         const finish: Keyframe =
           s.transition === "curtain"
             ? { clipPath: "inset(0 0%)" }
