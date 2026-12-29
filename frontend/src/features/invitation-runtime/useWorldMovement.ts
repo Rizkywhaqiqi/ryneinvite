@@ -41,7 +41,7 @@ export function useWorldMovement(initial: Point, collision: boolean, host: RefOb
       if (!advanced) { frame.current=0; last.current=0; return; }
     } else if (route.current.length) {
       let remaining = speed * dt;
-      while (remaining > 0 && route.current.length) {
+      while (remaining > 0.00001 && route.current.length) {
         const target = route.current[0];
         const dx=target[0]-foot.current[0],dy=target[1]-foot.current[1];
         const distance=Math.hypot(dx,dy);
@@ -51,7 +51,11 @@ export function useWorldMovement(initial: Point, collision: boolean, host: RefOb
         setFacing(direction);
         const next=moveFoot(foot.current,dx/distance*amount,dy/distance*amount,collision);
         if (!update(next)) { stop(); return; }
-        if (amount===distance) route.current.shift();
+        if (amount===distance) {
+          if (Math.hypot(next[0]-target[0],next[1]-target[1])>0.00001) { stop(); return; }
+          update(target);
+          route.current.shift();
+        }
         remaining -= amount;
       }
       setMoving(route.current.length>0);
