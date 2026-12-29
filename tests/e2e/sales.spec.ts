@@ -50,7 +50,7 @@ test("showcase, five demos, mobile catalog and help", async ({ page }) => {
 });
 
 test("shared design carries event, trial and photo through registration and reload", async ({
-  page,
+  page, isMobile,
 }) => {
   await page.emulateMedia({ reducedMotion: "reduce" });
   await page.goto("/categories/khitanan");
@@ -76,6 +76,7 @@ test("shared design carries event, trial and photo through registration and relo
     /^data:image\/webp/,
   );
   await expect(frame.getByTestId("inv-title")).toHaveText("Khitanan Bima");
+  if (isMobile) await page.getByRole("link", { name: "Kembali ke pratinjau" }).click();
   await frame.getByTestId("inv-open-btn").click();
   await expect(frame.getByTestId("inv-section-gift")).toHaveCount(0);
   await expect(frame.getByTestId("inv-section-opening")).not.toContainText(

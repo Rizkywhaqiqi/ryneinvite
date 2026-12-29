@@ -368,7 +368,7 @@ export function TemplatePreview() {
           !full && "lg:grid-cols-[minmax(0,1fr)_22rem]",
         )}
       >
-        <div className="min-w-0">
+        <div id="pratinjau" className="min-w-0 scroll-mt-3">
           <DeviceFrame
             device={device}
             trial={trial}
@@ -393,7 +393,7 @@ export function TemplatePreview() {
           />
           <a
             className="mt-4 block text-center text-sm underline lg:hidden"
-            href="#"
+            href="#pratinjau"
           >
             Kembali ke pratinjau
           </a>
