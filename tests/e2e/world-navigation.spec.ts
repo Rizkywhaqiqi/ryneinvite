@@ -22,9 +22,10 @@ test("Infinity: four directions, hold, collision, map tap and direct RSVP", asyn
   await page.keyboard.down("ArrowRight");
   await expect.poll(async()=>(await position())[0]).toBeGreaterThan(54.5);
   await expect(avatar).toHaveAttribute("data-moving","false");
-  const stopped=await position();
-  expect(stopped[0]).toBeLessThan(60);
   await page.keyboard.up("ArrowRight");
+  const stopped=await position();
+  expect(stopped[0]).toBeGreaterThan(55.5);
+  expect(stopped[0]).toBeLessThan(60);
   await garden.getByRole("button",{name:"Peta penuh"}).click();
   const ground=garden.getByTestId("garden-camera");
   const box=(await ground.boundingBox())!;

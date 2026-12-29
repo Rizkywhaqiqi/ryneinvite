@@ -26,11 +26,19 @@ export function useWorldMovement(initial: Point, collision: boolean, host: RefOb
   };
   const tick = (now: number) => {
     frame.current = 0;
-    const dt = last.current ? Math.min(.05, (now-last.current)/1000) : 0;
+    // First frame establishes a clock; zero delta must not report a blocked step.
+    if (!last.current) {
+      last.current=now;
+      frame.current=requestAnimationFrame(tick);
+      return;
+    }
+    const dt = Math.min(.05, (now-last.current)/1000);
     last.current = now;
     if (held.current) {
       const [dx,dy] = vectors[held.current];
-      setMoving(update(moveFoot(foot.current,dx*speed*dt,dy*speed*dt,collision)));
+      const advanced=update(moveFoot(foot.current,dx*speed*dt,dy*speed*dt,collision));
+      setMoving(advanced);
+      if (!advanced) { frame.current=0; last.current=0; return; }
     } else if (route.current.length) {
       let remaining = speed * dt;
       while (remaining > 0 && route.current.length) {
