@@ -187,6 +187,9 @@ export default function Studio() {
               Pratinjau memakai data fiktif. Draf dan katalog demo masih lokal di browser ini.
             </p>
             <div className="flex flex-wrap gap-2">
+              <details open={m.master === "infinity"} className="rounded-lg border p-2">
+                <summary className="cursor-pointer">Transfer dan cadangan template (opsional)</summary>
+                <div className="mt-2 flex flex-wrap gap-2">
               <label className={button + " cursor-pointer focus-within:ring-2"}>
                 Impor ZIP / JSON
                 <input
@@ -204,6 +207,8 @@ export default function Studio() {
               <button className={button} onClick={() => perform(download)} title="Cadangan atau pindah perangkat (opsional)">
                 Ekspor ZIP
               </button>
+                </div>
+              </details>
             </div>
           </div>
           <div className="mb-4">
